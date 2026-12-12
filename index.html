@@ -580,13 +580,17 @@ function sDuck(t){const g=BWA.mdk.gain;g.cancelScheduledValues(t);g.setTargetAtT
 let LASTF=-9;
 function typeNote(i,tt){if(muted||!BWA.ready)return;const t=tt??AC.currentTime,o=BWA.typ,r=sRoot(),f=mtof(r-12)*Math.pow(2,(Math.min(i,8)*.6)/12)*(1+Math.random()*.02)*1.5;
  nzB(t,.004,.5,o,'highpass',2600);tone(t,f,.07,.2,o,'sine',f*.72,.001);tone(t,f*2.7,.025,.06,o,'sine',null,.001);tone(t,150,.06,.2,o,'sine',95,.001)}
-function wordChord(len,tt){if(muted||!BWA.ready)return;const t=tt??AC.currentTime,M=METAL[Math.max(0,Math.min(4,curBiome()))],r=sRoot(),S=BWA.sfx,quick=t-LASTF<.55,c=G?G.combo||0:0,tier=c>=20?3:c>=12?2:c>=5?1:0,A=.014;LASTF=t;
+function ghostBowl(t,m,v,M,dest,dec,swell,np=5){const f=mtof(m),ac=AC;M.P.slice(0,np).forEach(([r,a],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*r;const dd=dec/(1+k*.35);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+swell);g.gain.exponentialRampToValueAtTime(.0001,t+swell+dd*.6);o.connect(g).connect(dest);o.start(t);o.stop(t+swell+dd*.6+.1)})}
+// word landed: a distant bell rung mostly into the hall, and two ghosts of it answering out of the dark
+function wordChord(len,tt){if(muted||!BWA.ready)return;const t=tt??AC.currentTime,M=METAL[Math.max(0,Math.min(4,curBiome()))],r=sRoot(),S=BWA.sfx,H=BWA.hall,quick=t-LASTF<.55,c=G?G.combo||0:0,tier=c>=20?3:c>=12?2:c>=5?1:0,A=.014;LASTF=t;
  {const g=BWA.mdk.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.85,t,.03);g.setTargetAtTime(1,t+.2,.25)}
- if(!quick)whump(t,.38,58);else whump(t,.2,64,BWA.sfx,.2);
- mstrike(t+.015,r,quick?.01:.016,M,S);mbowl(t+.015,r,quick?.03:.048,M,sPan(-.2,S),1,quick?3:9,quick?1:2,A);
- if(quick)return;mbowl(t+.06,r+7,.024,M,sPan(.2,S),.8,4,1,A*1.5);
- const up=[[12,-.1],[14,.3],[19,-.3]];for(let k=0;k<tier;k++)mbowl(t+.105+k*.045,r+up[k][0],.017-k*.002,M,sPan(up[k][1],S),.75,3,0,A*1.5);
- const q=(MUSIC.th&&MUSIC.th.major)?4:3;sOrgan(t+.02,[[r-12,.022],[r-12+q,.015],[r-5,.015],[r,.009]],2.2+tier*.3)}
+ whump(t,quick?.2:.38,58);
+ mbowl(t+.015,r,quick?.012:.018,M,S,1,quick?3:9,quick?1:2,A);mbowl(t+.015,r,quick?.03:.05,M,H,1.2,quick?3:9,quick?1:2,.03);if(quick)return;
+ mbowl(t+.06,r+7,.025,M,H,1,4,1,.04);
+ ghostBowl(t+.18,r+12,.02,M,sPan(-.3,H),2.6,.45);ghostBowl(t+.22,r+19,.012,M,sPan(.4,H),2.4,.55);
+ const up=[[24,-.15],[26,.35],[31,-.35]];for(let k=0;k<tier;k++)ghostBowl(t+.3+k*.08,r+up[k][0],.008-k*.001,M,sPan(up[k][1],H),2.2,.5,3);
+ const q=(MUSIC.th&&MUSIC.th.major)?4:3;sOrgan(t+.02,[[r-12,.02],[r-12+q,.014],[r-5,.014],[r,.008]],2.4+tier*.3)}
 // ---- the bed under the music: deep rumble, a wobbling drone, wind whistling through crypt cracks ----
 function bwaBrown(sec){const b=AC.createBuffer(1,AC.sampleRate*sec|0,AC.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<d.length;i++){y=(y+.02*(Math.random()*2-1))/1.02;d[i]=y*3.5}return b}
 function ambLayer(th,t,n){const A=AC,dest=BWA.L.air,lvl=(th.wind||.05)/.05,add=o=>{o.start(t);n.os.push(o)};
