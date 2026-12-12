@@ -18,3 +18,9 @@ The game saves your progress in your browser.
 - Fonts: Jersey 15 (bundled) and Atkinson Hyperlegible (from Google Fonts), both SIL Open Font Licence.
 
 © 2026 Jake Kendall. All rights reserved. The game is free to play; please don't redistribute or sell it.
+
+## Full screen
+
+- **Android (Chrome):** open the link, tap ⋮ → *Add to Home screen* (or *Install app*). Launch it from the new icon and it runs full screen with no browser bars. The full-screen button at the top right of the title screen also works in the browser.
+- **iPhone (Safari):** tap Share → *Add to Home Screen*, then launch it from the icon. Safari doesn't allow the full-screen button, so the home-screen icon is the way to go.
+- **Computer:** the full-screen button on the title screen, or F11.

@@ -5,6 +5,7 @@
 <meta name="color-scheme" content="dark only">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <title>Bonewords</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#070605"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bonewords"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Bonewords is a pixel-art typing game for phones: a knight holds a moonlit graveyard against skeletons, bats, ghosts and a lich by typing the word above each foe on a big on-screen keyboard. Type the red word to parry attacks. Waves get faster, with a boss every fifth wave, and the game tracks words per minute, accuracy and best score. Similar to classic typing-of-the-dead style games.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@700&display=swap" rel="stylesheet">
@@ -96,6 +97,7 @@ details.own{margin:10px 0 0;font-size:13px;color:var(--dim)}details.own summary{
 .tkick{margin:0 0 4px;letter-spacing:.32em;text-transform:uppercase;font-size:13px;color:#8a8070;text-shadow:0 1px 0 #000}
 .ttl{margin:0;font-size:clamp(56px,17vw,92px);line-height:1;letter-spacing:.04em;background:linear-gradient(#efe6cc 12%,#b8aa88 55%,#5e5240 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #050404) drop-shadow(0 0 16px rgba(0,0,0,.85));animation:tbreath 7s ease-in-out infinite}
 .trule{height:2px;width:48%;margin:14px auto 0;background:linear-gradient(90deg,transparent,#3e1210 20%,#8a2a22 50%,#3e1210 80%,transparent);animation:trule 7s ease-in-out infinite}
+.fsb{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:42px;height:42px;padding:10px;border:1px solid #3a3128;border-radius:3px;background:rgba(8,7,6,.55);color:#b4a888;z-index:2;animation:tfade 2.6s 1.4s ease both}.fsb svg{width:100%;height:100%;image-rendering:pixelated}
 .tbtns{position:absolute;left:50%;bottom:max(7vh,26px);transform:translateX(-50%);width:min(340px,84vw);display:grid;gap:10px;text-align:center;animation:tfade 2.6s .9s ease both}
 .tbtns button{width:100%;min-height:54px;font-size:21px}
 .tsave{margin:0 0 2px;font-size:14px;color:#b4a888;text-shadow:0 1px 0 #000,0 0 8px #000}
@@ -221,7 +223,7 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
 </div></div>
 
 
-<div id="title" class="ov show"><canvas id="tcv"></canvas>
+<div id="title" class="ov show"><canvas id="tcv"></canvas><button id="tfs" class="fsb" aria-label="Full screen" hidden><svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h4v1H1v3H0zM6 0h4v4H9V1H6zM0 6h1v3h3v1H0zM9 6h1v4H6V9h3z"/></svg></button>
   <div class="tbox"><p class="tkick">A typing crusade</p><h1 class="ttl">Bonewords</h1><div class="trule"></div></div>
   <div class="tbtns"><p id="tsave" class="tsave" hidden></p><button id="tcont" class="big" hidden>Continue</button><button id="tnew" class="big">New run</button></div>
 </div>
@@ -264,6 +266,7 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
     <label>Effects <input type="range" id="volS" min="0" max="100" step="5"></label>
     <label>Typing <input type="range" id="volT" min="0" max="100" step="5"></label>
   </div>
+  <button id="pfs" class="ghost" hidden>Full screen: off</button>
   <button id="vib" class="ghost">Vibration: on</button>
   <button id="resume" class="big">Resume</button>
   <button id="quit" class="ghost">Give up</button>
@@ -1835,6 +1838,16 @@ function titleInit(){TS.c=$('#tcv');TS.x=TS.c.getContext('2d');tsBuild();const r
 addEventListener('resize',()=>{if($('#title').classList.contains('show'))tsBuild()});
 $('#tcont').addEventListener('click',()=>{unlock();resumeRun()});
 $('#tnew').addEventListener('click',()=>{unlock();if(loadRun()&&!TS.conf){TS.conf=true;$('#tnew').textContent='Abandon your saved run?';return}clearRun();show('#menu')});
+
+// ---- full screen: a button where the browser allows it, and a home-screen install that opens without browser bars
+const FS={el:document.documentElement,ok:false};
+FS.ok=!window.COVER_EMBED&&!!(FS.el.requestFullscreen||FS.el.webkitRequestFullscreen)&&!matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches&&!navigator.standalone;
+function fsOn(){return!!(document.fullscreenElement||document.webkitFullscreenElement)}
+function fsToggle(){try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const p=(FS.el.requestFullscreen||FS.el.webkitRequestFullscreen).call(FS.el,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
+function fsLabel(){$('#pfs').textContent='Full screen: '+(fsOn()?'on':'off')}
+$('#tfs').hidden=$('#pfs').hidden=!FS.ok;
+$('#tfs').addEventListener('click',e=>{e.stopPropagation();unlock();fsToggle()});$('#pfs').addEventListener('click',()=>fsToggle());
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{fsLabel();setTimeout(()=>dispatchEvent(new Event('resize')),60)});
 
 requestAnimationFrame(loop);ascUI();keepLabel();renderHeroes();titleInit();
 }
