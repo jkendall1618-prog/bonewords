@@ -15,6 +15,6 @@ The game saves your progress in your browser.
 
 - Made by Jake Kendall, with Claude.
 - Word list from SCOWL, © Kevin Atkinson, used under its free licence (see `SCOWL-COPYRIGHT.txt`).
-- Fonts: Pixelify Sans and Atkinson Hyperlegible, SIL Open Font Licence, loaded from Google Fonts.
+- Fonts: Jersey 15 (bundled) and Atkinson Hyperlegible (from Google Fonts), both SIL Open Font Licence.
 
 © 2026 Jake Kendall. All rights reserved. The game is free to play; please don't redistribute or sell it.
