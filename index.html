@@ -90,6 +90,20 @@ details.own{margin:10px 0 0;font-size:13px;color:var(--dim)}details.own summary{
 .mapc{padding-top:16px}
 </style>
 <style>/* Grimdark skin: soot, tarnished brass, old bone, dried blood */
+#title{padding:0;background:#070605;z-index:9;overflow:hidden}#title.show{display:block}
+#tcv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.tbox{position:absolute;left:0;right:0;top:11vh;text-align:center;pointer-events:none;animation:tfade 2.6s ease both}
+.tkick{margin:0 0 4px;letter-spacing:.32em;text-transform:uppercase;font-size:13px;color:#8a8070;text-shadow:0 1px 0 #000}
+.ttl{margin:0;font-size:clamp(56px,17vw,92px);line-height:1;letter-spacing:.04em;background:linear-gradient(#efe6cc 12%,#b8aa88 55%,#5e5240 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #050404) drop-shadow(0 0 16px rgba(0,0,0,.85));animation:tbreath 7s ease-in-out infinite}
+.trule{height:2px;width:48%;margin:14px auto 0;background:linear-gradient(90deg,transparent,#3e1210 20%,#8a2a22 50%,#3e1210 80%,transparent);animation:trule 7s ease-in-out infinite}
+.tbtns{position:absolute;left:50%;bottom:max(7vh,26px);transform:translateX(-50%);width:min(340px,84vw);display:grid;gap:10px;text-align:center;animation:tfade 2.6s .9s ease both}
+.tbtns button{width:100%;min-height:54px;font-size:21px}
+.tsave{margin:0 0 2px;font-size:14px;color:#b4a888;text-shadow:0 1px 0 #000,0 0 8px #000}
+@keyframes tfade{from{opacity:0;transform:translateY(8px)}}
+.tbtns{--tx:-50%}.tbtns{animation-name:tfadeb}@keyframes tfadeb{from{opacity:0;transform:translate(-50%,8px)}to{transform:translate(-50%,0)}}
+@keyframes tbreath{50%{filter:drop-shadow(0 3px 0 #050404) drop-shadow(0 0 22px rgba(150,50,25,.4))}}
+@keyframes trule{50%{opacity:.55}}
+
 :root{--bg:#0a0908;--panel:#12100e;--key:#1e1a17;--ink:#d9cdb2;--dim:#8a8070;--gold:#b8955a;--red:#a83a2c;--teal:#9ab0a6}
 .card{background:linear-gradient(rgba(255,255,255,.015),rgba(0,0,0,.2)),radial-gradient(120% 70% at 50% 0%,#1c1814 0%,#110f0c 60%,#090807 100%);border-color:#3a3128;box-shadow:inset 0 0 0 2px #070605,inset 0 0 0 3px #2a221a,0 18px 60px rgba(0,0,0,.85)}
 .card h1,.card h2{background:linear-gradient(#ece2c8 10%,#b4a684 55%,#6a5e48 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #050404) drop-shadow(0 0 10px rgba(0,0,0,.6))}
@@ -170,7 +184,7 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
 .stats b{display:block;font-size:28px;line-height:1.1;color:var(--gold)}
 .stats span{font-size:13px;color:var(--dim)}
 </style>
-<div id="menu" class="ov show"><div class="card home">
+<div id="menu" class="ov"><div class="card home">
   <p class="kick">A typing crusade</p>
   <h1>Bonewords</h1>
   <div class="hero-pick">
@@ -207,6 +221,10 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
 </div></div>
 
 
+<div id="title" class="ov show"><canvas id="tcv"></canvas>
+  <div class="tbox"><p class="tkick">A typing crusade</p><h1 class="ttl">Bonewords</h1><div class="trule"></div></div>
+  <div class="tbtns"><p id="tsave" class="tsave" hidden></p><button id="tcont" class="big" hidden>Continue</button><button id="tnew" class="big">New run</button></div>
+</div>
 <div id="cont" class="ov"><div class="card frame">
   <p class="kick">Your run is waiting</p>
   <h2>Return to the fight?</h2>
@@ -1754,7 +1772,73 @@ $('#contgo').addEventListener('click',resumeRun);
 $('#contnew').addEventListener('click',()=>{clearRun();show('#menu')});
 function loop(ts){let dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(G&&G.slowmo>0&&running&&!paused&&!G.over){G.slowmo-=dt;dt*=.3}if(G&&running&&!paused&&!G.over&&!G.picking)update(dt);draw(ts/1000);if(G&&G.scene)drawScene(ts/1000);requestAnimationFrame(loop)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='smb'||b.closest('#cards,#wares,#relo'))return;sfx(b.classList.contains('ghost')?'back':'tap')},true);
-requestAnimationFrame(loop);ascUI();keepLabel();renderHeroes();offerResume();
+// ===== Title screen: a hill of the hanged, a ruined cathedral, ash on the wind
+const TS={c:null,x:null,LW:180,LH:320,stat:null,fog:null,vig:null,ash:[],crow:null,crowT:6,ready:false,conf:false};
+function tsBuild(){const c=TS.c,LW=TS.LW,LH=TS.LH=Math.max(220,Math.round(LW*innerHeight/Math.max(1,innerWidth)));c.width=LW;c.height=LH;
+ const S=document.createElement('canvas');S.width=LW;S.height=LH;const g=S.getContext('2d'),R=mulberry(4242),hz=Math.round(LH*.6);
+ const sky=['#08090d','#0b0c11','#0e0f15','#121319','#16171c','#1b1b20','#212025','#29262a'];for(let i=0;i<sky.length;i++){g.fillStyle=sky[i];g.fillRect(0,Math.round(hz*i/sky.length),LW,Math.ceil(hz/sky.length)+1)}
+ for(let i=0;i<70;i++){g.fillStyle=R()<.3?'#8a8478':'#4a4640';g.fillRect(R()*LW|0,R()*hz*.75|0,1,1)}
+ const mx=Math.round(LW*.7),my=Math.round(LH*.44),mr=Math.max(10,Math.round(LW*.075));
+ for(let r=mr+7;r>mr;r--){g.fillStyle=`rgba(200,190,160,${.025*(mr+8-r)})`;g.beginPath();g.arc(mx,my,r,0,7);g.fill()}
+ g.fillStyle='#cfc6ae';g.beginPath();g.arc(mx,my,mr,0,7);g.fill();g.fillStyle='#b4aa90';for(const[a,b,s]of[[-.3,-.2,.25],[.25,.15,.18],[-.05,.35,.14],[.35,-.35,.1]]){g.beginPath();g.arc(mx+a*mr,my+b*mr,s*mr,0,7);g.fill()}
+ g.fillStyle='#a49a80';g.beginPath();g.arc(mx+mr*.25,my,mr,-.5*Math.PI,.5*Math.PI);g.fill();
+ // far hills
+ const hill=(base,amp,f,ph,col)=>{g.fillStyle=col;for(let x=0;x<LW;x++){const h=Math.round(base+Math.sin(x*f+ph)*amp+Math.sin(x*f*2.7+ph*2)*amp*.35);g.fillRect(x,h,1,LH-h)}};
+ hill(hz-8,5,.03,1,'#141416');
+ // ruined cathedral on the far hill
+ const cx0=Math.round(LW*.3),cb=hz-9,C='#0c0c0e';g.fillStyle=C;
+ g.fillRect(cx0-14,cb-16,28,16);g.fillRect(cx0-4,cb-34,8,18);for(let i=0;i<9;i++)g.fillRect(cx0-4+Math.round(i*.45),cb-34-i,Math.max(1,8-Math.round(i*.9)),1);g.fillRect(cx0,cb-46,1,4);g.fillRect(cx0-1,cb-45,3,1);
+ g.fillRect(cx0-20,cb-10,6,10);g.fillRect(cx0+14,cb-12,6,12);for(let x=cx0-14;x<cx0+14;x+=3)g.fillRect(x,cb-18,2,2);g.clearRect?0:0;
+ g.fillStyle='#161618';g.fillRect(cx0+6,cb-16,5,3);g.fillRect(cx0+9,cb-19,3,3);  // broken roof
+ TS.win=[cx0,cb-27];
+ // gallows on the near-right hill, silhouetted against the moon side
+ hill(hz-1,3,.05,3,'#0f0f11');
+ {const gp=propC('gallows');const gx=Math.round(LW*.7)-4,gy=hz+1;const L=document.createElement('canvas');L.width=gp.width;L.height=gp.height;const lx2=L.getContext('2d');lx2.drawImage(gp,0,0);lx2.globalCompositeOperation='source-atop';lx2.fillStyle='#060607';lx2.fillRect(0,0,L.width,L.height);g.drawImage(L,gx-gp.width/2,gy-gp.height)}
+ tree(g,Math.round(LW*.9),hz+3,LH*.07,Math.PI/2+.12,6,'#0b0b0d',9,true);tree(g,Math.round(LW*.08),hz+4,LH*.06,Math.PI/2-.1,6,'#0b0b0d',4,true);
+ // ground
+ const gr=['#121110','#100f0e','#0e0d0c','#0c0b0a','#0a0908','#090807'];for(let i=0;i<gr.length;i++){const y=hz+2+Math.round((LH-hz)*i/gr.length);g.fillStyle=gr[i];g.fillRect(0,y,LW,LH-y)}
+ for(let i=0;i<LW*LH*.01;i++){const y=hz+4+R()**.8*(LH-hz)|0;g.fillStyle=R()<.5?'#1a1816':'#070605';g.fillRect(R()*LW|0,y,1,1)}
+ // a path up the hill toward the cathedral
+ for(let y=hz+4;y<LH;y++){const t=(y-hz)/(LH-hz),w=2+t*30,xc=LW*.5-(1-t)*LW*.2;g.fillStyle=(y%3)?'#16140f':'#13110d';g.fillRect(Math.round(xc-w/2),y,Math.round(w),1)}
+ // graves and pikes flanking the path, lit from the middle
+ const put=(k,x,y,sc,fl)=>{const p=propC(k,fl);g.imageSmoothingEnabled=false;g.drawImage(p,Math.round(x-p.width*sc/2),Math.round(y-p.height*sc),p.width*sc,p.height*sc)};
+ TS.cand=[];
+ put('pike1',LW*.12,LH*.86,2,true);put('pike0',LW*.9,LH*.84,2,false);put('pike2',LW*.2,LH*.73,1,true);put('pike0',LW*.79,LH*.72,1,false);
+ put('grave',LW*.3,LH*.8,1,true);put('grave',LW*.68,LH*.78,1,false);put('grave',LW*.06,LH*.7,1,true);
+ for(const[x,y]of[[LW*.35,LH*.8-1],[LW*.63,LH*.78-1],[LW*.16,LH*.86-1]]){put('candles',x,y+1,1,false);TS.cand.push([Math.round(x),Math.round(y-6)])}
+ TS.stat=S;
+ // fog strips
+ const F=document.createElement('canvas');F.width=LW*2;F.height=40;const fg=F.getContext('2d');for(let i=0;i<900;i++){const x=R()*F.width,y=20+(R()-.5)*30*R(),r=3+R()*9;const q=fg.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(110,108,108,.045)');q.addColorStop(1,'rgba(110,108,108,0)');fg.fillStyle=q;fg.fillRect(x-r,y-r,r*2,r*2)}TS.fog=F;
+ const V=document.createElement('canvas');V.width=LW;V.height=LH;const vg=V.getContext('2d'),q=vg.createRadialGradient(LW/2,LH*.55,LW*.25,LW/2,LH*.55,LH*.75);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,.75)');vg.fillStyle=q;vg.fillRect(0,0,LW,LH);TS.vig=V;
+ TS.ash=Array.from({length:34},()=>({x:R()*LW,y:R()*LH,v:2+R()*5,s:R()*6,e:R()<.18}));TS.hero=heroSprite(META.hero||'knight');TS.ready=true}
+function tsFrame(T){if(!$('#title').classList.contains('show')){TS.on=false;return}requestAnimationFrame(tsFrame);if(!TS.ready)return;const g=TS.x,LW=TS.LW,LH=TS.LH,t=T/1000,hz=Math.round(LH*.6);
+ g.imageSmoothingEnabled=false;g.drawImage(TS.stat,0,0);
+ // clouds across the moon
+ for(const[k,y,sp,a]of[[0,LH*.15,1.6,.55],[1,LH*.22,2.4,.4],[2,LH*.1,1.1,.35]]){const w=LW*.8,x=((t*sp+k*97)%(LW+w))-w;g.fillStyle=`rgba(14,14,18,${a})`;for(let i=0;i<w;i+=2){const h=2+Math.round(Math.sin(i*.09+k)*2+Math.sin(i*.31)*1.2);g.fillRect(Math.round(x+i),Math.round(y-h/2),2,h)}}
+ // the cathedral's last candle
+ {const[x,y]=TS.win,f=.55+.25*Math.sin(t*3.1)+.15*Math.sin(t*11.7);g.fillStyle=`rgba(220,120,50,${f})`;g.fillRect(x-1,y,2,3);const q=g.createRadialGradient(x,y+1,0,x,y+1,7);q.addColorStop(0,`rgba(200,100,40,${.22*f})`);q.addColorStop(1,'rgba(200,100,40,0)');g.fillStyle=q;g.fillRect(x-7,y-6,14,14)}
+ // fog drifting
+ g.globalAlpha=.9;for(const[y,sp,o]of[[hz-14,3,0],[hz+6,5,60],[LH*.86,8,140]]){const x=-((t*sp+o)%LW);g.drawImage(TS.fog,x,y-20);g.drawImage(TS.fog,x+LW*2,y-20)}g.globalAlpha=1;
+ // candles at the graves
+ for(const[x,y]of TS.cand){const f=Math.sin(t*9+x*3)>-.2;g.fillStyle=f?'#e8b45a':'#c8602a';g.fillRect(x,y,1,1);const q=g.createRadialGradient(x,y,0,x,y,14);q.addColorStop(0,'rgba(230,150,70,.18)');q.addColorStop(1,'rgba(230,150,70,0)');g.fillStyle=q;g.fillRect(x-14,y-14,28,28)}
+ // the hero, back to us, breathing
+ {const h=TS.hero,sc=Math.max(1,Math.round(LH*.15/h.height*2)/2),w=h.width*sc,hh=h.height*sc,br=(Math.sin(t*1.3)>.6)?1:0,x=Math.round(LW/2-w/2),y=Math.round(LH*.74-hh)+br;
+  const q=g.createRadialGradient(LW/2,y+hh*.55,0,LW/2,y+hh*.55,hh*.9);q.addColorStop(0,'rgba(230,160,80,.16)');q.addColorStop(1,'rgba(230,160,80,0)');g.fillStyle=q;g.fillRect(0,y-hh*.4,LW,hh*1.8);
+  g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(LW/2,LH*.74,w*.32,2,0,0,7);g.fill();g.drawImage(h,x,y-br,w,hh)}
+ // a crow now and then
+ TS.crowT-=1/60;if(TS.crowT<=0&&!TS.crow){TS.crow={x:-6,y:LH*(.08+Math.random()*.25),v:12+Math.random()*8,d:Math.random()<.5}};if(TS.crow){const c=TS.crow;c.x+=c.v/60;const X=Math.round(c.d?LW-c.x:c.x),Y=Math.round(c.y+Math.sin(c.x*.15)*2),up=(t*6|0)%2;g.fillStyle='#050405';g.fillRect(X-1,Y,3,1);if(up){g.fillRect(X-3,Y-1,2,1);g.fillRect(X+2,Y-1,2,1)}else{g.fillRect(X-3,Y+1,2,1);g.fillRect(X+2,Y+1,2,1)}if(c.x>LW+8){TS.crow=null;TS.crowT=7+Math.random()*9}}
+ // ash and the odd ember
+ for(const a of TS.ash){a.y-=a.v/60;a.x+=Math.sin(t*.7+a.s)*.08+.05;if(a.y<-2){a.y=LH+2;a.x=Math.random()*LW}g.fillStyle=a.e?`rgba(230,110,40,${.5+.4*Math.sin(t*4+a.s)})`:'rgba(170,160,150,.35)';g.fillRect(Math.round(a.x),Math.round(a.y),1,1)}
+ g.drawImage(TS.vig,0,0)}
+function titleInit(){TS.c=$('#tcv');TS.x=TS.c.getContext('2d');tsBuild();const r=loadRun(),has=!!r;
+ $('#tcont').hidden=!has;$('#tsave').hidden=!has;$('#tnew').className=has?'ghost':'big';$('#tnew').textContent='New run';TS.conf=false;
+ if(has){const g=r.g,cl=CLASSES[g.hero]||CLASSES.knight;$('#tsave').textContent=`${cl.n} · Act ${['I','II','III','IV','V'][g.map.act]||g.map.act+1}${r.inWave?' · mid-battle':''} · ${g.hearts} of ${g.max} hearts`}
+ show('#title');if(!TS.on){TS.on=true;requestAnimationFrame(tsFrame)}}
+addEventListener('resize',()=>{if($('#title').classList.contains('show'))tsBuild()});
+$('#tcont').addEventListener('click',()=>{unlock();resumeRun()});
+$('#tnew').addEventListener('click',()=>{unlock();if(loadRun()&&!TS.conf){TS.conf=true;$('#tnew').textContent='Abandon your saved run?';return}clearRun();show('#menu')});
+
+requestAnimationFrame(loop);ascUI();keepLabel();renderHeroes();titleInit();
 }
 </script>
 </body>
