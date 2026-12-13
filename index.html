@@ -2699,7 +2699,8 @@ function shrArt(g,ev,top,t){const B='#0d0a12';
  if(curse)pips=`<i class="fpc">${'✕'.repeat(Math.min(4,G.curses||0))||'—'}</i>`;
  else if(FAMB[fam]&&UPS.some(x=>x.id===u.id)){const n=famN(fam),t=fam==='curse'?0:(G.fam||{})[fam]||0,goal=t>=1?5:3;pips=t>=2?`<i class="fpc full">${'◆'.repeat(5)}</i>`:`<i class="fpc">${'◆'.repeat(Math.min(n,goal))}${'◇'.repeat(Math.max(0,goal-n))}</i>`}
  h=h.replace(/<span class="num">[^<]*<\/span>/,`<span class="num fp">${pips}</span>`);
- if(h.includes('<i class="sy"></i>'))h=h.replace('<button class="tcard','<button class="tcard syc').replace('<i class="sy"></i>','<i class="syb">Synergy</i>');return h}}
+ if(h.includes('<i class="sy"></i>')){const sy=SYN.find(x=>!G.syn[x.id]&&x.need.includes(u.id)&&x.need.every(n=>n===u.id||own(n))),pid=sy&&sy.need.find(n=>n!==u.id),pu=pid&&UPS.find(x=>x.id===pid);
+  h=h.replace('<button class="tcard','<button class="tcard syc').replace('<i class="sy"></i>',pu?`<i class="syl" title="${sy.n}: with ${pu.n}, ${sy.d}"><img alt="" src="${icUrl(pu.ic||UPIC[pid]||'smite')}"></i>`:'')}return h}}
 
 // ---- What's new: shown once to returning players after this update ----
 const WNV='p23c';if(!(META.runs||[]).length)META.wn=WNV;
@@ -2741,9 +2742,13 @@ saveMeta();metaLabels();
 .mcol{margin:10px 0 4px!important}
 .tcard .num.fp{font-family:inherit!important;font-size:13px!important;letter-spacing:1px;line-height:1;top:3px!important;white-space:nowrap}
 .tcard .fpc{font-style:normal;color:#f4e6c2;text-shadow:0 1px 0 rgba(0,0,0,.7)}.tcard .fpc.full{color:#ffe08a;text-shadow:0 0 6px rgba(255,210,120,.8)}
-.tcard.syc img{filter:drop-shadow(0 0 4px #ffd65c) drop-shadow(0 0 9px rgba(255,200,90,.7));animation:syp 1.6s ease-in-out infinite}
-@keyframes syp{50%{filter:drop-shadow(0 0 2px #ffd65c) drop-shadow(0 0 4px rgba(255,200,90,.4))}}
-.tcard .syb{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:3;padding:0 4px;font-style:normal;font-size:9px;letter-spacing:.06em;text-transform:uppercase;background:#ffd65c;color:#2a1c10;border-radius:2px;box-shadow:0 0 6px rgba(255,214,92,.7);white-space:nowrap}
+.tcard.syc>img{filter:drop-shadow(0 0 3px rgba(255,214,120,.75));animation:syp 2.4s ease-in-out infinite}
+@keyframes syp{50%{filter:drop-shadow(0 0 1px rgba(255,214,120,.35))}}
+.tcard .syl{position:absolute;left:57%;top:45%;width:31%;aspect-ratio:1;z-index:3;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a2c1a,#120c08 70%);border:2px solid #d9b25a;box-shadow:0 0 0 1px #2a1c10,inset 0 0 0 1px #6a4a1a,0 0 6px rgba(232,194,106,.55)}
+.tcard .syl img{position:absolute;left:14%;top:14%;width:72%;height:72%;margin:0;image-rendering:pixelated}
+.tcard .syl::before{content:'';position:absolute;right:88%;bottom:72%;width:9px;height:9px;background:radial-gradient(circle,transparent 2px,#d9b25a 2.5px,#d9b25a 3.5px,transparent 4px) 0 0/5px 5px;transform:rotate(-40deg)}
+.tcard .syl::after{content:'';position:absolute;left:12%;top:8%;width:22%;height:14%;border-radius:50%;background:rgba(255,240,200,.55);animation:glint 3s ease-in-out infinite}
+@keyframes glint{0%,70%,100%{opacity:0}80%{opacity:1}}
 .uprr{margin-top:6px!important;min-height:36px!important;font-size:14px!important}
 .omb{background:none;border:0;padding:0 0 0 10px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:#a79573;cursor:pointer}.omb::before{content:'· '}.omb.lit{color:#e07a5a}
 .tcard .nwt{position:absolute;top:4px;right:4px;z-index:3;padding:1px 4px;font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:#e8c26a;color:#1a1208;border-radius:2px}
