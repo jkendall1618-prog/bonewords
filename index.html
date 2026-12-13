@@ -2801,6 +2801,14 @@ $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-gr]');i
 TOUR.splice(TOUR.findIndex(t=>t[0]==='#bOm')+1,0,['#bGr','Grimoire','The tongue the dead speak: short peasant words, long scripture, rare letters, tricky spellings or Latin. Harder tongues pay more souls.']);
 omLabel();grLabel();
 
+// ---- Grimoire and Omens: two framed buttons flanking the title ----
+const TBI={};{const I={"S":{"tomes":["........oo........",".......oYYo.......",".oooooooYoooo.....","onnnnnnnYnnWWo....","oNNNGGNNNNNWWo....","oNNNNNNNNNNWWo....",".okkkkkkkkkkkko...","..obbbbbbbbbbWWo..","..oBBGGBBBBBBWWo..","..oBBBBBBBBBBWWo..","..okkkkkkkkkkkoo..",".orrrrrrrrrrrrWWo.",".oRRRGGRRRRRRRWWo.",".oRRRRRRRRRRRRWWo.","..oooooooooooooo..",".................."],"omen":["......oooooooo......",".....oMMMMMMMMo.....","....oMMMMMMMMMMo....","...oMmmmmmmMMMMMo...","..oMmmmmmmmmMMmMMo..",".oMMmmmmmmmmMMMMMMo.",".oMMmmmmmmmKKKKMMMo.",".oMMmmmmmmmKKEYYMMo.",".oMMMmmmKKmKKKYMMMo.",".oMMMMKKKKKKKKMMMMo.",".oMMMKjjjjjjKMMMMMo.","..oMMKKKKKKKKMMmMo..","...oMMKKKKKKMMMMo...",".o..oMMMKYMYMMMo....","oKooooMMMYMYMMooooo.","owwwwwwwwwwwwwwwwwwo",".oooooooooooooooooo.","...................."]},"P":{"R":"#8a2a2e","r":"#b84040","B":"#3a4a7a","b":"#5a6aa0","N":"#3e5a32","n":"#5e7a48","W":"#e8dcc0","G":"#e0b048","Y":"#d4a238","k":"#2a1c10","M":"#8a1a20","m":"#b83a30","K":"#141018","E":"#ff4d4d","j":"#3a3444","w":"#5e4530"}};for(const k in I.S){const c=spr(I.S[k],I.P);TBI[k]=c.toDataURL()}}
+{const h=document.querySelector('#menu h1'),row=document.createElement('div');row.className='trow';h.parentNode.insertBefore(row,h);row.appendChild(h);
+ const gr=$('#bGr'),om=$('#bOm');gr.className='tbtn l';om.className='tbtn r';gr.innerHTML=`<img alt="" src="${TBI.tomes}"><small></small>`;om.innerHTML=`<img alt="" src="${TBI.omen}"><small></small>`;gr.setAttribute('aria-label','Grimoire');om.setAttribute('aria-label','Omens');row.prepend(gr);row.appendChild(om)}
+omLabel=function(){const n=omSel(),b=Math.round(n.reduce((a,o)=>a+o.b,0)*100);$('#bOm small').textContent=n.length?`+${b}%`:'Omens';$('#bOm').classList.toggle('lit',n.length>0)};
+grLabel=function(){const g=grCur();$('#bGr small').textContent=g.id?g.sn:'Common';$('#bGr').classList.toggle('lit',!!g.id)};
+omLabel();grLabel();
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -2826,7 +2834,15 @@ omLabel();grLabel();
 .upc.sigr{border-color:#a8782a!important;box-shadow:0 0 0 1px #6a4a18,0 0 14px rgba(232,194,106,.25)}
 .upc.sigr em{color:#e8c26a}
 .mcol{margin:10px 0 4px!important}
-@media (max-height:700px){#menu .lbl{display:block!important;margin:3px 0 1px!important;font-size:0!important;line-height:1.2}#menu .lbl .omb{font-size:10px;letter-spacing:.14em;padding:2px 6px}#menu .lbl .omb:first-child::before{content:''}}
+#menu .lbl{display:none!important}
+#menu .trow{position:relative;display:flex;justify-content:center;align-items:center}
+#menu .tbtn{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:56px;height:58px;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:9px solid transparent;border-image:var(--k-slab) 5 fill/9px stretch;background:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6));cursor:pointer}
+#menu .tbtn.l{left:2px}#menu .tbtn.r{right:2px}
+#menu .tbtn img{width:28px;height:auto;image-rendering:pixelated}
+#menu .tbtn small{display:block;font-size:9px;line-height:1;color:#8a7e66;letter-spacing:.04em;white-space:nowrap;max-width:48px;overflow:hidden;text-overflow:ellipsis;font-family:"BW UI",monospace;text-transform:none}
+#menu .tbtn.lit{box-shadow:0 0 10px rgba(232,160,80,.35)}#menu .tbtn.lit small{color:#e8c26a}
+#menu .tbtn:active{transform:translateY(calc(-50% + 1px))}
+@media (max-width:370px){#menu .tbtn{width:50px;height:54px}#menu .tbtn img{width:24px}}
 .tcard .num.fp{font-family:inherit!important;font-size:13px!important;letter-spacing:1px;line-height:1;top:3px!important;white-space:nowrap}
 .tcard .fpc{font-style:normal;color:#f4e6c2;text-shadow:0 1px 0 rgba(0,0,0,.7)}.tcard .fpc.full{color:#ffe08a;text-shadow:0 0 6px rgba(255,210,120,.8)}
 .tcard.syc>img{filter:drop-shadow(0 0 3px rgba(255,214,120,.75));animation:syp 2.4s ease-in-out infinite}
