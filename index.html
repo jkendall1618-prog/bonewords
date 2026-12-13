@@ -1159,7 +1159,7 @@ function update(dt){
  for(const e of G.enemies){if(e.rise>0)e.rise-=dt;e.ward=false;e.wg=null;if(e.wf>0)e.wf-=dt;if(e.sing>0)e.sing-=dt;if(e.pois>0&&!e.dead){e.pois-=dt;if(e.pois<=0){if(prot(e))e.pois=.4;else{const c=ectr(e);burst(c.x,c.y,'#9adf5a',14,c.s);snd(180,.15,'sine',.04);hitEnemy(e,true)}}}}
  bossWards();for(const g of G.enemies)if(g.type==='guard'){g.wards=G.enemies.filter(o=>o!==g&&!o.boss&&o.type!=='guard'&&!o.ward&&Math.abs(o.lane-g.lane)<=1&&Math.abs(o.z-g.z)<.35).sort((a,b)=>Math.abs(a.z-g.z)+Math.abs(a.lane-g.lane)*.05-Math.abs(b.z-g.z)-Math.abs(b.lane-g.lane)*.05).slice(0,2);for(const o of g.wards){o.ward=true;o.wg=g}}
  if(G.weather==='thunder'){G.thT-=dt;if(G.thT<=0){G.thT=8+Math.random()*4;storm(1)}}
- for(const q of G.pops)q.t+=dt;G.pops=G.pops.filter(q=>q.t<1);for(const q of G.booms)q.t+=dt;G.booms=G.booms.filter(q=>q.t<.6);for(const q of G.lbolts)q.t-=dt;G.lbolts=G.lbolts.filter(q=>q.t>0);if(G.finalFx){G.finalFx.t+=dt;if(G.finalFx.t>1.2)G.finalFx=null}
+ for(const q of G.pops)q.t+=dt;G.pops=G.pops.filter(q=>q.t<1);for(const q of G.booms)q.t+=dt;G.booms=G.booms.filter(q=>q.t<.6);for(const q of G.lbolts)q.t-=dt;G.lbolts=G.lbolts.filter(q=>q.t>0);for(const b of G.bolts)b.life-=dt;G.bolts=G.bolts.filter(b=>b.life>0);if(G.finalFx){G.finalFx.t+=dt;if(G.finalFx.t>1.2)G.finalFx=null}
  const winding=G.enemies.some(e=>e.state==='wind');
  if(winding&&!G.parry){G.parry={word:cleanW(pickParry()),typed:0};coach('parry')}
  if(!winding&&G.parry){G.parry=null;syncBuf()}
@@ -1477,7 +1477,7 @@ function gearFront(T,kx,ky,P,bob,ks){
  if(G.syn.fireowl&&G.owl&&G.owlS.last){const o=G.owlS.last;for(let i=0;i<6;i++){const f=(T*3+i/6)%1;cx.fillStyle=f<.5?'#ffb43c':'#e5482c';cx.globalAlpha=1-f;cx.fillRect(Math.round(o.x+Math.sin(i*3+T*8)*3*P),Math.round(o.y-f*7*P),P,P)}cx.globalAlpha=1}
  if(G.syn.spirit){const a=T*1.6+Math.PI,x=kx+Math.cos(a)*13*P,y=ky-24*P+Math.sin(a)*3*P;cx.fillStyle='rgba(168,239,228,.35)';cx.fillRect(Math.round(x-2*P),Math.round(y-2*P),4*P,4*P);cx.fillStyle='#e6fffa';cx.fillRect(Math.round(x-P),Math.round(y-P),2*P,2*P)}
  if(G.syn.arcane&&G.aegisUp){cx.strokeStyle=`rgba(190,140,255,${.4+.15*Math.sin(T*4)})`;cx.lineWidth=Math.max(2,P*.5);cx.beginPath();cx.ellipse(kx,ky-13*P,14.5*P,17.5*P,0,0,7);cx.stroke()}
- for(const b of G.bolts){const t=1-b.life/.28,c=b.tg.dead?b.end||{x:b.x,y:b.y}:ectr(b.tg);b.end=c;const x=b.x+(c.x-b.x)*t,y=b.y+(c.y-b.y)*t-Math.sin(Math.PI*t)*30;
+ for(const b of G.bolts){const t=Math.min(1,Math.max(0,1-b.life/(b.l0||(b.l0=b.life)))),c=b.tg.dead?b.end||{x:b.x,y:b.y}:ectr(b.tg);b.end=c;const x=b.x+(c.x-b.x)*t,y=b.y+(c.y-b.y)*t-Math.sin(Math.PI*t)*30;
   for(let k=0;k<4;k++){const tt=Math.max(0,t-k*.06),xx=b.x+(c.x-b.x)*tt,yy=b.y+(c.y-b.y)*tt-Math.sin(Math.PI*tt)*30,q=Math.max(2,P*(1.6-k*.3));cx.fillStyle=b.col?hexA(b.col,k?.7-k*.15:1):k?`rgba(255,140,50,${.7-k*.15})`:'#fff0a0';cx.fillRect(Math.round(xx-q/2),Math.round(yy-q/2),q,q)}}}
 function drawAbility(T,kx,ky){
  if(G.meteor){const m=G.meteor,p=proj({lane:m.lane,z:m.z}),t=Math.min(1,m.t/.55),sx=W*1.1,sy=-H*.2,x=sx+(p.x-sx)*t,y=sy+(p.y-PX*p.s*4-sy)*t;
