@@ -2916,7 +2916,7 @@ function subList(t){return TABS[t].filter(x=>feat(x[2]))}
 function openTab(t){SHEET=false;$('#meta').classList.remove('sheet');CUR_TAB=t;MPG=0;
  if(t==='gate'){metaLabels();show('#menu');return}
  if(t==='oss'){META.affSeen=affordN();saveMeta();renderShop()}else if(t==='gd')renderHelp();else{const L=subList(t);if(!L.length){openTab('gate');return}SUB[t]=Math.min(SUB[t],L.length-1);L[SUB[t]][1]();if(t==='chr'&&L[SUB[t]][0]==='Contracts'){META.ctSeen=today();saveMeta()}}
- badges()}
+ if(!$('#meta').classList.contains('show'))show('#meta');badges()}
 $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;sfx('tap');openTab(b.dataset.tab)});
 function subChips(){if(SHEET||!(CUR_TAB in TABS)||G)return;const L=subList(CUR_TAB);if(L.length<2)return;if($('#msub .ctabs'))return;
  $('#msub').insertAdjacentHTML('afterbegin',`<div class="ctabs">${L.map((x,i)=>`<button class="ctab${i===SUB[CUR_TAB]?' on':''}" data-sub="${i}">${x[0]}</button>`).join('')}</div>`);
