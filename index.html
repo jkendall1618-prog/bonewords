@@ -914,7 +914,7 @@ function newGame(daily){const d=DIFF[daily?'knight':diff],day=daily?today():null
 function genWave(w){const R=G.rng,q=[],recent=[];
  const take=k=>{let word;if(G.custom.length)word=G.custom[G.ci++%G.custom.length];else{const th=R()<.3,L=k==='s'?(th?SHORT:GS):k==='l'?(th?LONG:GL):(th?MED:GM);for(let i=0;i<16;i++){word=L[R()*L.length|0];if(!recent.includes(word[0]))break}}recent.push(word[0]);if(recent.length>6)recent.shift();return word};
  const sm=()=>R()<Math.max(.2,.8-w*.08)?'s':'m';
- if(w%5===0){const kind=w%25===0?'king':KINDS[(w/5-1)%4],n=(kind==='king'?7:kind==='banshee'||kind==='dragon'?4:3+Math.floor(w/10))-(hasR('r_mirror')?1:0)+((G.asc||0)>=6?1:0);q.push({type:'boss',kind,words:Array.from({length:n},()=>kind==='dragon'?take('s')+' '+take('s'):kind==='banshee'?take('m'):take('l'))})}
+ if(w%5===0){const kind=w%25===0?'king':(G.bossOrd||KINDS)[(w/5-1)%4],n=(kind==='king'?7:kind==='banshee'||kind==='dragon'?4:3+Math.floor(w/10))-(hasR('r_mirror')?1:0)+((G.asc||0)>=6?1:0);q.push({type:'boss',kind,words:Array.from({length:n},()=>kind==='dragon'?take('s')+' '+take('s'):kind==='banshee'?take('m'):take('l'))})}
  const el=G.elite,n=Math.min(G.endless?96:999,w%5===0?8+2*w:Math.round((14+4*w)*(el?.85:1)*(w>=3&&w<=8?.85:1)));
  for(let i=0;i<n;i++){const r=R(),r2=R();let t='skel';if(w>=4&&r<.14)t='ghost';else if(w>=3&&r<.3)t='armor';else if(w>=2&&r<.48)t='bat';
   if(el){if(w>=3&&r2<.09)t='necro';else if(r2<.15)t='guard';else if(r2<.3)t='bomber';else if(r<.5)t='armor'}else if(w>=5&&r2<.045)t='necro';else if(w>=6&&r2<.09)t='guard';else if(w>=4&&r2<.15)t='bomber';
@@ -924,7 +924,7 @@ function genWave(w){const R=G.rng,q=[],recent=[];
  return q}
 const KINDS=['lich','banshee','dragon','giant'],BOSSN={king:'The Bone King rises',lich:'The Lich rises',banshee:'The Banshee wails',dragon:'The Bone Dragon descends',giant:'The Giant awakens'},BOSSC={king:'#ffd65c',lich:'#86ff95',banshee:'#d9b8ff',dragon:'#ff8a5c',giant:'#ffc04a'},BOSSS={king:'Bone King',lich:'Lich',banshee:'Banshee',dragon:'Dragon',giant:'Giant'};
 const WEATHER={rain:['Rain','mud slows every foe, but far words are dim'],thunder:['Thunderstorm','lightning strikes foes at random'],fog:['Fog','words past halfway are hidden'],blood:['Blood moon','foes are faster, points are worth 1.5×']};
-function nextWave(){if(G.aegis)G.aegisUp=true;G.dblLost=false;if(fam('ward'))G.hw=true;G.unbU=false;G.w2=false;G.wave++;const w=G.wave,nb=G.endless?Math.floor((w-1)/5)%5:Math.min(4,Math.floor((w-1)/5)),newAct=nb!==G.biome||w===1;G.biome=nb;G.boss=w%5===0;G.bossKind=G.boss?(w%25===0?'king':KINDS[(w/5-1)%4]):null;if(G.endless){G.restDone=false;G.d={...G.d0,spd:G.d0.spd*(1+Math.min(1,Math.max(0,w-3)*.03))}}G.feaU=false;G.clapN=G.keep==='k_clapper'?G.keepR:0;if(G.keep==='k_quill')G.combo=Math.max(G.combo,G.keepR*5);{const want=(G.keep==='k_candle'?(G.keepR>2?2:1):0)||(tal(0,1)?1:0);if(G.smites<want)G.smites=Math.min(G.smiteCap,want)}G.queue=genWave(w);G.toSpawn=G.queue.length;G.cap=Math.min(14,6+w);G.spawnT=1.6;G.waveHit=false;G.waveParried=false;
+function nextWave(){if(G.aegis)G.aegisUp=true;G.dblLost=false;if(fam('ward'))G.hw=true;G.unbU=false;G.w2=false;G.wave++;const w=G.wave,nb=G.endless?Math.floor((w-1)/5)%5:Math.min(4,Math.floor((w-1)/5)),newAct=nb!==G.biome||w===1;G.biome=nb;G.boss=w%5===0;G.bossKind=G.boss?(w%25===0?'king':(G.bossOrd||KINDS)[(w/5-1)%4]):null;if(G.endless){G.restDone=false;G.d={...G.d0,spd:G.d0.spd*(1+Math.min(1,Math.max(0,w-3)*.03))}}G.feaU=false;G.clapN=G.keep==='k_clapper'?G.keepR:0;if(G.keep==='k_quill')G.combo=Math.max(G.combo,G.keepR*5);{const want=(G.keep==='k_candle'?(G.keepR>2?2:1):0)||(tal(0,1)?1:0);if(G.smites<want)G.smites=Math.min(G.smiteCap,want)}G.queue=genWave(w);G.toSpawn=G.queue.length;G.cap=Math.min(14,6+w);G.spawnT=1.6;G.waveHit=false;G.waveParried=false;
  let wx=G.node&&G.node.wx?G.node.wx:rollWx(w,G.boss,nb);if(G.omBlood)wx='blood';G.weather=wx;G.thT=6;G.sub=wx==='clear'?'':WEATHER[wx][0]+': '+WEATHER[wx][1];
  G.banner=G.boss?BOSSN[G.bossKind]:G.elite?'Elite battle':'Wave '+w;if(newAct&&!G.boss){G.banner=BIOMES[nb].n;G.sub=(G.endless?'Endless':'Act '+['I','II','III','IV','V'][nb])+' · Wave '+w+(wx!=='clear'?' · '+WEATHER[wx][0]:'');if(w>1)G.fadeT=1.4}G.bannerT=newAct?3.2:2.6;if(G.boss)setTimeout(()=>sfx('bossIn'),350);else setTimeout(()=>sfx('horn'),250);if(w===5)deed('w5');if(w===10)deed('w10');if(w===15)deed('w15');prEv('wave',w);hud()}
 function used(){const s=new Set(G.enemies.map(e=>e.word[0]));if(G.parry)s.add(G.parry.word[0]);return s}
@@ -1677,7 +1677,7 @@ function metaLabels(){$('#soulsl').textContent=META.souls.toLocaleString()+' sou
 function renderShop(msg){$('#mh').textContent='Ossuary';$('#msub').textContent=msg||`${META.souls.toLocaleString()} souls`;
  const cols=[{id:'',n:'Oxblood',col:'crimson'},...SHOP.filter(x=>x.col)];
  $('#mbody').innerHTML=SHOP.filter(x=>!x.col).map(x=>{const o=META.owned[x.id];return `<button class="upc${o?' own':''}" data-buy="${x.id}"><b>${x.n}</b><span>${x.d}</span><em>${o?'Owned':x.p+' souls'}</em></button>`}).join('')
-  +talentHTML()+'<h3>Knight colours</h3><div class="sw">'+cols.map(x=>{const o=!x.id||META.owned[x.id],eq=META.color===x.col,c=COLORS[x.col];return `<button class="swb${eq?' eq':''}" data-col="${x.col}" data-buy="${x.id}"><i style="background:${c[0]}"></i>${x.n}<small>${eq?'Worn':o?'Wear':x.p+' souls'}</small></button>`}).join('')+'</div>'}
+  +talentHTML()+'<h3>'+CLASSES[META.hero||'knight'].n+' colours</h3><div class="sw">'+cols.map(x=>{const o=!x.id||META.owned[x.id],eq=dyeOf(META.hero||'knight')===x.col,c=COLORS[x.col];return `<button class="swb${eq?' eq':''}" data-col="${x.col}" data-buy="${x.id}"><i style="background:${c[0]}"></i>${x.n}<small>${eq?'Worn':o?'Wear':x.p+' souls'}</small></button>`}).join('')+'</div>'}
 
 let MPG=0,MPGS=[],MPGT='',MPGQ=0,MPGF=0,MPGV=0;
 function pageMeta(){const b=$('#mbody');if(!b)return;const H=b.clientHeight;if(H<60){if(++MPGQ<20)requestAnimationFrame(pageMeta);return}MPGQ=0;
@@ -1749,7 +1749,7 @@ $('#bShop').addEventListener('click',()=>{renderShop();show('#meta')});$('#bDeed
 $('#mclose').addEventListener('click',()=>{metaLabels();show('#menu')});
 $('#mbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const col=b.dataset.col,id=b.dataset.buy,it=SHOP.find(x=>x.id===id);
  if(id&&!META.owned[id]){if(META.souls<it.p){renderShop(`Not enough souls yet: that costs ${it.p}, you have ${META.souls.toLocaleString()}.`);return}META.souls-=it.p;META.owned[id]=1;snd(660,.2,'triangle',.05)}
- if(col){META.color=col;applyColor()}saveMeta();renderShop();metaLabels()});
+ if(col){if((META.hero||'knight')==='knight')META.color=col;else{META.dye=META.dye||{};META.dye[META.hero]=col}applyColor()}saveMeta();renderShop();metaLabels()});
 function renderHeroes(){const cur=META.hero||'knight';$('#heroes').innerHTML=Object.keys(CLASSES).map(id=>`<button class="hb${heroOwned(id)?'':' lock'}" data-h="${id}" aria-pressed="${id===cur}" aria-label="${CLASSES[id].n}"></button>`).join('');
  applyColor(cur);const own=heroOwned(cur);if(!own){const m=$('#mk'),x=m.getContext('2d');x.globalCompositeOperation='source-in';x.fillStyle='#2e2640';x.fillRect(0,0,m.width,m.height);x.globalCompositeOperation='source-over'}
  $('#heron').textContent=CLASSES[cur].n+(own?'':' · locked');$('#herod').innerHTML=CLASSES[cur].d+(own?'':`<br><button id="heroBuy" class="mini buyh">${heroConfirm===cur?'Tap again to unlock':'Unlock for '+HERO_P[cur]+' souls'}</button>`);$('#go').textContent=own?'Enter as the '+CLASSES[cur].n:'Unlock this hero first';$('#go').disabled=!own;aspConfirm=-1;renderAspects()}
@@ -1882,7 +1882,7 @@ function sceneShrine(t,c,k){const g=sg,e=SHR[G.ev||0];bricks(g,'#0b0910','#13101
   const d=t*2%1;px(g,'#7fd6c8',61,13+Math.floor(d*5),1,1);px(g,'#7fd6c8',66,13+Math.floor((d+.5)%1*5),1,1);px(g,'#2a2a38',55,top-3,18,3);px(g,'#7fd6c8',57,top-3,14,1);glow(g,64,top-3,8,'127,214,200',.35)}
  else if(ev===2){px(g,'#0d0a12',54,top-12,20,12);px(g,'#5e4530',55,top-11,18,10);px(g,'#3a2a1a',55,top-7,18,1);px(g,'#d4a238',62,top-8,4,3);px(g,'#7a7f96',54,top-11,1,10);px(g,'#7a7f96',73,top-11,1,10);px(g,'#a8323b',59,top-4,2,2);px(g,'#a8323b',67,top-4,2,2)}
  else if(ev===3){for(let i=0;i<14;i++)px(g,i%2?'#b8862e':'#f2c55c',54+(i*7)%20,top-1-(i%3),3,1);skull(g,62,top-3)}
- else{px(g,'#2a2236',48,top-2,32,2);px(g,'#46325f',50,top-4,22,3);px(g,'#cfc3a6',72,top-5,4,3);px(g,'#6b4528',58,top-6,6,3);px(g,'#d4a238',60,top-5,2,1)}
+ else if(ev>=5)shrArt(g,ev,top,t);else{px(g,'#2a2236',48,top-2,32,2);px(g,'#46325f',50,top-4,22,3);px(g,'#cfc3a6',72,top-5,4,3);px(g,'#6b4528',58,top-6,6,3);px(g,'#d4a238',60,top-5,2,1)}
  for(let i=0;i<14;i++){const p=(t*.12+i*.071)%1;px(g,`rgba(${e.col},${(1-p)*.8})`,20+(i*41)%88,60-p*50,1,1)}
  c.imageSmoothingEnabled=false;c.drawImage(SB,0,0,k*128,k*72);
  const fl=.3+.05*Math.sin(t*11);return[[64*k,30*k,60*k,e.col,.3],[46*k,36*k,14*k,'255,180,90',fl],[82*k,36*k,14*k,'255,180,90',fl]]}
@@ -2595,6 +2595,125 @@ function runCount(win){META.runsN=(META.runsN||0)+1;META.soulsLife=(META.soulsLi
  const line=`<span>${parts.join(' · ').replace(/^./,c=>c.toUpperCase())}</span>`,spans=html.match(/<span>.*?<\/span>/g)||[],ci=spans.findIndex(s=>/^<span>(Contract done|\d+ contracts done)/.test(s));if(ci>=0)spans[ci]=line;else spans.splice(spans.length&&/mastery/.test(spans[0])?1:0,0,line);return spans.join('')}}
 TOUR.splice(TOUR.findIndex(t=>t[0]==='#seg')+1,0,['#bOm','Omens','Optional curses you choose before a run. Each one makes the run harder and earns more souls.']);
 dtCheck();unlkCheck();omLabel();metaLabels();
+// ===== Content pass: offerings, curses, relics, mechanic blessings, synergies, dyes, endless milestones, what's new =====
+// ---- Offerings: one-run boons bought with souls, a sink that never runs out ----
+const OFFR=[
+ {id:'o_gold',ic:'coin',n:'Coin purse',d:'Start your next run with 75 more gold.',p:80},
+ {id:'o_charge',ic:'r_candle',n:'Votive candle',d:'Start your next run with a special attack charged.',p:60},
+ {id:'o_heart',ic:'heart',n:"Lamb's blood",d:'Start your next run with one more heart.',p:120},
+ {id:'o_relic',ic:'r_key',n:'Reliquary key',d:'Start your next run by choosing one of 2 relics.',p:200},
+ {id:'o_reroll',ic:'dbl',n:'Prayer beads',d:'Reroll one blessing choice, in any run. Keep as many as you like.',p:50}];
+function offN(id){return(META.offer||{})[id]||0}
+function offeringsHTML(){return'<h3>Offerings</h3><p class="small" style="margin:0 0 8px">Spent on your next run (the daily run excepted). Buy as many as you like.</p><div class="rq">'+OFFR.map(o=>`<button class="rqb" data-off="${o.id}" title="${o.n}: ${o.d}"><img alt="" src="${icUrl(o.ic)}"><span><b>${o.n}${offN(o.id)?' ×'+offN(o.id):''}</b><small>${o.p} souls</small></span></button>`).join('')+'</div>'}
+{const _rs=renderShop;renderShop=function(msg){_rs(msg);$('#mbody').insertAdjacentHTML('afterbegin',offeringsHTML())}}
+$('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;const o=OFFR.find(x=>x.id===b.dataset.off);if(META.souls<o.p){renderShop(cantAfford(o.p));return}META.souls-=o.p;META.offer=META.offer||{};META.offer[o.id]=offN(o.id)+1;saveMeta();metaLabels();snd(880,.15,'triangle',.04);renderShop(`${o.n} bought. You have ${offN(o.id)}.`)});
+{const _st=start;start=function(daily){_st(daily);if(!G||G.daily||G.tut)return;const used=[];
+ if(offN('o_gold')){META.offer.o_gold--;G.gold+=75;used.push('+75 gold')}
+ if(offN('o_charge')){META.offer.o_charge--;G.smites=Math.min(G.smiteCap,G.smites+1);used.push('a charge')}
+ if(offN('o_heart')){META.offer.o_heart--;G.max++;G.hearts++;used.push('+1 heart')}
+ if(used.length){toast('Offerings: '+used.join(', '));hud()}
+ if(offN('o_relic')){META.offer.o_relic--;const after=G.endless?()=>{G.picking=false;show('');focusTI()}:()=>showMap();if(G.relAfter){const prev=G.relAfter;G.relAfter=()=>relicOffer(prev,2,'Your reliquary key turns')}else relicOffer(after,2,'Your reliquary key turns')}saveMeta()}}
+// Rerolls: prayer beads, or the Loaded bones relic once per battle.
+function canReroll(){return G&&!G.daily&&!G.tut&&(offN('o_reroll')>0||(hasR('r_dice')&&!G.diceUsed))}
+function rrLabel(){const b=$('#uprr');if(!b)return;b.hidden=!canReroll();if(!b.hidden)b.textContent=hasR('r_dice')&&!G.diceUsed?'Reroll (free)':`Reroll · ${offN('o_reroll')} bead${offN('o_reroll')>1?'s':''}`}
+$('#upgo').insertAdjacentHTML('afterend','<button id="uprr" class="ghost uprr" hidden>Reroll</button>');
+$('#uprr').addEventListener('click',()=>{if(!canReroll())return;if(hasR('r_dice')&&!G.diceUsed)G.diceUsed=1;else{META.offer.o_reroll--;saveMeta()}sfx('tap');G.rrFlag=1;offer(G.lastAgain);G.rrFlag=0});
+{const _of=offer;offer=function(again){if(G&&!again&&!G.rrFlag&&!G.offerCtx&&!G.tut&&hasR('r_chain')&&!G.waveHit){gainGold(15);toast('Penitent\'s chain: +15 gold')}if(G)G.lastAgain=again;_of(again);rrLabel()}}
+
+// ---- Six more curses (10 in all): each is a bargain ----
+CURSES.push(
+ {id:'brittle',n:'Brittle bones',d:'Lose a max heart, but every point is worth 1.3×.',ok:()=>G.max>2,f:()=>{G.max--;G.hearts=Math.min(G.hearts,G.max);G.scoreMul*=1.3}},
+ {id:'pauper',n:"Pauper's oath",d:'Earn 25% less gold for the rest of the run, but choose two blessings now.',ok:()=>!G.cPauper,f:()=>{G.cPauper=true;G.extraPick=true}},
+ {id:'frail',n:'Frailty',d:'Parries get 25% less time, but your special attack charges 3 kills sooner.',ok:()=>!G.cFrail,f:()=>{G.cFrail=true;G.windMul*=.75;G.smiteN=Math.max(4,G.smiteN-3)}},
+ {id:'blind',n:'Blindfold',d:'Ghost words show for half as long, but take 80 gold.',ok:()=>!G.cBlind,f:()=>{G.cBlind=true;G.ghostMul*=.5;G.gold+=80}},
+ {id:'vow',n:'Vow of silence',d:'Hold one fewer special attack charge, but combos score 50% more.',ok:()=>G.smiteCap>1&&!G.cVow,f:()=>{G.cVow=true;G.smiteCap--;G.smites=Math.min(G.smites,G.smiteCap);G.comboMul*=1.5}},
+ {id:'mire',n:'The mire',d:'Foes move 8% faster, but gain a max heart.',ok:()=>!G.cMire,f:()=>{G.cMire=true;G.slow*=1.08;G.max++;G.hearts++}});
+{const _gg=gainGold;gainGold=function(n,q){_gg(G&&G.cPauper?Math.round(n*.75):n,q)}}
+
+// ---- Five more standard relics (16 in all), with mechanics of their own ----
+RELICS.push(
+ {id:'r_chain',ic:'thorns',n:"Penitent's chain",d:'Clear a battle without being hit for 15 more gold.'},
+ {id:'r_horn',ic:'warcry',n:'Hunting horn',d:'The first 3 foes of every battle arrive frozen for 3 seconds.'},
+ {id:'r_dice',ic:'dbl',n:'Loaded bones',d:'Reroll one blessing choice every battle, free.'},
+ {id:'r_lamp',ic:'wisp',n:'Grave lamp',d:'Kills with words of 7+ letters drop 3 gold.'},
+ {id:'r_quill',ic:'brand',n:"Scribe's quill",d:'Every 20 kills gain a special attack charge.'});
+
+// ---- Seven blessings with new mechanics: Coin, Rhythm and Spirit catch up to 11 each ----
+const NEWB=[
+ {id:'n_tally',fam:'coin',ic:'tithe',n:'Tally marks',d:'Every 10th kill pays gold equal to your combo, up to 30.',ok:()=>!G.nTally,f:()=>{G.nTally=1}},
+ {id:'n_gilt',fam:'coin',ic:'chalice',n:'Gilded edge',d:'Every 50 gold in your purse adds 5% to your points, up to 30%.',ok:()=>!G.nGilt,f:()=>{G.nGilt=1}},
+ {id:'n_toll',fam:'coin',ic:'cloak',n:"Ferryman's toll",d:'Every parry pays 6 gold.',ok:()=>!G.nToll,f:()=>{G.nToll=1}},
+ {id:'n_lull',fam:'rhythm',ic:'momentum',n:'Lullaby',d:'Every 8th kill freezes the nearest foe for 3 seconds.',ok:()=>!G.nLull,f:()=>{G.nLull=1}},
+ {id:'n_cresc',fam:'rhythm',ic:'harvest',n:'Crescendo',d:'Points rise 1% for every point of combo, up to 30%.',ok:()=>!G.nCresc,f:()=>{G.nCresc=1}},
+ {id:'n_metro',fam:'rhythm',ic:'longshot',n:'Metronome',d:'Every 15 combo gains a special attack charge.',ok:()=>!G.nMetro,f:()=>{G.nMetro=1}},
+ {id:'n_wailkin',fam:'spirit',ic:'smite',n:'Wailing kin',d:'Necromancers, shieldbearers and bomb-bats rise as your thralls when they die.',ok:()=>!G.nWail,f:()=>{G.nWail=1}}];
+for(const u of NEWB){BCAT[u.id]=u.fam;UPS.push({id:u.id,ic:u.ic,n:u.n,d:u.d,ok:u.ok,f:u.f})}
+// ---- Eight more synergies (36 in all), including the hidden and new blessings ----
+SYN.push(
+ {id:'s_tally',n:'Counting house',need:['n_tally','gild'],d:'Tally marks pays up to 60'},
+ {id:'s_lull',n:'Cradle song',need:['n_lull','calm'],d:'Lullaby freezes the two nearest foes'},
+ {id:'s_wail',n:'Grave choir',need:['n_wailkin','grave'],d:'each elite raises two thralls'},
+ {id:'s_cresc',n:'Fortissimo',need:['n_cresc','echo'],d:'Crescendo rises to 50%'},
+ {id:'s_vesp',n:'Vespers',need:['u_toll','hat'],d:'hold two more special attack charges'},
+ {id:'s_feast',n:'Bone feast',need:['u_marrow','mend'],d:'one more max heart, and heal fully'},
+ {id:'s_watch',n:'Night watch',need:['u_vigil','tower'],d:'20% more time to parry'},
+ {id:'s_pyre',n:'Pyre light',need:['u_pyre','ember'],d:'points worth 15% more'});
+{const _cs=checkSyn;checkSyn=function(){const had={...G.syn};_cs();const nw=id=>G.syn[id]&&!had[id];
+ if(nw('s_vesp'))G.smiteCap+=2;if(nw('s_feast')){G.max++;G.hearts=G.max}if(nw('s_watch')){G.windMul*=1.2;for(const e of G.enemies)e.wind*=1.2}if(nw('s_pyre'))G.scoreMul*=1.15}}
+// Hooks for the new relics and blessings.
+{const _k=kill;kill=function(e){_k(e);if(!G||e.boss)return;G.nK=(G.nK||0)+1;
+ if(G.nTally&&G.nK%10===0){const g=Math.min(G.syn.s_tally?60:30,G.combo);if(g>0){gainGold(g);toast(`Tally: +${g} gold`)}}
+ if(G.nLull&&G.nK%8===0){const al=G.enemies.filter(o=>!o.dead&&!o.boss).sort((a,b)=>a.z-b.z).slice(0,G.syn.s_lull?2:1);for(const o of al){o.frozen=3;const c=ectr(o);burst(c.x,c.y,'#bfe8ff',8,c.s)}}
+ if(G.nWail&&!e.minion&&e.lane>=0&&['necro','guard','bomber'].includes(e.type)){addThrall(e.lane,Math.max(.05,e.z-.05),1);if(G.syn.s_wail)addThrall(e.lane,Math.max(.05,e.z-.1),1)}
+ if(hasR('r_lamp')&&(e.word||'').length>=7)gainGold(3);
+ if(hasR('r_quill')&&G.nK%20===0&&G.smites<G.smiteCap){G.smites++;toast(abName()+' charged by the quill');hud()}}}
+{const _as=addScore;addScore=function(n){if(!G)return _as(n);let m=1;if(G.nGilt)m+=Math.min(.3,.05*Math.floor(G.gold/50));if(G.nCresc)m+=Math.min(G.syn.s_cresc?.5:.3,(G.combo||0)*.01);return _as(n*m)}}
+{const _dp=doParry;doParry=function(){const r=_dp.apply(this,arguments);if(G&&G.nToll)gainGold(6);return r}}
+{const _pe=prEv;prEv=function(k,v){_pe(k,v);if(!G||G.tut)return;if(k==='combo'&&G.nMetro&&v>0&&v%15===0&&G.smites<G.smiteCap){G.smites++;toast(abName()+' charged: metronome');hud()}
+ if(k==='wave'&&G.endless&&v%10===0){G.hearts=Math.min(G.max,G.hearts+1);gainGold(25);META.endM=META.endM||{};let msg=`Wave ${v}: +1 heart, +25 gold`;if(!META.endM[v]&&v<=100){META.endM[v]=1;META.souls+=v*10;msg+=`, and ${v*10} souls for reaching it first`;saveMeta()}toast(msg)}}}
+{const _mk=mkEnemy;mkEnemy=function(sp,lane){const e=_mk(sp,lane);if(G&&!e.boss&&hasR('r_horn')&&(G.hornN||0)<3){G.hornN=(G.hornN||0)+1;e.frozen=3}return e}}
+{const _nw=nextWave;nextWave=function(){if(G){G.hornN=0;G.diceUsed=0}return _nw()}}
+// Bosses come in a fresh order every run (the daily run's order is seeded, so it's the same for everyone).
+{const _ng=newGame;newGame=function(daily){_ng(daily);const a=KINDS.slice();for(let i=a.length-1;i>0;i--){const j=G.rng()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}G.bossOrd=a}}
+
+// ---- Dyes: the Ossuary's colours work on every hero ----
+const DYEH={blue:215,green:85,gold:40,void:null};
+function dyeOf(h){return h==='knight'?META.color||'crimson':(META.dye||{})[h]||'crimson'}
+function dyeHex(hex,col,grey){const n=parseInt(hex.slice(1),16);let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let s=d/(1-Math.abs(2*l-1)||1),h;if(d<.08){if(!grey||col==='void'||l<.06||l>.92)return hex;s=.28}
+ if(col==='void'){s*=.2;h=270}else h=DYEH[col];const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,[a,bb,cc]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return'#'+[a,bb,cc].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')}
+{const _hs=heroSprite;heroSprite=function(id){const key=HEROES[id]?id:'knight',col=dyeOf(key);if(key==='knight'||col==='crimson'||mColOn(key))return _hs(id);const h=HEROES[key],p0=h.pal,p={...p0};for(const k in p)if(k!=='o')p[k]=dyeHex(p[k],col,key in MTINT);h.pal=p;try{return _hs(id)}finally{h.pal=p0}}}
+
+// ---- Shrine art for the seven newer events ----
+SHR.forEach((e,i)=>{if(i>=5)e.art=i});
+function shrArt(g,ev,top,t){const B='#0d0a12';
+ if(ev===5){const a=.55+.15*Math.sin(t*3);g.globalAlpha=a;px(g,'#c8d8f0',58,16,12,22);px(g,'#c8d8f0',56,22,16,12);px(g,'#9fb2d0',58,34,3,6);px(g,'#9fb2d0',63,35,3,6);px(g,'#9fb2d0',67,34,3,5);g.globalAlpha=1;px(g,'#1a2030',60,21,2,3);px(g,'#1a2030',66,21,2,3);px(g,B,52,top-4,5,4);px(g,'#efe4c4',53,top-4,3,3);px(g,B,72,top-4,5,4);px(g,'#efe4c4',73,top-4,3,3);px(g,B,54,top-3,1,1);px(g,B,74,top-3,1,1);px(g,B,75,top-2,1,1)}
+ else if(ev===6){px(g,B,59,top-16,10,16);px(g,'#3a2a40',60,top-15,8,15);px(g,'#c070a0',63,top-12,2,2);for(let i=0;i<9;i++){const y=top-18+i*2;px(g,'#5a2048',54+(i%3),y,3,1);px(g,'#5a2048',71-(i%3),y,3,1)}px(g,'#7a3060',55,top-18,1,2);px(g,'#7a3060',72,top-17,1,2)}
+ else if(ev===7){px(g,'#4a2f1c',63,top-20,2,20);px(g,'#4a2f1c',58,top-20,12,2);px(g,B,59,top-30,8,10);px(g,'#7a5a3a',60,top-29,6,8);px(g,'#cfc3a6',61,top-26,4,4);px(g,'#ffd65c',61,top-28,1,1);px(g,'#ffd65c',64,top-28,1,1);px(g,'#6a4a2a',59,top-24,1,4);px(g,'#6a4a2a',66,top-24,1,4)}
+ else if(ev===8){px(g,B,63,top-26,3,26);px(g,'#a8acbc',63,top-25,2,22);px(g,'#d8dee8',63,top-25,1,22);px(g,'#7a5a2a',58,top-8,12,2);px(g,'#4a2f1c',63,top-6,2,6);px(g,B,70,top-6,8,6);px(g,'#6c6f86',71,top-6,6,5);px(g,'#1a1a24',72,top-4,4,1)}
+ else if(ev===9){px(g,B,48,top-10,32,10);px(g,'#4a4640',49,top-9,30,9);px(g,'#77705f',49,top-9,30,1);px(g,'#0a1614',53,top-8,22,2);glow(g,64,top-8,10,'127,214,200',.35+.1*Math.sin(t*2));skull(g,50,top-1);skull(g,74,top-1);for(let x=51;x<78;x+=6)px(g,'#cfc3a6',x,top-4,2,1)}
+ else if(ev===10){px(g,B,55,top-14,18,14);px(g,'#7a5a3a',56,top-13,16,13);px(g,'#5e4530',56,top-6,16,6);px(g,'#cfa860',62,top-15,4,2);px(g,'#a8864a',63,top-13,2,1);px(g,'#d4a238',74,top-2,2,2);px(g,'#d4a238',51,top-2,2,2)}
+ else if(ev===11){px(g,'#3a2a1a',46,top-6,22,6);px(g,'#4a3a26',48,top-8,18,3);px(g,'#6b4528',72,top-26,2,26);px(g,'#8a93a6',70,top-4,6,4);px(g,B,52,top-12,12,6);px(g,'#5e4530',53,top-11,10,4);px(g,'#3a2a1a',53,top-9,10,1)}}
+
+// ---- Card headers: how many of that family you hold, and a clear synergy mark ----
+{const _cd=card;card=function(u,curse){let h=_cd(u,curse);const fam=curse?'curse':bcat(u);let pips='';
+ if(curse)pips=`<i class="fpc">${'✕'.repeat(Math.min(4,G.curses||0))||'—'}</i>`;
+ else if(FAMB[fam]&&UPS.some(x=>x.id===u.id)){const n=famN(fam),t=fam==='curse'?0:(G.fam||{})[fam]||0,goal=t>=1?5:3;pips=t>=2?`<i class="fpc full">${'◆'.repeat(5)}</i>`:`<i class="fpc">${'◆'.repeat(Math.min(n,goal))}${'◇'.repeat(Math.max(0,goal-n))}</i>`}
+ h=h.replace(/<span class="num">[^<]*<\/span>/,`<span class="num fp">${pips}</span>`);
+ if(h.includes('<i class="sy"></i>'))h=h.replace('<button class="tcard','<button class="tcard syc').replace('<i class="sy"></i>','<i class="syb">Synergy</i>');return h}}
+
+// ---- What's new: shown once to returning players after this update ----
+const WNV='p23c';if(!(META.runs||[]).length)META.wn=WNV;
+function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='Bonewords has grown. Here is where to find it all.';
+ $('#mbody').innerHTML='<div class="deeds">'+[
+ ['Mastery','Every soul you earn as a hero raises their mastery, up to level 10. Tap the bar under the hero\'s name.'],
+ ['Contracts','Three goals at a time, a new one each day. Tap the top line of the menu.'],
+ ['Omens','Make a run harder for more souls. Tap "Omens" beside Difficulty.'],
+ ['Offerings and the Reliquary','New things to spend souls on, in the Ossuary: one-run boons, relic ranks and keepsake ranks.'],
+ ['Deeds and titles','33 tiered deeds. Gold earns a title. Hidden blessings and relics are listed there too.'],
+ ['On the road','New shrine events, curses, relics, blessings and synergies, and bosses come in a new order every run.'],
+ ['Bestiary lore','Slay 25 of a kind to read its story.']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')+'</div>';show('#meta')}
+{const _sh=show;show=function(id){if(id==='#menu'&&!G&&META.wn!==WNV&&(META.runs||[]).length>0&&META.tut){META.wn=WNV;saveMeta();renderNews();return}_sh(id)}}
+saveMeta();metaLabels();
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -2620,6 +2739,12 @@ dtCheck();unlkCheck();omLabel();metaLabels();
 .upc.sigr{border-color:#a8782a!important;box-shadow:0 0 0 1px #6a4a18,0 0 14px rgba(232,194,106,.25)}
 .upc.sigr em{color:#e8c26a}
 .mcol{margin:10px 0 4px!important}
+.tcard .num.fp{font-family:inherit!important;font-size:13px!important;letter-spacing:1px;line-height:1;top:3px!important;white-space:nowrap}
+.tcard .fpc{font-style:normal;color:#f4e6c2;text-shadow:0 1px 0 rgba(0,0,0,.7)}.tcard .fpc.full{color:#ffe08a;text-shadow:0 0 6px rgba(255,210,120,.8)}
+.tcard.syc img{filter:drop-shadow(0 0 4px #ffd65c) drop-shadow(0 0 9px rgba(255,200,90,.7));animation:syp 1.6s ease-in-out infinite}
+@keyframes syp{50%{filter:drop-shadow(0 0 2px #ffd65c) drop-shadow(0 0 4px rgba(255,200,90,.4))}}
+.tcard .syb{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:3;padding:0 4px;font-style:normal;font-size:9px;letter-spacing:.06em;text-transform:uppercase;background:#ffd65c;color:#2a1c10;border-radius:2px;box-shadow:0 0 6px rgba(255,214,92,.7);white-space:nowrap}
+.uprr{margin-top:6px!important;min-height:36px!important;font-size:14px!important}
 .omb{background:none;border:0;padding:0 0 0 10px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:#a79573;cursor:pointer}.omb::before{content:'· '}.omb.lit{color:#e07a5a}
 .tcard .nwt{position:absolute;top:4px;right:4px;z-index:3;padding:1px 4px;font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:#e8c26a;color:#1a1208;border-radius:2px}
 .nwr{display:block;font-style:normal;color:#e8c26a;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
