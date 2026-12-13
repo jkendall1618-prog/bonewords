@@ -190,6 +190,7 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
   <p class="kick">A typing crusade</p>
   <h1>Bonewords</h1>
   <div class="hero-pick">
+    <button id="bKeep" class="keepb keepsq" aria-label="Keepsake"></button>
     <button id="hprev" class="arrow" aria-label="Previous hero">‹</button>
     <div class="hero-stage"><canvas id="mk" width="12" height="13"></canvas></div>
     <button id="hnext" class="arrow" aria-label="Next hero">›</button>
@@ -199,7 +200,6 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
   <p class="small hero-d" id="herod"></p>
   <div class="aspects" id="aspects"></div>
   <p class="small aspd" id="aspd"></p>
-  <button id="bKeep" class="keepb"></button>
   <p class="lbl">Difficulty</p>
   <div class="seg" id="seg">
     <button data-d="squire" aria-pressed="false"><span class="cs"><i></i><i class="o"></i><i class="o"></i></span>Dusk<small>×0.6 souls</small></button>
@@ -216,10 +216,10 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
     <button id="bRec" data-ic="r_glass">Records<small>your runs</small></button>
     <button id="bHelp" data-ic="shrine">Guide<small>how to play</small></button>
   </nav>
-  <details class="own"><summary>Use your own words</summary>
+  <div class="homefoot"><details class="own"><summary>Use your own words</summary>
     <textarea id="own" placeholder="Paste any text: notes, a reading, a speech. Foes will carry its words in order."></textarea>
   </details>
-  <p class="small" id="bestl"></p>
+  <p class="small" id="bestl"></p></div>
 </div></div>
 
 
@@ -327,9 +327,10 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
   <p class="kick">The training yard is quiet</p>
   <h2>You are ready</h2>
   <p class="quote">Each run opens more of the graveyard: new heroes, blessings and keepsakes. Your first runs offer three blessings at a time, so you can learn them as you go.</p>
-  <button id="tutrun" class="big">Begin a run</button>
-  <button id="tutback" class="ghost">Return to the gate</button>
+  <button id="tutback" class="big">Show me the gate</button>
+  <button id="tutrun" class="ghost">Straight to battle</button>
 </div></div>
+<div id="tour" hidden><div id="tourh"></div><div id="tourc"><b id="tourt"></b><span id="tourx"></span><div class="tb"><span id="tourn"></span><span><button id="tours" class="mini">Skip</button> <button id="tourg" class="mini">Next</button></span></div></div></div>
 <div id="tutb" hidden><p id="tutt"></p><button id="tuts" class="mini">Skip</button></div>
 <div id="meta" class="ov"><div class="card">
   <h2 id="mh">Ossuary</h2>
@@ -421,6 +422,29 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
 #tutb .mini{flex:none;padding:0 8px;font-size:12px;min-height:0}
 body.tutor #up #upk,body.tutor #up #uph,body.tutor #up #upp{visibility:hidden}
 #tutask .card,#tutend .card{max-width:360px}
+
+#menu .hero-pick{position:relative}
+#menu .keepb.keepsq{position:absolute;left:2px;top:2px;z-index:2;width:66px;height:72px;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:10px solid transparent;border-image:var(--k-slab) 5 fill/10px stretch;background:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.6))}
+#menu .keepb.keepsq img{width:30px;height:30px;image-rendering:pixelated}
+#menu .keepb.keepsq .kq{font-style:normal;font-size:24px;line-height:28px;color:#8a7e66;font-family:"BW UI",monospace}
+#menu .keepb.keepsq small{display:block!important;font-size:9px;line-height:1;color:#d9cdb2;letter-spacing:.04em;white-space:nowrap;max-width:60px;overflow:hidden;text-overflow:ellipsis}
+#menu .keepb.keepsq:not(.none){box-shadow:0 0 10px rgba(232,160,80,.35)}
+#menu .keepb.keepsq.none small{color:#8a7e66}
+#menu .hero-d{height:2.5em;min-height:2.5em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#menu .homefoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+#menu .homefoot details.own{margin:0;flex:none}
+#menu .homefoot #bestl{margin:0!important}
+#menu details.own[open] textarea{position:fixed;left:12px;right:12px;bottom:64px;height:38vh;z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.8)}
+#menu details.own[open] summary{color:#e8a050}
+/* tour */
+#tour{position:fixed;inset:0;z-index:8}
+#tour[hidden]{display:none}
+#tourh{position:fixed;border:2px solid #e8a050;box-shadow:0 0 0 9999px rgba(4,3,2,.72),0 0 18px rgba(232,160,80,.6);transition:all .25s;pointer-events:none}
+#tourc{position:fixed;left:14px;right:14px;border:14px solid transparent;border-image:var(--k-scroll,none) 7 fill/14px stretch;background:#c8b48a;color:#2a1c10;font-size:15px;line-height:1.3;padding:2px 4px;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.55));transition:top .25s}
+#tourc b{font-family:"Jacquard",serif;font-weight:400;font-size:24px;display:block;line-height:1;margin-bottom:2px}
+#tourc .tb{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+#tourc .tb span{font-size:12px;color:#6a5434}
+#tourc .tb .mini{min-height:0;padding:0 10px;font-size:13px}
 /* ---- fit-to-screen: other overlays ---- */
 .ov .card .scene{width:auto;max-width:100%;height:clamp(84px,17vh,216px);margin:0 auto 8px}
 .ov .card h2{margin-top:4px}
@@ -459,6 +483,7 @@ body.tutor #up #upk,body.tutor #up #uph,body.tutor #up #upp{visibility:hidden}
  #mapcv{height:32vh!important}
  .ov .card .big{padding-top:8px;padding-bottom:8px}
 }
+@media (max-height:700px){#up #upk{display:none}.plate p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 @media (max-height:680px){#mapcv{height:29vh!important}.tarot.many{gap:6px 8px}.tarot.many .tcard{width:64px!important;height:87px!important}.tarot.many .tcard .num{font-size:16px!important}.plate{margin-top:16px}}
 /* ---- fit-to-screen menu ---- */
 #menu.ov{padding:6px 8px;overflow:hidden}
@@ -1659,6 +1684,26 @@ function turnMPG(d){const n=MPGS.length;if(n<2)return;const m=Math.max(0,Math.mi
  let sx=null,sy=0;const mb=document.getElementById('mbody');mb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});mb.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)turnMPG(dx<0?1:-1)},{passive:true});
  addEventListener('resize',()=>{if($('#meta').classList.contains('show'))pageMeta()})}
 
+const TOUR=[['#menu .hero-stage','Your hero','Swipe or use the arrows to change hero. Locked heroes open as you play.'],
+ ['#bKeep','Keepsake','A small boon you carry into every run. Earn them through deeds; they grow stronger the more battles you carry them through.'],
+ ['#aspects','Aspects','Each hero has three aspects that change how they fight. Unlock them with souls.'],
+ ['#seg','Difficulty','More candles, deadlier foes, and more souls when you fall.'],
+ ['#daily','Daily run','The same waves and words for everyone today.'],
+ ['#menu .homenav','The gate','Spend souls in the Ossuary, chase Deeds, study the Bestiary, review your Records, and read the Guide.'],
+ ['#go','Enter','When you are ready, enter the graveyard.']];
+let TI=-1;
+function tourShow(){const st=TOUR[TI],el=document.querySelector(st[0]);if(!el||!el.offsetParent){tourNext();return}const r=el.getBoundingClientRect(),p=6,h=$('#tourh');
+ h.style.left=(r.left-p)+'px';h.style.top=(r.top-p)+'px';h.style.width=(r.width+p*2)+'px';h.style.height=(r.height+p*2)+'px';
+ $('#tourt').textContent=st[1];$('#tourx').textContent=st[2];$('#tourn').textContent=`${TI+1} of ${TOUR.length}`;$('#tourg').textContent=TI===TOUR.length-1?'Done':'Next';
+ const c=$('#tourc');c.style.visibility='hidden';c.style.top='0px';requestAnimationFrame(()=>{const ch=c.offsetHeight,below=r.bottom+p+10;c.style.top=(below+ch<innerHeight-8?below:Math.max(8,r.top-p-10-ch))+'px';c.style.visibility=''})}
+function tourNext(){TI++;if(TI>=TOUR.length){tourEnd();return}tourShow()}
+function tourEnd(){TI=-1;$('#tour').hidden=true;META.tour=1;saveMeta()}
+function startTour(){show('#menu');TI=-1;$('#tour').hidden=false;requestAnimationFrame(()=>tourNext())}
+$('#tourg').addEventListener('click',e=>{e.stopPropagation();sfx('tap');tourNext()});
+$('#tours').addEventListener('click',e=>{e.stopPropagation();tourEnd()});
+$('#tour').addEventListener('click',()=>{sfx('tap');tourNext()});
+addEventListener('resize',()=>{if(TI>=0)tourShow()});
+
 // ---- tutorial: a short guided battle ----
 const TUTW=[['grave'],['grim','grit','dusk'],[],['bone','rot','ash','fang','dirge'],[]];
 const TUTM=['Type the word above the skeleton to strike it down.','Three of them now. Words that start alike stay live until a letter tells them apart: type grim or grit to see.','This one will reach you. When a <b style="color:#b0281c">red word</b> appears over your hero, a blow is coming. Type it to parry.','Clean words charge your special attack. It is ready now: tap the button at the bottom right, or press Enter.','After each battle you choose a blessing. Its colour is its family; gather 3 of one family for a bonus. Tap a card to read it, tap again to take it.'];
@@ -1682,8 +1727,8 @@ $('#tuts').addEventListener('click',()=>tutEnd(true));
 $('#tutyes').addEventListener('click',()=>startTut());
 $('#tutno').addEventListener('click',()=>{META.tutAsked=1;saveMeta();show('#menu')});
 $('#tutrun').addEventListener('click',()=>{toMenu();start(false)});
-$('#tutback').addEventListener('click',()=>toMenu());
-$('#msub').addEventListener('click',e=>{if(e.target.closest('#tutgo'))startTut()});
+$('#tutback').addEventListener('click',()=>{toMenu();startTour()});
+$('#msub').addEventListener('click',e=>{if(e.target.closest('#tutgo'))startTut();if(e.target.closest('#tourgo'))startTour()});
 function renderDeeds(){$('#mh').textContent='Deeds';const n=DEEDS.filter(d=>META.ach[d[0]]).length;$('#msub').textContent=`${n} of ${DEEDS.length} done. Each one is worth 50 souls.`;
  $('#mbody').innerHTML='<div class="deeds">'+DEEDS.map(d=>`<div class="${META.ach[d[0]]?'done':''}"><b>${META.ach[d[0]]?'✓ ':''}${d[1]}</b><span>${d[2]}</span></div>`).join('')+'</div>'}
 function renderRecords(){$('#mh').textContent='Records';const r=META.runs;$('#msub').textContent=r.length?`Your last ${r.length} runs. Best: wave ${Math.max(...r.map(x=>x.w))}, ${Math.max(...r.map(x=>x.wpm))} words per minute.`:'No runs yet. Go and fall in the graveyard first.';
@@ -2046,7 +2091,7 @@ function renderBestiary(){$('#mh').textContent='Bestiary';const bk=META.bk||{},k
  $('#mbody').innerHTML='<div class="beasts">'+BEAST.map(([id,n,d])=>{const k=bk[id]||0,boss=['lich','banshee','dragon','giant','king'].includes(id),ok=k>=(boss?1:10),s=beastSpr(id),c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.drawImage(s,0,0);if(!ok){x.globalCompositeOperation='source-in';x.fillStyle='#2a2238';x.fillRect(0,0,c.width,c.height)}
   return`<div class="beast${ok?'':' locked'}"><img alt="" src="${c.toDataURL()}"><div><b>${ok||k?n:'???'}</b><span>${ok?d:boss?'Defeat it once to learn more.':`Slay ${10-k} more to learn its ways.`}</span><small>${k} slain</small></div></div>`}).join('')+'</div>';show('#meta')}
 $('#bBeast').addEventListener('click',renderBestiary);
-function renderHelp(){$('#mh').textContent='How to play';$('#msub').innerHTML='Hold the graveyard until dawn. <button id="tutgo" class="mini" style="margin-left:6px">Play the tutorial</button>';
+function renderHelp(){$('#mh').textContent='How to play';$('#msub').innerHTML='Hold the graveyard until dawn. <button id="tutgo" class="mini" style="margin:4px 4px 0 0">Play the tutorial</button><button id="tourgo" class="mini" style="margin-top:4px">Tour the gate</button>';
  $('#mbody').innerHTML='<div class="help">'+[
  ['The basics','Type the word above a foe to cut it down. Words that start alike stay live until a letter tells them apart. Backspace lets go of a word.'],
  ['Parry','When a <b class="red">red word</b> appears over your hero, a blow is coming. Type it to parry.'],
@@ -2133,7 +2178,7 @@ const KEEPS=[
 function beastsKnown(){const bk=META.bk||{};return BEAST.filter(b=>(bk[b[0]]||0)>=(['lich','banshee','dragon','giant','king'].includes(b[0])?1:10)).length}
 function ksRank(id){return 1+Math.min(2,Math.floor(((META.kb||{})[id]||0)/6))}
 function curKeep(){const k=KEEPS.find(x=>x.id===META.keep);return k&&k.u()?k:null}
-function keepLabel(){const k=curKeep(),r=k?ksRank(k.id):0;$('#bKeep').innerHTML=k?`<img alt="" src="${icUrl(k.ic)}"><span><b>${k.n} ${['','I','II','III'][r]}</b><small>${k.d(r)}</small></span>`:'<span><b>No keepsake</b></span>'}
+function keepLabel(){const k=curKeep(),r=k?ksRank(k.id):0;$('#bKeep').classList.toggle('none',!k);$('#bKeep').title=k?`${k.n} ${['','I','II','III'][r]}: ${k.d(r)}`:'No keepsake';$('#bKeep').innerHTML=k?`<img alt="" src="${icUrl(k.ic)}"><small>${k.n.split(' ').slice(-1)[0]} ${['','I','II','III'][r]}</small>`:'<i class="kq">+</i><small>Keepsake</small>'}
 function renderKeeps(){$('#mh').textContent='Keepsakes';$('#msub').textContent='Carry one into every run. A keepsake ranks up every 6 battles you carry it through, up to rank III. Keepsakes stay home on the daily run.';
  $('#mbody').innerHTML=KEEPS.map(k=>{const ok=k.u(),r=ksRank(k.id),n=((META.kb||{})[k.id]||0),on=META.keep===k.id;return`<button class="upc keep${on?' own':''}${ok?'':' no'}" data-k="${k.id}"><img alt="" src="${icUrl(ok?k.ic:'curse')}"><div><b>${ok?k.n+' '+['','I','II','III'][r]:'Locked'}</b><span>${ok?k.d(r):k.ud+' to unlock.'}</span>${ok?`<em>${on?'Carried · ':''}${r<3?`${6-n%6} battles to rank ${['','I','II','III'][r+1]}`:'Fully ranked'}</em>`:''}</div></button>`}).join('')+`<button class="ghost" data-k="">Carry nothing</button>`;show('#meta')}
 $('#bKeep').addEventListener('click',renderKeeps);
