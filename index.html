@@ -1118,7 +1118,7 @@ function upPick(k){upSel=k;const x=UPSEL[k];if(!x)return;document.querySelectorA
  $('#upplate').classList.toggle('cur',x.curse);const pl=$('#upplate');pl.dataset.k=x.cat;pl.style.borderImageSource=`url(${BW24.p[x.cat]})`;$('#uppc').textContent=BCATN[x.cat];$('#uppi').src=icUrl(x.curse?'curse':(UPS.find(u=>u.id===x.id)||{}).ic||UPIC[x.id]||'smite');$('#uppn').textContent=x.n;$('#uppd').textContent=x.d;{let fl='';if(!x.curse&&FAMB[x.cat]&&UPS.some(u=>u.id===x.id)){const n=famN(x.cat)+(LV(x.id)?0:1),t=fam(x.cat);if(t<2){const goal=t?5:3,[bn]=FAMB[x.cat][t];fl=n>=goal?`Completes ${BCATN[x.cat]} ${goal}: ${bn}, ${FAMB[x.cat][t][1]}`:`${BCATN[x.cat]} ${n} of ${goal}: ${bn}`}}$('#uppy').textContent=[x.sy?'Synergy: '+x.sy.n+', '+x.sy.d:'',fl].filter(Boolean).join(' · ')}$('#upgo').textContent=x.curse?'Break the seal':'Take this blessing'}
 function offer(again){G.picking=true;upArm=false;setBuf('',[]);ti.blur();musStop();const R=G.daily?mulberry(hash('up'+G.daily+G.wave+(again?'x':''))):Math.random;
  const NC=G.tut||(!G.daily&&(META.runs||[]).length<2)?3:Math.max(3,(hasR('r_key')?6:5)+(tal(3,1)?1:0)-((G.asc||0)>=8?1:0));const pool=G.tut?['owl','crest','ember'].map(id=>UPS.find(u=>u.id===id)).filter(Boolean):UPS.filter(u=>(!u.lock||(META.owned[u.lock]&&!G.daily))&&(!u.ok||u.ok())).map(u=>[R(),u]).sort((a,b)=>a[0]-b[0]).slice(0,NC).map(x=>x[1]);if(G.mythicNext){const mu=UPS.find(u=>u.id===G.mythicNext);if(mu&&pool.length)pool[R()*pool.length|0]=mu;G.mythicNext=null}for(const b of BOONS)if(pool.length<NC)pool.push(b);UPSEL=[];upSel=-1;const cards=pool.map(u=>card(u,false));
- if(!again&&!G.offerCtx&&!G.tut&&G.wave>=3&&G.wave%(G.yBlas?2:3)===0){const cs=CURSES.filter(c=>!c.ok||c.ok());if(cs.length)cards.push(card(cs[R()*cs.length|0],true))}
+ if(!again&&!G.offerCtx&&!G.tut&&G.wave>=3&&G.wave%(G.yBlas?2:3)===0&&((META.runsN||0)>=1||META.gateAll)){const cs=CURSES.filter(c=>!c.ok||c.ok());if(cs.length)cards.push(card(cs[R()*cs.length|0],true))}
  const gl=G.offerCtx?'':`+${G.lastGold} gold${G.lastInt?`, +${G.lastInt} interest`:''}. `;const RN=n=>{const v=[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let o='';for(const[a,b]of v)while(n>=a){o+=b;n-=a}return o},hasCurse=cards.some(c=>c.includes('tcard cur'));
  $('#upk').textContent=G.offerCtx==='pray'?'The flames answer':G.offerCtx==='altar'?'The altar drinks':again?(G.elite?'Elite spoils':'The pact is sealed'):G.boss?BOSSS[G.bossKind]+' destroyed':G.elite?'Elites broken':`Wave ${RN(G.wave)} endured`;
  $('#uph').textContent=again?'Choose Again':'Choose a Blessing';
@@ -2705,9 +2705,10 @@ function shrArt(g,ev,top,t){const B='#0d0a12';
   h=h.replace('<button class="tcard','<button class="tcard syc').replace('<i class="sy"></i>',pu?`<i class="syl" title="${sy.n}: with ${pu.n}, ${sy.d}"><img alt="" src="${icUrl(pu.ic||UPIC[pid]||'smite')}"></i>`:'')}return h}}
 
 // ---- What's new: shown once to returning players after this update ----
-const WNV='p23d';if(!(META.runs||[]).length)META.wn=WNV;
+const WNV='p23e';if(!(META.runs||[]).length)META.wn=WNV;
 function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='Bonewords has grown. Here is where to find it all.';
  $('#mbody').innerHTML='<div class="deeds">'+[
+ ['A new gate','Five places along the bottom: the Ossuary, the Crypt, the Gate, the Chronicle and the Guide. Prepare a run with the four seals under your hero, and choose the road or Endless above the Enter button.'],
  ['Grimoires','Choose the tongue the dead speak, from short peasant words to Grave Latin. Tap "Grimoire" beside Difficulty.'],
  ['Mastery','Every soul you earn as a hero raises their mastery, up to level 10. Tap the bar under the hero\'s name.'],
  ['Contracts','Three goals at a time, a new one each day. Tap the top line of the menu.'],
@@ -2878,7 +2879,7 @@ const MYTH=[
  {id:'y_blas',ic:'brand',n:"Blasphemer's tongue",d:'A curse is offered at every second blessing, and every curse you hold makes points worth 25% more.',f:()=>{G.yBlas=1}},
  {id:'y_grave',ic:'grave',n:'Gravebound',d:'You can never heal again, but 1 in 4 kills rises as your thrall.',f:()=>{G.greed=true;G.yGrave=1}}];
 for(const m of MYTH){UPS.push({id:m.id,ic:m.ic,n:m.n,d:m.d,ok:()=>!G['y'+m.id.slice(2,3).toUpperCase()+m.id.slice(3)],f:m.f,lock:'mythic',mythic:1})}
-{const _of=offer;offer=function(again){if(G&&!G.daily&&!G.tut&&!G.offerCtx&&!G.rrFlag&&G.wave>=3&&(G.mythN||0)<2&&Math.random()<.1){const own=id=>(G.taken[id]||0)>0,pool=MYTH.filter(m=>!own(m.id));if(pool.length){G.mythicNext=pool[Math.random()*pool.length|0].id;G.mythN=(G.mythN||0)+1}}_of(again)}}
+{const _of=offer;offer=function(again){if(G&&!G.daily&&!G.tut&&!G.offerCtx&&!G.rrFlag&&G.wave>=3&&(G.mythN||0)<2&&(META.ach.kingslayer||META.gateAll)&&Math.random()<.1){const own=id=>(G.taken[id]||0)>0,pool=MYTH.filter(m=>!own(m.id));if(pool.length){G.mythicNext=pool[Math.random()*pool.length|0].id;G.mythN=(G.mythN||0)+1}}_of(again)}}
 {const _cd=card;card=function(u,curse){const h=_cd(u,curse);return!curse&&u.mythic?h.replace('<button class="tcard','<button class="tcard myth').replace('<span class="num','<i class="mytb">Mythic</i><span class="num'):h}}
 {const _k=kill;kill=function(e){_k(e);if(!G||e.boss||G.inMyth)return;G.inMyth=1;try{const w=e.word||'',al=()=>G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o!==e);
  if(G.yMercy&&w.length<=3&&e.lane>=0){for(const o of al())if(o.lane===e.lane){const c=ectr(o);burst(c.x,c.y,'#ffe08a',8,c.s);hitEnemy(o,true)}}
@@ -2893,6 +2894,100 @@ function actBoss(a){return a>=4?'king':(G.bossOrd||KINDS)[a]}
 {const _dm=drawMap;drawMap=function(T){_dm(T);if(!G||!G.map)return;const c=$('#mapcv');if(!c||!c.offsetParent)return;const g=c.getContext('2d'),k=actBoss(G.map.act),sp=beastSpr(k);if(!sp)return;const p=nodePos(4,0),h=56,w=Math.round(h*sp.width/sp.height),bob=Math.sin(T*1.6)*2;
  g.save();g.globalAlpha=.85;g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(p.x,p.y-60,0,p.x,p.y-60,46);gl.addColorStop(0,'rgba('+hexRGB(BOSSC[k]||'#c8a0ff')+',.35)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(p.x-50,p.y-110,100,100);g.restore();
  g.imageSmoothingEnabled=false;g.globalAlpha=.92;g.drawImage(sp,Math.round(p.x-w/2),Math.round(p.y-24-h+bob),w,h);g.globalAlpha=1}}
+
+// ===== UI redesign: the Gate, five places, wax-seal sigils, bottom sheets, and a gate that opens a piece at a time =====
+// ---- Chunking: which parts of the gate a player has earned ----
+const FEAT={ossuary:()=>(META.runsN||0)>=1,records:()=>(META.runsN||0)>=1,heroes:()=>!!META.ach.w5,aspects:()=>!!META.ach.w5,keepsake:()=>!!META.ach.w5,bestiary:()=>!!META.ach.w5,
+ mastery:()=>(META.runsN||0)>=3,contracts:()=>(META.runsN||0)>=3,deeds:()=>(META.runsN||0)>=3,endless:()=>!!META.ach.w10,difficulty:()=>!!META.ach.w10,
+ grimoire:()=>['lichslayer','bansheeslayer','dragonslayer','giantslayer','kingslayer'].some(k=>META.ach[k]),omens:()=>['lichslayer','bansheeslayer','dragonslayer','giantslayer','kingslayer'].some(k=>META.ach[k]),ascension:()=>!!META.ach.kingslayer};
+// Players from before this update keep everything they could already see.
+if(META.gateAll===undefined){META.gateAll=(META.runs||[]).length>0?1:0;META.gateSeen=META.gateAll?Object.keys(FEAT):[];saveMeta()}
+function feat(f){return META.gateAll||!FEAT[f]||FEAT[f]()}
+const FEATN={ossuary:['#tbOss','The Ossuary','Spend the souls of your runs here.'],records:['#tbChr','Records','The Chronicle keeps your runs.'],heroes:['#menu .hero-stage','More heroes','Swipe or use the arrows to meet the others.'],aspects:['#aspects','Aspects','Each hero fights three ways. Unlock and choose them here.'],keepsake:['#sgKeep','Keepsakes','Carry one into every run. They grow the more battles they see.'],bestiary:['#tbChr','The Bestiary','Learn the dead in the Chronicle.'],
+ mastery:['#herom','Mastery','Every soul you earn as a hero raises their mastery.'],contracts:['#tbChr','Contracts','Three goals at a time in the Chronicle, a new one every day.'],deeds:['#tbChr','Deeds','Feats that pay souls, in the Chronicle.'],endless:['#mode','Endless','Wave after wave until you fall.'],difficulty:['#sgDiff','Difficulty','Dusk is gentler; Witching hour pays more.'],
+ grimoire:['#sgGrim','Grimoires','Choose the tongue the dead speak.'],omens:['#sgOmen','Omens','Make a run harder for more souls.'],ascension:['#sgDiff','Ascension','The Bone King falls, and the road grows harder.']};
+
+// ---- The tab bar: five places ----
+document.body.insertAdjacentHTML('beforeend',`<nav id="tabbar" hidden>${[['oss','Ossuary','wisp'],['cry','Crypt','grave'],['gate','Gate','fight'],['chr','Chronicle','banner'],['gd','Guide','shrine']].map(([k,n,ic])=>`<button id="tb${k[0].toUpperCase()+k.slice(1)}" data-tab="${k}"><img alt="" src="${icUrl(ic)}"><span>${n}</span><i class="dot" hidden></i></button>`).join('')}</nav>`);
+let CUR_TAB='gate',SUB={cry:0,chr:0},SHEET=false;
+const TABS={cry:[['Heroes',()=>renderMastery(),'mastery'],['Keepsakes',()=>renderKeeps(),'keepsake'],['Grimoires',()=>renderGrim(),'grimoire']],
+ chr:[['Contracts',()=>renderContracts(),'contracts'],['Deeds',()=>renderDeeds(),'deeds'],['Bestiary',()=>renderBestiary(),'bestiary'],['Records',()=>renderRecords(),'records']]};
+function subList(t){return TABS[t].filter(x=>feat(x[2]))}
+function openTab(t){SHEET=false;$('#meta').classList.remove('sheet');CUR_TAB=t;MPG=0;
+ if(t==='gate'){metaLabels();show('#menu');return}
+ if(t==='oss'){META.affSeen=affordN();saveMeta();renderShop()}else if(t==='gd')renderHelp();else{const L=subList(t);if(!L.length){openTab('gate');return}SUB[t]=Math.min(SUB[t],L.length-1);L[SUB[t]][1]();if(t==='chr'&&L[SUB[t]][0]==='Contracts'){META.ctSeen=today();saveMeta()}}
+ badges()}
+$('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;sfx('tap');openTab(b.dataset.tab)});
+function subChips(){if(SHEET||!(CUR_TAB in TABS)||G)return;const L=subList(CUR_TAB);if(L.length<2)return;if($('#msub .ctabs'))return;
+ $('#msub').insertAdjacentHTML('afterbegin',`<div class="ctabs">${L.map((x,i)=>`<button class="ctab${i===SUB[CUR_TAB]?' on':''}" data-sub="${i}">${x[0]}</button>`).join('')}</div>`);
+ $('#msub').querySelectorAll('[data-sub]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();SUB[CUR_TAB]=+b.dataset.sub;sfx('tap');openTab(CUR_TAB)}))}
+{const W=f=>function(){const r=f.apply(this,arguments);subChips();sheetDone();return r};
+ renderMastery=W(renderMastery);renderKeeps=W(renderKeeps);renderGrim=W(renderGrim);renderContracts=W(renderContracts);renderDeeds=W(renderDeeds);renderBestiary=W(renderBestiary);renderRecords=W(renderRecords);renderOmens=W(renderOmens);renderShop=W(renderShop);renderHelp=W(renderHelp)}
+// Badges: a red wax dot where something waits.
+function affordN(){return nextBuy().can}
+function badges(){const dot=(id,on)=>{const d=$(id+' .dot');if(d)d.hidden=!on};
+ dot('#tbOss',feat('ossuary')&&affordN()>(META.affSeen||0));
+ dot('#tbChr',feat('contracts')&&META.ct&&META.ct.s.some(c=>!c.done)&&META.ctSeen!==today());
+ dot('#tbCry',feat('mastery')&&Object.keys(CLASSES).some(h=>mLvl(h)>((META.mlSeen||{})[h]||1)));
+ document.querySelectorAll('#tabbar [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===CUR_TAB));
+ $('#tbOss').hidden=!feat('ossuary');$('#tbCry').hidden=!(feat('mastery')||feat('keepsake')||feat('grimoire'));$('#tbChr').hidden=!subList('chr').length}
+{const _rm=renderMastery;renderMastery=function(){const r=_rm.apply(this,arguments);META.mlSeen=META.mlSeen||{};for(const h in CLASSES)META.mlSeen[h]=mLvl(h);saveMeta();return r}}
+
+// ---- Bottom sheets for run preparation ----
+function sheet(fn){SHEET=true;$('#meta').classList.add('sheet');MPG=0;fn()}
+function sheetDone(){$('#mclose').textContent=SHEET?'Done':'Back'}
+$('#meta').addEventListener('click',e=>{if(SHEET&&e.target===$('#meta')){metaLabels();show('#menu')}});
+function renderDiff(){$('#mh').textContent='Difficulty';$('#msub').textContent='How hard the dead push back, and how many souls they leave.';
+ const D=[['squire','Dusk','Gentler foes and an extra heart. ×0.6 souls.'],['knight','Midnight','As it should be.'],['paladin','Witching hour','Faster, deadlier foes. ×1.6 souls, and keepsakes rank up twice as fast.']];
+ let h='<div class="dopts">'+D.map(([k,n,d])=>`<button class="dopt${diff===k?' on':''}" data-dsel="${k}"><b>${n}</b><span>${d}</span></button>`).join('')+'</div>';
+ const mx=META.ascMax||0;if(mx>0&&feat('ascension'))h+=`<h3>Ascension</h3><div class="ascs"><button class="mini" data-asc="-1" ${ascSel<=0?'disabled':''}>−</button><div><b>${ascSel?'Ascension '+ascSel:'No ascension'}</b><span>${ascSel?ASC[ascSel-1]+(ascSel>1?' And everything before.':''):'The run as it was meant to be.'}</span></div><button class="mini" data-asc="1" ${ascSel>=mx?'disabled':''}>+</button></div>`;
+ $('#mbody').innerHTML=h;show('#meta');sheetDone()}
+$('#mbody').addEventListener('click',e=>{const d=e.target.closest('[data-dsel]'),a=e.target.closest('[data-asc]');if(!d&&!a)return;
+ if(d){diff=d.dataset.dsel;$('#seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===diff))}else{ascSel=Math.max(0,Math.min(META.ascMax||0,ascSel+ +a.dataset.asc));META.ascSel=ascSel;saveMeta();ascUI()}
+ sfx('tap');gateUI();renderDiff()});
+// Your own words now live with the grimoires: they are, after all, a tongue of your own.
+{const _rg=renderGrim;renderGrim=function(){const r=_rg.apply(this,arguments);$('#mbody').insertAdjacentHTML('beforeend',`<h3>Your own words</h3><p class="small" style="margin:0 0 6px">Paste any text: notes, a reading, a speech. Foes carry its words in order, and the grimoire is set aside.</p><textarea id="own2" class="own2" placeholder="Paste your words here">${($('#own').value||'').replace(/</g,'&lt;')}</textarea>`);$('#own2').addEventListener('input',e=>{$('#own').value=e.target.value;gateUI()});return r}}
+
+// ---- The Gate: a calm screen ----
+{const m=$('#menu .card.home');
+ $('#aspects').insertAdjacentHTML('afterend',`<div id="sigils" class="sigils">${[['sgDiff','Difficulty'],['sgKeep','Keepsake'],['sgGrim','Grimoire'],['sgOmen','Omens']].map(([id,n])=>`<button id="${id}" class="sig${id==='sgOmen'?' wax':''}" aria-label="${n}"><i class="sd"><img alt=""></i><small></small></button>`).join('')}</div>`);
+ $('#go').parentNode.insertAdjacentHTML('beforebegin',`<div id="mode" class="mode"><button data-mode="run">The road</button><button data-mode="endless">Endless</button></div>`);
+ $('#sgDiff').addEventListener('click',()=>sheet(renderDiff));$('#sgKeep').addEventListener('click',()=>sheet(()=>renderKeeps()));$('#sgGrim').addEventListener('click',()=>sheet(()=>renderGrim()));$('#sgOmen').addEventListener('click',()=>sheet(()=>renderOmens()));
+ $('#mode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;META.mode=b.dataset.mode;saveMeta();sfx('tap');gateUI()});
+ m.addEventListener('click',e=>{if(e.target.closest('#go')&&META.mode==='endless'&&feat('endless')){e.stopPropagation();e.preventDefault();start('endless')}},true)}
+function gateUI(){const h=META.hero||'knight',own=heroOwned(h),k=curKeep(),g=grCur(),os=omSel(),ob=Math.round(os.reduce((a,o)=>a+o.b,0)*100),dn={squire:'Dusk',knight:'Midnight',paladin:'Witching'}[diff];
+ const set=(id,src,txt,lit,show)=>{const b=$(id);b.hidden=!show;b.querySelector('img').src=src;b.querySelector('small').textContent=txt;b.classList.toggle('lit',!!lit)};
+ set('#sgDiff',icUrl('r_candle'),dn+(ascSel?' · A'+ascSel:''),diff!=='knight'||ascSel,feat('difficulty'));
+ set('#sgKeep',k?icUrl(k.ic):icUrl('curse'),k?k.n.split(' ').slice(-1)[0].replace(/^./,c=>c.toUpperCase())+' '+['','I','II','III'][ksRank(k.id)]:'None',!!k,feat('keepsake'));
+ set('#sgGrim',TBI.tomes,($('#own').value||'').trim()?'Own words':g.id?g.sn:'Common',g.id||($('#own').value||'').trim(),feat('grimoire'));
+ set('#sgOmen',TBI.omen,os.length?'+'+ob+'%':'None',os.length,feat('omens'));
+ $('#sigils').hidden=![...$('#sigils').children].some(b=>!b.hidden);
+ const end=feat('endless')&&META.mode==='endless';$('#mode').hidden=!feat('endless');$('#mode').querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===(end?'endless':'run')));
+ if(own)$('#go').textContent=end?(META.endBest?`Descend · best wave ${META.endBest}`:'Descend endlessly'):'Enter as the '+CLASSES[h].n;
+ $('#herom').hidden=!own||!feat('mastery');$('#aspects').hidden=!feat('aspects');
+ for(const s of['#hprev','#hnext','#heroes'])$(s).style.visibility=feat('heroes')?'':'hidden';
+ if(own&&feat('aspects')&&ASPECTS[h]){const a=aspSel(h),[an,ad]=ASPECTS[h][a];$('#herod').innerHTML=`<b>${an}.</b> ${ad}`}
+ badges()}
+{const _rh=renderHeroes;renderHeroes=function(){_rh();try{gateUI()}catch(e){}}}
+{const _ra=renderAspects;renderAspects=function(){const r=_ra.apply(this,arguments);try{if(!heroConfirm)gateUI()}catch(e){}return r}}
+{const _ml=metaLabels;metaLabels=function(){_ml();try{gateUI()}catch(e){}}}
+// Tab bar shows on the gate and its pages, never in a run.
+{const _sh=show;show=function(id){_sh(id);if(id==='#meta'&&SHEET&&!G)$('#menu').classList.add('show');const on=!G&&(id==='#menu'||(id==='#meta'&&!SHEET));$('#tabbar').hidden=!on;document.body.classList.toggle('tabbed',on);if(id==='#menu'){CUR_TAB='gate';SHEET=false;$('#meta').classList.remove('sheet');badges()}}}
+$('#mclose').addEventListener('click',()=>{SHEET=false;$('#meta').classList.remove('sheet')});
+
+// ---- The gate grows: introduce each newly earned part, one card at a time ----
+function gateGrow(){if(G||TI>=0)return;const seen=new Set(META.gateSeen||[]),nw=Object.keys(FEAT).filter(f=>!seen.has(f)&&feat(f));if(!nw.length)return;META.gateSeen=[...seen,...nw];saveMeta();
+ const steps=nw.map(f=>FEATN[f]).filter((x,i,a)=>a.findIndex(y=>y[1]===x[1])===i).map(([sel,t,d])=>[sel,'The gate grows: '+t,d]);if(!steps.length)return;
+ const keep=TOUR.splice(0,TOUR.length,...steps);const _te=tourEnd;tourEnd=function(){TOUR.splice(0,TOUR.length,...keep);tourEnd=_te;_te()};setTimeout(()=>{if(!G)startTour()},350)}
+{const _tm=toMenu;toMenu=function(){_tm();gateGrow()}}
+
+// ---- In-run chunking: curses from the second run, synergy medallions from the third ----
+{const _cd=card;card=function(u,curse){let h=_cd(u,curse);if(!curse&&(META.runsN||0)<2&&!META.gateAll)h=h.replace(/<i class="syl"[\s\S]*?<\/i>/,'').replace('tcard syc','tcard');return h}}
+
+// ---- The tour now walks the new gate ----
+TOUR.splice(0,TOUR.length,['#menu .hero-stage','Your hero','Swipe or use the arrows to change hero.'],['#herom','Mastery','Every soul you earn as a hero raises their mastery. Tap the bar to see what it unlocks.'],['#aspects','Aspects','Each hero fights three ways. The line above explains the one you carry.'],
+ ['#sigils','Preparations','Four seals: difficulty, keepsake, grimoire and omens. Tap one to change it. Red wax means risk.'],['#mode','The road or Endless','Walk the five acts, or fight wave after wave.'],['#go','Enter','When you are ready, enter the graveyard.'],['#tabbar','The five places','The Ossuary to spend souls, the Crypt for heroes and keepsakes, the Gate, the Chronicle for contracts, deeds and records, and the Guide.']);
+gateUI();
 
 }
 </script>
@@ -2919,6 +3014,43 @@ function actBoss(a){return a>=4?'king':(G.bossOrd||KINDS)[a]}
 .upc.sigr{border-color:#a8782a!important;box-shadow:0 0 0 1px #6a4a18,0 0 14px rgba(232,194,106,.25)}
 .upc.sigr em{color:#e8c26a}
 .mcol{margin:10px 0 4px!important}
+/* UI redesign */
+#menu .kick,#menu .trow .tbtn,#bKeep,#aspinfo,#menu .lbl,#seg,#ascrow,#daily,#menu .homenav,#menu .homefoot{display:none!important}
+#menu h1{font-size:clamp(30px,calc(var(--vh,1vh)*5.2),46px)!important;margin:2px 0 0!important}
+body.tabbed #menu .card.home{padding-bottom:70px}
+body.tabbed #meta .card{height:calc(calc(var(--vh,1dvh)*100) - 92px)!important;margin-bottom:70px}
+body.tabbed #mclose{display:none!important}
+#tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:20;width:min(412px,100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(rgba(10,8,7,.4),#0a0807 30%);border-top:2px solid #2e2620}
+#tabbar[hidden]{display:none}
+#tabbar button{position:relative;background:none;border:0;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:2px;color:#8a7e66;font:inherit;font-size:11px;cursor:pointer}
+#tabbar button[hidden]{visibility:hidden;display:flex}
+#tabbar img{width:26px;height:26px;image-rendering:pixelated;filter:saturate(.5) brightness(.8)}
+#tabbar button.on{color:#e8c26a}#tabbar button.on img{filter:none;drop-shadow:none}
+#tabbar #tbGate img{width:36px;height:36px}#tabbar #tbGate{transform:translateY(-6px)}
+#tabbar #tbGate::before{content:'';position:absolute;top:-6px;left:50%;width:52px;height:52px;margin-left:-26px;border:8px solid transparent;border-image:var(--k-slab) 5 fill/8px stretch;z-index:-1;box-sizing:border-box}
+#tabbar .dot{position:absolute;top:0;right:22%;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e05a4a,#8a1a1a 70%);box-shadow:0 0 0 1px #2a0c0c,0 0 5px rgba(224,90,74,.7)}
+.sigils{display:flex;justify-content:center;gap:10px;margin:8px 0 2px}
+.sigils[hidden],#aspects[hidden],#herom[hidden]{display:none!important}
+.sig{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;cursor:pointer}
+.sig[hidden]{display:none}
+.sig .sd{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#7a6040,#4a3622 55%,#2a1c10 100%);box-shadow:inset 0 0 0 2px #8a6a3a,inset 0 -3px 4px rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.55)}
+.sig.wax .sd{background:radial-gradient(circle at 38% 32%,#b83a30,#7a1a18 60%,#4a0c0c 100%);box-shadow:inset 0 0 0 2px #c84a3a,inset 0 -3px 4px rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.55)}
+.sig .sd img{width:26px;height:26px;image-rendering:pixelated}
+.sig small{font-size:10px;line-height:1.1;color:#b4a888;white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis}
+.sig.lit .sd{box-shadow:inset 0 0 0 2px #e8c26a,inset 0 -3px 4px rgba(0,0,0,.5),0 0 10px rgba(232,194,106,.45),0 3px 0 rgba(0,0,0,.55)}.sig.lit small{color:#e8c26a}
+.sig.wax.lit .sd{box-shadow:inset 0 0 0 2px #ff8a6a,inset 0 -3px 4px rgba(0,0,0,.5),0 0 10px rgba(224,90,74,.55),0 3px 0 rgba(0,0,0,.55)}.sig.wax.lit small{color:#ff9a7a}
+.mode{display:flex;justify-content:center;gap:0;margin:6px auto 4px;width:max-content;border:2px solid #3e3b38;border-radius:3px;overflow:hidden}
+.mode[hidden]{display:none}
+.mode button{background:#1a1816;border:0;padding:4px 14px;font:inherit;font-size:12px;color:#8a7e66;cursor:pointer}.mode button.on{background:linear-gradient(#3a2e1e,#2a2016);color:#e8c26a}
+#menu .gorow{display:block!important}#menu #go{width:100%}
+#menu .hero-d b{color:#e8c26a;font-weight:600}
+#meta.sheet{align-items:flex-end!important;background:rgba(6,5,4,.6)}
+#meta.sheet .card{height:calc(calc(var(--vh,1dvh)*100)*.8)!important;max-height:680px;margin:0 auto;animation:sheetup .22s ease-out}
+@keyframes sheetup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.ctabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}.ctab{min-height:32px;padding:2px 12px;font:inherit;font-size:13px;color:#b4a888;background:none;border:0;border-bottom:2px solid #3e3b38;cursor:pointer}.ctab.on{color:#e8c26a;border-bottom-color:#e8c26a}
+.dopts{display:grid;gap:6px}.dopt{display:block;text-align:left;padding:8px 10px;background:linear-gradient(#272421,#1a1816);border:2px solid #3e3b38;border-radius:4px;font:inherit;color:#d9cdb2;cursor:pointer}.dopt b{display:block;font-size:15px}.dopt span{display:block;font-size:12px;color:#b4a888}.dopt.on{border-color:#e8c26a;box-shadow:0 0 10px rgba(232,194,106,.3)}.dopt.on b{color:#e8c26a}
+.ascs{margin-top:4px;display:grid;grid-template-columns:46px 1fr 46px;gap:8px;align-items:center;text-align:center}.ascs b{display:block;color:#e8c26a}.ascs span{font-size:12px;color:#b4a888}
+.own2{width:100%;min-height:90px;box-sizing:border-box;background:#121110;color:#e6dcc2;border:2px solid #3e3b38;border-radius:3px;font:inherit;font-size:13px;padding:6px}
 .tcard.myth{filter:drop-shadow(0 0 2px #ffe08a) drop-shadow(0 0 8px rgba(255,214,120,.95)) drop-shadow(0 0 18px rgba(200,140,255,.6));animation:mythg 2.2s ease-in-out infinite}
 @keyframes mythg{50%{filter:drop-shadow(0 0 2px #ffe08a) drop-shadow(0 0 5px rgba(255,214,120,.7)) drop-shadow(0 0 12px rgba(200,140,255,.4))}}
 .tcard .mytb{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:3;padding:1px 6px;font-style:normal;font-family:"Jacquard",serif;font-size:13px;color:#2a1c10;background:linear-gradient(#ffe8a8,#d4a238);border:1px solid #6a4a18;border-radius:2px;white-space:nowrap}
