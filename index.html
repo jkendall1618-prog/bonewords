@@ -1117,8 +1117,8 @@ let upArm=false;
 function upPick(k){upSel=k;const x=UPSEL[k];if(!x)return;document.querySelectorAll('#cards .tcard').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
  $('#upplate').classList.toggle('cur',x.curse);const pl=$('#upplate');pl.dataset.k=x.cat;pl.style.borderImageSource=`url(${BW24.p[x.cat]})`;$('#uppc').textContent=BCATN[x.cat];$('#uppi').src=icUrl(x.curse?'curse':(UPS.find(u=>u.id===x.id)||{}).ic||UPIC[x.id]||'smite');$('#uppn').textContent=x.n;$('#uppd').textContent=x.d;{let fl='';if(!x.curse&&FAMB[x.cat]&&UPS.some(u=>u.id===x.id)){const n=famN(x.cat)+(LV(x.id)?0:1),t=fam(x.cat);if(t<2){const goal=t?5:3,[bn]=FAMB[x.cat][t];fl=n>=goal?`Completes ${BCATN[x.cat]} ${goal}: ${bn}, ${FAMB[x.cat][t][1]}`:`${BCATN[x.cat]} ${n} of ${goal}: ${bn}`}}$('#uppy').textContent=[x.sy?'Synergy: '+x.sy.n+', '+x.sy.d:'',fl].filter(Boolean).join(' · ')}$('#upgo').textContent=x.curse?'Break the seal':'Take this blessing'}
 function offer(again){G.picking=true;upArm=false;setBuf('',[]);ti.blur();musStop();const R=G.daily?mulberry(hash('up'+G.daily+G.wave+(again?'x':''))):Math.random;
- const NC=G.tut||(!G.daily&&(META.runs||[]).length<2)?3:Math.max(3,(hasR('r_key')?6:5)+(tal(3,1)?1:0)-((G.asc||0)>=8?1:0));const pool=G.tut?['owl','crest','ember'].map(id=>UPS.find(u=>u.id===id)).filter(Boolean):UPS.filter(u=>(!u.lock||(META.owned[u.lock]&&!G.daily))&&(!u.ok||u.ok())).map(u=>[R(),u]).sort((a,b)=>a[0]-b[0]).slice(0,NC).map(x=>x[1]);for(const b of BOONS)if(pool.length<NC)pool.push(b);UPSEL=[];upSel=-1;const cards=pool.map(u=>card(u,false));
- if(!again&&!G.offerCtx&&!G.tut&&G.wave>=3&&G.wave%3===0){const cs=CURSES.filter(c=>!c.ok||c.ok());if(cs.length)cards.push(card(cs[R()*cs.length|0],true))}
+ const NC=G.tut||(!G.daily&&(META.runs||[]).length<2)?3:Math.max(3,(hasR('r_key')?6:5)+(tal(3,1)?1:0)-((G.asc||0)>=8?1:0));const pool=G.tut?['owl','crest','ember'].map(id=>UPS.find(u=>u.id===id)).filter(Boolean):UPS.filter(u=>(!u.lock||(META.owned[u.lock]&&!G.daily))&&(!u.ok||u.ok())).map(u=>[R(),u]).sort((a,b)=>a[0]-b[0]).slice(0,NC).map(x=>x[1]);if(G.mythicNext){const mu=UPS.find(u=>u.id===G.mythicNext);if(mu&&pool.length)pool[R()*pool.length|0]=mu;G.mythicNext=null}for(const b of BOONS)if(pool.length<NC)pool.push(b);UPSEL=[];upSel=-1;const cards=pool.map(u=>card(u,false));
+ if(!again&&!G.offerCtx&&!G.tut&&G.wave>=3&&G.wave%(G.yBlas?2:3)===0){const cs=CURSES.filter(c=>!c.ok||c.ok());if(cs.length)cards.push(card(cs[R()*cs.length|0],true))}
  const gl=G.offerCtx?'':`+${G.lastGold} gold${G.lastInt?`, +${G.lastInt} interest`:''}. `;const RN=n=>{const v=[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let o='';for(const[a,b]of v)while(n>=a){o+=b;n-=a}return o},hasCurse=cards.some(c=>c.includes('tcard cur'));
  $('#upk').textContent=G.offerCtx==='pray'?'The flames answer':G.offerCtx==='altar'?'The altar drinks':again?(G.elite?'Elite spoils':'The pact is sealed'):G.boss?BOSSS[G.bossKind]+' destroyed':G.elite?'Elites broken':`Wave ${RN(G.wave)} endured`;
  $('#uph').textContent=again?'Choose Again':'Choose a Blessing';
@@ -1540,7 +1540,7 @@ function draw(T){if(!W)return;LT.length=0;
  const labels=[];
  cx.save();if(G&&G.shake>0)cx.translate((Math.random()-.5)*G.shake*PX*4,(Math.random()-.5)*G.shake*PX*4);
  if(G){const ens=G.enemies.slice().sort((a,b)=>b.z-a.z);
-  WINDP=0;for(const e of ens){const p=proj(e);let img,s=PX*p.s*(e.boss?1.5:1)*1.3,a=e.z>.96?Math.max(0,(1.06-e.z)/.1):1,y=p.y;if(!e.boss&&!e.of)s*=1+.3*Math.max(0,Math.min(1,(.42-e.z)/.42));
+  WINDP=0;for(const e of ens){const p=proj(e);let img,s=PX*p.s*(e.boss?1.5:1)*1.3,a=e.z>.96?Math.max(0,(1.06-e.z)/.1):1,y=p.y;if(e.fl>0)y-=PX*p.s*e.fl*10;if(!e.boss&&!e.of)s*=1+.3*Math.max(0,Math.min(1,(.42-e.z)/.42));
    if(e.jar||e.plateOf){img=e.jar?SP.jar:SP.gplate;y-=PX*p.s*(4+Math.sin(e.ph*2.4)*1.2)}else if(e.hushOf){img=SP.choir;y-=PX*p.s*(6+Math.sin(e.ph*3)*1.5)}else if(e.type==='skel'||e.type==='armor'||e.type==='guard'){const st=e.state==='walk'&&Math.sin(e.ph*9)>0;img=e.type==='guard'?(e.wi===0?SP.guard:st?SP.skelB:SP.skelA):e.type==='armor'&&e.wi===0?(st?SP.armorB:SP.armorA):st?SP.skelB:SP.skelA;if(st)y-=PX*p.s*.35}
    else if(e.type==='bat'||e.type==='bomber'){const f=(e.ph*10|0)%2;img=e.type==='bomber'?(f?SP.bomb1:SP.bomb2):(f?SP.bat1:SP.bat2);y-=PX*p.s*(13+Math.sin(e.ph*4)*2)}
    else if(e.type==='ghost'){img=SP.ghost;y-=PX*p.s*(2+Math.sin(e.ph*2.5)*1.5);a*=.8}
@@ -2863,6 +2863,37 @@ pageMeta=function(again){const b=$('#mbody');if(!b)return;const H=b.clientHeight
  g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(p.x,p.y,0,p.x,p.y,34*s);gl.addColorStop(0,`rgba(232,170,90,${.28+.1*Math.sin(T*3)})`);gl.addColorStop(1,'rgba(232,170,90,0)');g.fillStyle=gl;g.beginPath();g.ellipse(p.x,p.y,34*s,13*s,0,0,7);g.fill();g.restore();
  const u=Math.max(2,Math.round(2*s));g.fillStyle='#100c18';for(let k=-4;k<=4;k++){const h=4-Math.abs(k);g.fillRect(Math.round(p.x+k*u-u),Math.round(y-u),u*3,(h+2)*u)}g.fillStyle='#e8c26a';for(let k=-3;k<=3;k++){const h=3-Math.abs(k);g.fillRect(Math.round(p.x+k*u),Math.round(y),u,(h+1)*u)}g.fillStyle='#fff0c0';g.fillRect(Math.round(p.x),Math.round(y),u,u*2)}}
 
+// ===== Feel: every letter lands =====
+{const _ty=type;type=function(ch){const c0=G&&G.chars;_ty(ch);if(!G||G.chars===c0)return;const e=G.lock;if(!e||e.dead)return;
+ const c=ectr(e),s=c.s,y=c.y-PX*s*(e.boss?14:9),aura=(CLASSES[G.hero]||{}).aura||'#d6a95a';
+ burst(c.x+(Math.random()-.5)*PX*s*6,y,'#d8cdb0',2,s*.55);burst(c.x,y,aura,1,s*.5);e.fl=.12}}
+{const _up=update;update=function(dt){_up(dt);if(G)for(const e of G.enemies)if(e.fl>0)e.fl-=dt}}
+
+// ===== Mythic blessings: rare, rule-breaking, a run built around them =====
+const MYTH=[
+ {id:'y_mercy',ic:'exec',n:"Executioner's mercy",d:'Finish a word of 3 letters or fewer and every foe in its lane dies with it.',f:()=>{G.yMercy=1}},
+ {id:'y_saints',ic:'riposte',n:'Riposte of saints',d:'Every parry also cuts down the two nearest foes.',f:()=>{G.ySaints=1}},
+ {id:'y_twin',ic:'echo',n:'Twin tongue',d:'Every word you finish also kills a foe whose word starts with the same letter.',f:()=>{G.yTwin=1}},
+ {id:'y_glass',ic:'seal',n:'Glass crown',d:'You have exactly one heart. Your special attack charges every 3 kills, and you hold 5 charges.',f:()=>{G.max=1;G.hearts=1;G.smiteN=3;G.smiteCap=5;G.yGlass=1}},
+ {id:'y_blas',ic:'brand',n:"Blasphemer's tongue",d:'A curse is offered at every second blessing, and every curse you hold makes points worth 25% more.',f:()=>{G.yBlas=1}},
+ {id:'y_grave',ic:'grave',n:'Gravebound',d:'You can never heal again, but 1 in 4 kills rises as your thrall.',f:()=>{G.greed=true;G.yGrave=1}}];
+for(const m of MYTH){UPS.push({id:m.id,ic:m.ic,n:m.n,d:m.d,ok:()=>!G['y'+m.id.slice(2,3).toUpperCase()+m.id.slice(3)],f:m.f,lock:'mythic',mythic:1})}
+{const _of=offer;offer=function(again){if(G&&!G.daily&&!G.tut&&!G.offerCtx&&!G.rrFlag&&G.wave>=3&&(G.mythN||0)<2&&Math.random()<.1){const own=id=>(G.taken[id]||0)>0,pool=MYTH.filter(m=>!own(m.id));if(pool.length){G.mythicNext=pool[Math.random()*pool.length|0].id;G.mythN=(G.mythN||0)+1}}_of(again)}}
+{const _cd=card;card=function(u,curse){const h=_cd(u,curse);return!curse&&u.mythic?h.replace('<button class="tcard','<button class="tcard myth').replace('<span class="num','<i class="mytb">Mythic</i><span class="num'):h}}
+{const _k=kill;kill=function(e){_k(e);if(!G||e.boss||G.inMyth)return;G.inMyth=1;try{const w=e.word||'',al=()=>G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o!==e);
+ if(G.yMercy&&w.length<=3&&e.lane>=0){for(const o of al())if(o.lane===e.lane){const c=ectr(o);burst(c.x,c.y,'#ffe08a',8,c.s);hitEnemy(o,true)}}
+ if(G.yTwin&&w){const o=al().filter(o=>o.word[0]===w[0]).sort((a,b)=>a.z-b.z)[0];if(o){const c=ectr(o);G.slashes.push({x:c.x,y:c.y,s:c.s,t:.22,h:'splash'});hitEnemy(o,true)}}
+ if(G.yGrave&&e.lane>=0&&Math.random()<.25)addThrall(e.lane,Math.max(.05,e.z-.05),1)}finally{G.inMyth=0}}}
+{const _dp=doParry;doParry=function(){const r=_dp.apply(this,arguments);if(G&&G.ySaints){for(const o of G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)).sort((a,b)=>a.z-b.z).slice(0,2)){const c=ectr(o);burst(c.x,c.y,'#ffe08a',10,c.s);hitEnemy(o,true)}}return r}}
+{const _as=addScore;addScore=function(n){return _as(G&&G.yBlas?n*(1+.25*(G.curses||0)):n)}}
+
+// ===== Each act's boss, shown before you meet it =====
+function actBoss(a){return a>=4?'king':(G.bossOrd||KINDS)[a]}
+{const _sm=showMap;showMap=function(){_sm();if(!G||!G.map)return;const k=actBoss(G.map.act);$('#mapa').textContent=`Act ${['I','II','III','IV','V'][G.map.act]||G.map.act+1} · ${k==='king'?'the Bone King':'the '+BOSSS[k]} waits`}}
+{const _dm=drawMap;drawMap=function(T){_dm(T);if(!G||!G.map)return;const c=$('#mapcv');if(!c||!c.offsetParent)return;const g=c.getContext('2d'),k=actBoss(G.map.act),sp=beastSpr(k);if(!sp)return;const p=nodePos(4,0),h=56,w=Math.round(h*sp.width/sp.height),bob=Math.sin(T*1.6)*2;
+ g.save();g.globalAlpha=.85;g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(p.x,p.y-60,0,p.x,p.y-60,46);gl.addColorStop(0,'rgba('+hexRGB(BOSSC[k]||'#c8a0ff')+',.35)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(p.x-50,p.y-110,100,100);g.restore();
+ g.imageSmoothingEnabled=false;g.globalAlpha=.92;g.drawImage(sp,Math.round(p.x-w/2),Math.round(p.y-24-h+bob),w,h);g.globalAlpha=1}}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -2888,6 +2919,9 @@ pageMeta=function(again){const b=$('#mbody');if(!b)return;const H=b.clientHeight
 .upc.sigr{border-color:#a8782a!important;box-shadow:0 0 0 1px #6a4a18,0 0 14px rgba(232,194,106,.25)}
 .upc.sigr em{color:#e8c26a}
 .mcol{margin:10px 0 4px!important}
+.tcard.myth{filter:drop-shadow(0 0 2px #ffe08a) drop-shadow(0 0 8px rgba(255,214,120,.95)) drop-shadow(0 0 18px rgba(200,140,255,.6));animation:mythg 2.2s ease-in-out infinite}
+@keyframes mythg{50%{filter:drop-shadow(0 0 2px #ffe08a) drop-shadow(0 0 5px rgba(255,214,120,.7)) drop-shadow(0 0 12px rgba(200,140,255,.4))}}
+.tcard .mytb{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:3;padding:1px 6px;font-style:normal;font-family:"Jacquard",serif;font-size:13px;color:#2a1c10;background:linear-gradient(#ffe8a8,#d4a238);border:1px solid #6a4a18;border-radius:2px;white-space:nowrap}
 #mapring,#mapo{display:none!important}
 #map .card.mapc{padding-top:8px}
 #mapcv{height:auto!important;aspect-ratio:3/4;width:min(100%,calc((var(--vh,1vh)*100 - 300px)*.75))!important;max-width:100%!important;max-height:none!important;margin:0 auto!important}
