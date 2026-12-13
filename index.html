@@ -191,6 +191,7 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
   <h1>Bonewords</h1>
   <div class="hero-pick">
     <button id="bKeep" class="keepb keepsq" aria-label="Keepsake"></button>
+    <div id="aspinfo" class="aspinfo" aria-live="polite"></div>
     <button id="hprev" class="arrow" aria-label="Previous hero">‹</button>
     <div class="hero-stage"><canvas id="mk" width="12" height="13"></canvas></div>
     <button id="hnext" class="arrow" aria-label="Next hero">›</button>
@@ -492,7 +493,12 @@ body.tutor #up #upk,body.tutor #up #uph,body.tutor #up #upp{visibility:hidden}
 #menu .kick{margin:0!important}
 #menu h1{font-size:clamp(34px,calc(var(--vh,1vh)*6.2),54px)!important;line-height:1}
 #menu .card.home>.hero-pick{flex:1 1 0;min-height:64px;margin:0;align-items:stretch}
-#menu .hero-pick .arrow{align-self:center}
+#menu .hero-pick .arrow{align-self:flex-end;margin-bottom:2px}
+#menu .aspinfo{position:absolute;right:2px;top:2px;bottom:60px;z-index:2;width:clamp(96px,31%,132px);box-sizing:border-box;padding:2px 1px;border:10px solid transparent;border-image:var(--k-slab) 5 fill/10px stretch;filter:drop-shadow(0 4px 0 rgba(0,0,0,.6));display:flex;flex-direction:column;gap:3px;overflow:hidden;text-align:left;pointer-events:none;font-size:11px;line-height:1.25;color:#d9cdb2}
+#menu .aspinfo:empty{display:none}
+#menu .aspinfo b{font-family:"Jacquard",serif;font-weight:400;font-size:1.45em;line-height:1;color:#e8a050;letter-spacing:.02em}
+#menu .aspinfo span{color:#cfc3a6}
+#menu .aspinfo i{font-style:normal;font-size:.9em;color:#8a8070;margin-top:auto}
 #menu .hero-stage{height:auto;max-height:250px;align-self:stretch}
 #menu #mk{height:100%;max-height:236px}
 #menu .hero-dots{margin:4px 0 2px}
@@ -668,7 +674,7 @@ function bwaInit(){if(BWA.ready||!AC)return;const A=AC;BWA.vib=null;BWA.voices=[
  const wl=A.createOscillator(),wg=A.createGain();wl.frequency.value=.42;wg.gain.value=.0012;wl.connect(wg).connect(wow.delayTime);wl.start();BWA.wg=wg;
  const fl=A.createOscillator(),fg=A.createGain();fl.frequency.value=6.3;fg.gain.value=.00013;fl.connect(fg).connect(wow.delayTime);fl.start();
  tape.connect(hp).connect(sat).connect(lp).connect(wow).connect(BWA.master);BWA.tape=tape;BWA.lp=lp;
- const hs=A.createBufferSource();hs.buffer=bwaNoise(3);hs.loop=true;const hf=A.createBiquadFilter();hf.type='bandpass';hf.frequency.value=5200;hf.Q.value=.6;BWA.hiss=A.createGain();BWA.hiss.gain.value=.0045;hs.connect(hf).connect(BWA.hiss).connect(BWA.master);hs.start();
+ const hs=A.createBufferSource();hs.buffer=bwaNoise(3);hs.loop=true;const hf=A.createBiquadFilter();hf.type='bandpass';hf.frequency.value=5200;hf.Q.value=.6;BWA.hiss=A.createGain();BWA.hiss.gain.value=muted?0:.0045;hs.connect(hf).connect(BWA.hiss).connect(BWA.master);hs.start();
  BWA.hall=A.createConvolver();BWA.hall.buffer=bwaIR(3.2,2.6);const hg=A.createGain();hg.gain.value=1;BWA.hall.connect(hg).connect(tape);
  BWA.room=A.createConvolver();BWA.room.buffer=bwaIR(.9,3);const rg=A.createGain();rg.gain.value=.7;BWA.room.connect(rg).connect(tape);
  BWA.mus=A.createGain();BWA.mus.gain.value=0;BWA.mdk=A.createGain();BWA.mus.connect(BWA.mdk);const md=A.createGain();md.gain.value=.75;BWA.mdk.connect(md).connect(tape);const ms=A.createGain();ms.gain.value=.6;BWA.mdk.connect(ms).connect(BWA.hall);
@@ -1655,8 +1661,10 @@ $('#go').addEventListener('click',()=>start(false));$('#daily').addEventListener
 $('#share').addEventListener('click',async()=>{if(!G)return;const{wpm,acc}=stats(),t=`Bonewords daily ${G.daily}: wave ${G.wave}, ${G.score.toLocaleString()} pts, ${wpm} WPM, ${acc}% accuracy`;try{await navigator.clipboard.writeText(t);$('#share').textContent='Copied'}catch(e){$('#share').textContent=t}});$('#tomenu').addEventListener('click',toMenu);
 $('#resume').addEventListener('click',()=>setPause(false));$('#pz').addEventListener('click',()=>{if(G&&!G.over&&running&&!G.picking)setPause(!paused)});$('#quit').addEventListener('click',()=>{if(G){G.over=true;showOver()}});
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;diff=b.dataset.d;$('#seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-$('#mute').addEventListener('click',()=>{unlock();sndMode=(sndMode+1)%3;muted=sndMode===2;$('#mute').innerHTML=SNDI[sndMode];try{localStorage.setItem('bonewords-snd',sndMode)}catch(e){}if(sndMode===0&&G&&running&&!paused&&!G.over)musStart();else musStop()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&!G.picking&&running&&!paused)setPause(true)});
+$('#mute').addEventListener('click',()=>{unlock();sndMode=(sndMode+1)%3;muted=sndMode===2;if(BWA.hiss)BWA.hiss.gain.value=muted?0:.0045;$('#mute').innerHTML=SNDI[sndMode];try{localStorage.setItem('bonewords-snd',sndMode)}catch(e){}if(sndMode===0&&G&&running&&!paused&&!G.over)musStart();else musStop()});
+// Out of sight, out of earshot: pause the fight and suspend every sound (the tape hiss runs nonstop otherwise). The launcher also calls bwSleep when the app goes to the background.
+  window.bwSleep=function(z){if(z){if(G&&!G.over&&!G.picking&&running&&!paused)setPause(true);try{AC&&AC.state==='running'&&AC.suspend()}catch(e){}}else if(!document.hidden){try{AC&&AC.state==='suspended'&&AC.resume()}catch(e){}}};
+  document.addEventListener('visibilitychange',()=>bwSleep(document.hidden));window.addEventListener('pagehide',()=>bwSleep(true));window.addEventListener('pageshow',()=>bwSleep(false));
 const SHOP=[
  {id:'sAegis',n:'Blessed start: Aegis',d:'Begin every run with the Aegis ward.',p:300},
  {id:'sOwl',n:'Blessed start: Owl',d:'Begin every run with an owl familiar.',p:400},
@@ -2159,10 +2167,17 @@ function aspOwned(id,i){return i===0||((META.aspOwn||{})[id]||[]).includes(i)}
 function aspSel(id){const a=(META.asp||{})[id]||0;return aspOwned(id,a)?a:0}
 function abName(){if(!G)return'';if(G.hero==='wizard'&&G.asp===1)return'Blizzard';if(G.hero==='archer'&&G.asp===2)return'Headshot';if(G.hero==='necromancer'&&G.asp===2)return'Soul drain';return CLASSES[G.hero].ab}
 var heroConfirm="",aspConfirm=-1;
-function renderAspects(){if(!ASPECTS)return;const h=META.hero||'knight',box=$('#aspects');if(!heroOwned(h)){box.innerHTML='';$('#aspd').textContent='';return}const cur=aspSel(h);
+var aspView=-1,aspViewH='';
+function aspInfo(h,cur){const el=$('#aspinfo');if(!el)return;if(!h){el.innerHTML='';return}if(aspViewH!==h){aspViewH=h;aspView=-1}const v=aspConfirm>=0?aspConfirm:aspView>=0?aspView:cur,[n,d]=ASPECTS[h][v],own=aspOwned(h,v);
+ el.innerHTML=`<b>${n}</b><span>${d}</span><i>${v===cur?'Equipped':own?'Owned':aspConfirm===v?'Tap again to unlock':'Locked · '+ASP_P[v]+' souls'}</i>`;
+ aspFit()}
+function aspFit(){const el=$('#aspinfo');if(!el||!el.clientHeight)return;let f=11;el.style.fontSize=f+'px';while(el.scrollHeight>el.clientHeight+1&&f>7.5){f-=.5;el.style.fontSize=f+'px'}}
+try{new ResizeObserver(aspFit).observe($('#aspinfo'))}catch(e){}
+document.fonts&&document.fonts.ready.then(aspFit);
+function renderAspects(){if(!ASPECTS)return;const h=META.hero||'knight',box=$('#aspects');if(!heroOwned(h)){box.innerHTML='';aspInfo(null);$('#aspd').textContent='';return}const cur=aspSel(h);
  box.innerHTML=ASPECTS[h].map(([n],i)=>{const own=aspOwned(h,i),on=own&&i===cur;return`<button class="asp${on?' on':''}${own?'':' lock'}" data-a="${i}">${n}<small>${on?'Equipped':own?'Equip':aspConfirm===i?'Tap to unlock':ASP_P[i]+' souls'}</small></button>`}).join('');
- $('#aspd').textContent=''}
-$('#aspects').addEventListener('click',e=>{const b=e.target.closest('.asp');if(!b)return;const h=META.hero||'knight',i=+b.dataset.a;
+ $('#aspd').textContent='';aspInfo(h,cur)}
+$('#aspects').addEventListener('click',e=>{const b=e.target.closest('.asp');if(!b)return;const h=META.hero||'knight',i=+b.dataset.a;aspView=i;
  if(aspOwned(h,i)){META.asp=META.asp||{};META.asp[h]=i;aspConfirm=-1;saveMeta();renderAspects();return}
  if(aspConfirm!==i){aspConfirm=i;renderAspects();return}
  if(META.souls<ASP_P[i]){aspConfirm=-1;renderAspects();$('#aspd').textContent=`You need ${ASP_P[i]} souls. You have ${META.souls}.`;return}
