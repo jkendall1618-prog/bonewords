@@ -2858,6 +2858,11 @@ pageMeta=function(again){const b=$('#mbody');if(!b)return;const H=b.clientHeight
  const tab=$('#mh').textContent;if(tab!==MPGT){MPG=0;MPGT=tab}MPGS=pages;MPG=Math.min(MPG,pages.length-1);showMPG();
  if(!again&&b.clientHeight!==H)pageMeta(true)};
 
+// ---- Map: the chosen road is marked on the map itself ----
+{const _dm=drawMap;drawMap=function(T){_dm(T);if(!G||G.walking||!mapSel)return;const c=$('#mapcv');if(!c||!c.offsetParent)return;const g=c.getContext('2d'),p=nodePos(mapSel.r,mapSel.i),s=Math.max(.6,p.t),b=Math.sin(T*4)*3*s,y=p.y-46*s-b;
+ g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(p.x,p.y,0,p.x,p.y,34*s);gl.addColorStop(0,`rgba(232,170,90,${.28+.1*Math.sin(T*3)})`);gl.addColorStop(1,'rgba(232,170,90,0)');g.fillStyle=gl;g.beginPath();g.ellipse(p.x,p.y,34*s,13*s,0,0,7);g.fill();g.restore();
+ const u=Math.max(2,Math.round(2*s));g.fillStyle='#100c18';for(let k=-4;k<=4;k++){const h=4-Math.abs(k);g.fillRect(Math.round(p.x+k*u-u),Math.round(y-u),u*3,(h+2)*u)}g.fillStyle='#e8c26a';for(let k=-3;k<=3;k++){const h=3-Math.abs(k);g.fillRect(Math.round(p.x+k*u),Math.round(y),u,(h+1)*u)}g.fillStyle='#fff0c0';g.fillRect(Math.round(p.x),Math.round(y),u,u*2)}}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -2883,6 +2888,11 @@ pageMeta=function(again){const b=$('#mbody');if(!b)return;const H=b.clientHeight
 .upc.sigr{border-color:#a8782a!important;box-shadow:0 0 0 1px #6a4a18,0 0 14px rgba(232,194,106,.25)}
 .upc.sigr em{color:#e8c26a}
 .mcol{margin:10px 0 4px!important}
+#mapring,#mapo{display:none!important}
+#map .card.mapc{padding-top:8px}
+#mapcv{height:auto!important;aspect-ratio:3/4;width:min(100%,calc((var(--vh,1vh)*100 - 300px)*.75))!important;max-width:100%!important;max-height:none!important;margin:0 auto!important}
+#map .mapsel{margin:6px 8px 0}#map .mapsel .msi{grid-template-columns:44px 1fr;gap:0 10px;margin-bottom:8px}#map .mapsel img{width:44px;height:44px;padding:4px}#map .mapsel b{font-size:24px}#map .mapsel span{font-size:13px}
+#map .purse{margin-top:6px}
 .help>div{padding:0!important;margin:0 0 6px!important;min-height:0!important}.help h3{margin:6px 0 2px!important}.help p{margin:0!important;line-height:1.35!important;font-size:13px!important}
 .mtabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}.mtab{min-height:30px;padding:2px 9px;font:inherit;font-size:12px;color:#b4a888;background:linear-gradient(#272421,#1a1816);border:2px solid #3e3b38;border-radius:3px;cursor:pointer}.mtab.on{color:#1a1208;background:linear-gradient(#e8c26a,#b8862e);border-color:#6a4a18}
 .runs2 .rh,.runs2 .rr{display:grid;grid-template-columns:minmax(0,1fr) 34px 58px 34px 38px;gap:4px;align-items:baseline;padding:6px 0;border-bottom:1px solid #36322f;font-size:12px}
