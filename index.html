@@ -679,6 +679,8 @@ function snd(f,d=.06,t='square',v=.04){if(muted||!AC)return;if(BWA.ready){try{co
 // and a dark stone-hall reverb. Music is scheduled a little ahead of time in layers that fade with the fight.
 const BWA={ready:false};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
+// A cheap reverb for phones: a few feedback delays through a low-pass, instead of a convolver. Connects like one.
+function liteVerb(A,times,fb,cut){const inp=A.createGain(),out=A.createGain();out.gain.value=.55;for(const t of times){const d=A.createDelay(1),g=A.createGain(),lp=A.createBiquadFilter();d.delayTime.value=t;g.gain.value=fb;lp.type='lowpass';lp.frequency.value=cut;inp.connect(d);d.connect(lp);lp.connect(g);g.connect(d);lp.connect(out)}inp.connect=(...a)=>out.connect(...a);return inp}
 function bwaInit(){if(BWA.ready||!AC)return;const A=AC;BWA.vib=null;BWA.voices=[];BWA.dkv=null;BWA.dkc=null;BWA.amn=null;
  BWA.master=A.createDynamicsCompressor();BWA.master.threshold.value=-16;BWA.master.ratio.value=3;BWA.master.knee.value=10;BWA.master.attack.value=.01;BWA.master.release.value=.3;
  BWA.out=A.createGain();BWA.out.gain.value=.72;BWA.lim=A.createDynamicsCompressor();BWA.lim.threshold.value=-4;BWA.lim.knee.value=0;BWA.lim.ratio.value=20;BWA.lim.attack.value=.002;BWA.lim.release.value=.12;BWA.master.connect(BWA.out).connect(BWA.lim).connect(A.destination);
@@ -688,8 +690,8 @@ function bwaInit(){if(BWA.ready||!AC)return;const A=AC;BWA.vib=null;BWA.voices=[
  const fl=A.createOscillator(),fg=A.createGain();fl.frequency.value=6.3;fg.gain.value=.00013;fl.connect(fg).connect(wow.delayTime);fl.start();
  tape.connect(hp).connect(sat).connect(lp).connect(wow).connect(BWA.master);BWA.tape=tape;BWA.lp=lp;
  const hs=A.createBufferSource();hs.buffer=bwaNoise(3);hs.loop=true;const hf=A.createBiquadFilter();hf.type='bandpass';hf.frequency.value=5200;hf.Q.value=.6;BWA.hiss=A.createGain();BWA.hiss.gain.value=muted?0:.0045;hs.connect(hf).connect(BWA.hiss).connect(BWA.master);hs.start();
- BWA.hall=A.createConvolver();BWA.hall.buffer=bwaIR(AUDIO_LITE?1.6:3.2,2.6);const hg=A.createGain();hg.gain.value=1;BWA.hall.connect(hg).connect(tape);
- BWA.room=A.createConvolver();BWA.room.buffer=bwaIR(.9,3);const rg=A.createGain();rg.gain.value=.7;BWA.room.connect(rg).connect(tape);
+ BWA.hall=AUDIO_LITE?liteVerb(A,[.071,.113,.157],.5,2400):A.createConvolver();if(!AUDIO_LITE)BWA.hall.buffer=bwaIR(3.2,2.6);const hg=A.createGain();hg.gain.value=1;BWA.hall.connect(hg).connect(tape);
+ BWA.room=AUDIO_LITE?liteVerb(A,[.029,.047],.3,3200):A.createConvolver();if(!AUDIO_LITE)BWA.room.buffer=bwaIR(.9,3);const rg=A.createGain();rg.gain.value=.7;BWA.room.connect(rg).connect(tape);
  BWA.mus=A.createGain();BWA.mus.gain.value=0;BWA.mdk=A.createGain();BWA.mus.connect(BWA.mdk);const md=A.createGain();md.gain.value=.75;BWA.mdk.connect(md).connect(tape);const ms=A.createGain();ms.gain.value=.6;BWA.mdk.connect(ms).connect(BWA.hall);
  BWA.sfx=A.createGain();BWA.sfx.gain.value=1;BWA.sfx.connect(tape);const ss=A.createGain();ss.gain.value=.28;BWA.sfx.connect(ss).connect(BWA.room);
  BWA.typ=A.createGain();BWA.typ.gain.value=.42;BWA.typ.connect(BWA.sfx);const ts=A.createGain();ts.gain.value=.65;BWA.typ.connect(ts).connect(BWA.hall);
@@ -3906,6 +3908,16 @@ function setSndLat(v){SNDLAT=v;try{localStorage.setItem('bonewords-lat',v)}catch
 {const b=document.createElement('button');b.id='slat';b.className='ghost';b.style.cssText='width:100%;margin:4px 0';const v=$('#pause .vols');v.parentNode.insertBefore(b,v.nextSibling);
  const lab=()=>{b.textContent=SNDLAT==='smooth'?'Sound: smooth (fewer stutters)':'Sound: responsive (less delay)'};lab();
  b.addEventListener('click',e=>{e.preventDefault();setSndLat(SNDLAT==='smooth'?'responsive':'smooth');lab();setTimeout(()=>{try{sfx('tap')}catch(_){}},150)})}
+
+// ===== A refresh during a reward screen brings the reward back =====
+{const _of=offer;offer=function(again){if(G&&!G.tut&&!G.offerCtx&&!G.daily){G.pendPick=1;try{saveRun()}catch(e){}}return _of.apply(this,arguments)}}
+{const _ro=relicOffer;relicOffer=function(){if(G&&!G.tut){G.pendRelic=1;try{saveRun()}catch(e){}}return _ro.apply(this,arguments)}}
+{const _sm=showMap;showMap=function(){if(G){G.pendPick=0;G.pendRelic=0}return _sm.apply(this,arguments)}}
+{const _rr=resumeRun;resumeRun=function(){const r=loadRun(),pp=r&&r.g&&r.g.pendPick,pr=r&&r.g&&r.g.pendRelic;_rr.apply(this,arguments);if(!G||(!pp&&!pr))return;setTimeout(()=>{if(!G)return;if(pr)relicOffer(()=>offer());else offer();toast('Your reward is still waiting')},300)}}
+// ===== Full screen comes back on your next tap, once you've turned it on =====
+{let want=false;try{want=localStorage.getItem('bonewords-fs')==='1'}catch(e){}
+ const _ft=fsToggle;fsToggle=function(){const was=fsOn();_ft();want=!was;try{localStorage.setItem('bonewords-fs',want?'1':'0')}catch(e){}};
+ document.addEventListener('pointerup',()=>{if(FS.ok&&want&&!fsOn()){try{const p=(FS.el.requestFullscreen||FS.el.webkitRequestFullscreen).call(FS.el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}},true)}
 
 }
 </script>
