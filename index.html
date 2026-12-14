@@ -3775,6 +3775,21 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){const o=U
  g.disabled=have<p;g.textContent=have<p?`Needs ${p} souls · you have ${have}`:heroConfirm===h?`Tap again to unlock for ${p} souls`:`Unlock for ${p} souls`;return r}}
 $('#go').addEventListener('click',e=>{const h=META.hero||'knight';if(heroOwned(h)||!HERO_P[h])return;e.preventDefault();e.stopImmediatePropagation();const b=$('#heroBuy');if(b)b.click()},true);
 
+// ===== Hero details: everything about a hero, locked or not, before you spend souls =====
+{const d=document.createElement('div');d.id='hinfo';d.className='ov';d.innerHTML='<div class="card frame"><p class="kick" id="hik"></p><h2 id="hih"></h2><p id="hid"></p><div id="hia"></div><button id="hibuy" class="big" hidden></button><button id="hiclose" class="ghost">Back</button></div>';document.body.appendChild(d);
+ $('#hiclose').addEventListener('click',()=>show('#menu'));
+ $('#hibuy').addEventListener('click',()=>{show('#menu');const g=$('#go');if(g&&!g.disabled){g.click();g.click()}})}
+function heroInfo(){const h=META.hero||'knight',C=CLASSES[h],own=heroOwned(h),p=HERO_P[h]||0;
+ $('#hik').textContent=own?'Hero':`Locked · ${p} souls`;$('#hih').textContent=C.n;
+ $('#hid').innerHTML=`${C.d}<br><br><b style="color:#e8c26a">Special attack: ${C.ab}</b>, charged every ${C.abN} clean words.`;
+ const A=ASPECTS&&ASPECTS[h]||[];$('#hia').innerHTML=A.length?'<p class="kick" style="margin:12px 0 6px">Aspects</p>'+A.map(([n,ds],i)=>{const o=own&&aspOwned(h,i);return`<div class="hia"><b>${n}</b><small>${i===0?'Free':o?'Owned':ASP_P[i]+' souls'}</small><span>${ds}</span></div>`}).join('')+(own?'':'<p class="small" style="margin-top:6px">The first aspect comes with the hero. The others unlock with souls once you own it.</p>'):'';
+ const b=$('#hibuy');b.hidden=own;if(!own){const have=META.souls||0;b.disabled=have<p;b.textContent=have<p?`Needs ${p} souls · you have ${have}`:`Unlock for ${p} souls`}
+ show('#hinfo')}
+{const _rh=renderHeroes;renderHeroes=function(){const r=_rh.apply(this,arguments);const n=$('#heron');if(n&&!n.querySelector('.hinfo'))n.insertAdjacentHTML('beforeend',' <button class="hinfo" aria-label="Hero details">ⓘ</button>');return r}}
+$('#heron').addEventListener('click',e=>{e.preventDefault();heroInfo()});
+$('#herod').addEventListener('click',e=>{if(e.target.closest('button'))return;heroInfo()});
+renderHeroes();
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4092,6 +4107,6 @@ body.uis .ov:not(#menu):not(#up) .card{zoom:var(--uis);--vh:calc(var(--vhr,1dvh)
 body.uis #tabbar{zoom:var(--uish)}
 body.uis .hud{zoom:var(--uish)}
 body.uis #smb,body.uis #trb{zoom:var(--uisc)}
-</style>
+#menu #heron{cursor:pointer}#menu .hinfo{font:inherit;font-size:.55em;vertical-align:middle;background:none;border:1px solid #5a4a30;color:#e8c26a;width:1.6em;height:1.6em;border-radius:50%;padding:0;margin-left:4px;line-height:1}#menu #herod{cursor:pointer}#hinfo .card{text-align:left}#hinfo h2{text-align:center}#hinfo .kick{text-align:center}#hinfo #hid{color:#cdc3a5;font-size:14px;line-height:1.45}#hinfo .hia{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;margin:4px 0;background:rgba(0,0,0,.3);border:1px solid #3a3128}#hinfo .hia b{color:#e8dcc0}#hinfo .hia small{color:#c9b07a;font-size:12px}#hinfo .hia span{grid-column:1/-1;font-size:13px;color:#b4a888;line-height:1.35}#hinfo .big,#hinfo .ghost{width:100%;margin-top:8px}</style>
 </body>
 </html>
