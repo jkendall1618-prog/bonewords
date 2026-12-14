@@ -1,0 +1,64 @@
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'android/**', '.github/workflows/apk.yml']
+  pull_request:
+    paths: ['index.html', 'android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Bundle the game
+        # The app's head (fonts inlined, COVER_EMBED) plus the site's game from line 20 down.
+        run: |
+          mkdir -p android/app/src/main/assets
+          { cat android/head.html; tail -n +20 index.html; } > android/app/src/main/assets/index.html
+          cp SCOWL-COPYRIGHT.txt android/app/src/main/assets/
+
+      - name: Build
+        run: gradle -p android :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Rename
+        run: cp android/app/build/outputs/apk/release/app-release.apk Bonewords.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bonewords
+          path: Bonewords.apk
+
+      - name: Publish the download
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android --yes --cleanup-tag || true
+          sleep 10
+          for i in 1 2 3; do
+            gh release create android Bonewords.apk --target "${{ github.sha }}" \
+              --title "Bonewords for Android (build ${{ github.run_number }})" \
+              --notes "Download Bonewords.apk on your Android phone, open it, and allow installs from your browser if asked. New builds install over the old one and keep your progress." --latest && break
+            sleep 10
+          done
+          gh release edit android --draft=false --latest
