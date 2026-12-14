@@ -3790,6 +3790,22 @@ $('#heron').addEventListener('click',e=>{e.preventDefault();heroInfo()});
 $('#herod').addEventListener('click',e=>{if(e.target.closest('button'))return;heroInfo()});
 renderHeroes();
 
+// ===== Updates, in the standalone Android app: find a newer build on GitHub and install it =====
+const UPD={st:'idle',latest:0,url:'',pct:0};
+function updLabel(){const b=Number(window.BWUpdate?BWUpdate.build():0);switch(UPD.st){
+ case'checking':return'Checking for updates…';case'new':return`Update to build ${UPD.latest}`;case'dl':return`Downloading… ${UPD.pct}%`;
+ case'perm':return'Allow Bonewords to install apps, then tap again';case'ready':return'Tap Install on the next screen';
+ case'none':return`Up to date (build ${b})`;case'err':return'Couldn\'t update. Tap to try again';default:return'Check for updates'}}
+function updRender(){const t=updLabel(),b=$('#updb');if(b)b.textContent=t;const p=$('#updpill');if(p){p.hidden=!['new','dl','perm','ready','err'].includes(UPD.st)||!UPD.latest||(G&&running&&!G.over);p.textContent=UPD.st==='new'?`Update available · build ${UPD.latest}`:t}}
+window.bwUpdState=(st,pct)=>{UPD.st=st;if(pct!=null)UPD.pct=pct;updRender()};
+async function updCheck(quiet){if(!window.BWUpdate)return;UPD.st='checking';if(!quiet)updRender();
+ try{const r=await fetch('https://api.github.com/repos/jkendall1618-prog/bonewords/releases/tags/android',{cache:'no-store'});const j=await r.json();const m=/build (\d+)/.exec(j.name||''),a=(j.assets||[]).find(x=>x.name==='Bonewords.apk');
+  UPD.latest=m?+m[1]:0;UPD.url=a?a.browser_download_url:'';UPD.st=UPD.latest>Number(BWUpdate.build())&&UPD.url?'new':'none'}catch(e){UPD.st=quiet?'idle':'err'}updRender()}
+function updGo(){if(!window.BWUpdate)return;if(UPD.st==='new'||UPD.st==='perm'||(UPD.st==='err'&&UPD.url)){UPD.st='dl';UPD.pct=0;updRender();BWUpdate.install(UPD.url)}else if(UPD.st!=='dl')updCheck(false)}
+if(window.BWUpdate){const p=document.createElement('button');p.id='updpill';p.hidden=true;document.body.appendChild(p);p.addEventListener('click',updGo);
+ {const _rh=renderHelp;renderHelp=function(){_rh.apply(this,arguments);const g=$('#msub .gdset');if(g&&!$('#updb')){g.insertAdjacentHTML('beforeend','<button id="updb" class="mini"></button>');$('#updb').addEventListener('click',updGo);updRender()}}}
+ setTimeout(()=>updCheck(true),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&UPD.st==='ready')setTimeout(()=>updCheck(true),800)});setInterval(updRender,1000)}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4107,6 +4123,6 @@ body.uis .ov:not(#menu):not(#up) .card{zoom:var(--uis);--vh:calc(var(--vhr,1dvh)
 body.uis #tabbar{zoom:var(--uish)}
 body.uis .hud{zoom:var(--uish)}
 body.uis #smb,body.uis #trb{zoom:var(--uisc)}
-#menu #heron{cursor:pointer}#menu .hinfo{font:inherit;font-size:.55em;vertical-align:middle;background:none;border:1px solid #5a4a30;color:#e8c26a;width:1.6em;height:1.6em;border-radius:50%;padding:0;margin-left:4px;line-height:1}#menu #herod{cursor:pointer}#hinfo .card{text-align:left}#hinfo h2{text-align:center}#hinfo .kick{text-align:center}#hinfo #hid{color:#cdc3a5;font-size:14px;line-height:1.45}#hinfo .hia{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;margin:4px 0;background:rgba(0,0,0,.3);border:1px solid #3a3128}#hinfo .hia b{color:#e8dcc0}#hinfo .hia small{color:#c9b07a;font-size:12px}#hinfo .hia span{grid-column:1/-1;font-size:13px;color:#b4a888;line-height:1.35}#hinfo .big,#hinfo .ghost{width:100%;margin-top:8px}</style>
+#menu #heron{cursor:pointer}#menu .hinfo{font:inherit;font-size:.55em;vertical-align:middle;background:none;border:1px solid #5a4a30;color:#e8c26a;width:1.6em;height:1.6em;border-radius:50%;padding:0;margin-left:4px;line-height:1}#menu #herod{cursor:pointer}#hinfo .card{text-align:left}#hinfo h2{text-align:center}#hinfo .kick{text-align:center}#hinfo #hid{color:#cdc3a5;font-size:14px;line-height:1.45}#hinfo .hia{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;margin:4px 0;background:rgba(0,0,0,.3);border:1px solid #3a3128}#hinfo .hia b{color:#e8dcc0}#hinfo .hia small{color:#c9b07a;font-size:12px}#hinfo .hia span{grid-column:1/-1;font-size:13px;color:#b4a888;line-height:1.35}#hinfo .big,#hinfo .ghost{width:100%;margin-top:8px}#updpill{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;color:#1a1208;background:linear-gradient(#e8c26a,#a07a3a);border:2px solid #2a1d0c;box-shadow:0 4px 16px rgba(0,0,0,.6);white-space:nowrap}#updpill[hidden]{display:none}</style>
 </body>
 </html>
