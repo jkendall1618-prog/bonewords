@@ -4241,6 +4241,107 @@ function famHit(n){const os=famNear(n);for(const o of os){famBolt(o,FAMPAL[famFo
 {const _g=gateUI;gateUI=function(){const r=_g.apply(this,arguments);const row=$('#gsig');if(row)row.hidden=![...row.children].some(b=>!b.hidden);return r}}
 try{gateUI()}catch(e){}
 
+// ===== Gate, in-world (Dec 15): the ground, a headstone to enter by, and gravestones for aspects. Pixel art drawn in code at the scene's own pixel size. =====
+function gRng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
+function gNoise(seed){const R=gRng(seed),G=[];for(let i=0;i<256;i++)G.push(R());const h=(x,y)=>G[(x*73856093^y*19349663)&255];return(x,y,s)=>{const X=x/s,Y=y/s,x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const a=h(x0,y0),b=h(x0+1,y0),c=h(x0,y0+1),d=h(x0+1,y0+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}}
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16);
+function gScale(){const m=$('#menu');return(m&&m.clientWidth||390)/180}
+// palettes
+const STN={o:'#0d0c12',s2:'#26242e',s1:'#34323d',m:'#47454f',l1:'#5b5964',l2:'#6f6d78',rim:'#7a6266',cr:'#1d1b23',crh:'#7c7a85',
+ mo1:'#26321c',mo2:'#34442a',mo3:'#4d6136',li:'#7a7a5a'};
+const SOIL=['#0c0a09','#110e0c','#17120f','#1e1813','#262019'];
+// --- a stone slab of any shape
+function stoneArt(w,h,inside,o){o=o||{};const R=gRng(o.seed||7),N=gNoise((o.seed||7)+11),N2=gNoise((o.seed||7)+29);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};
+ const M=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(inside(x,y))M[y*w+x]=1;
+ const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&M[y*w+x];
+ // distance to the edge (for the carved border)
+ const D=new Int16Array(w*h).fill(999),q=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!M[y*w+x])continue;if(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)||!at(x,y+1)){D[y*w+x]=0;q.push(y*w+x)}}
+ for(let i=0;i<q.length;i++){const p=q[i],x=p%w,y=p/w|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(at(X,Y)&&D[Y*w+X]>D[p]+1){D[Y*w+X]=D[p]+1;q.push(Y*w+X)}}}
+ const sh=[STN.s2,STN.s1,STN.m,STN.l1,STN.l2],dk=o.dark?1:0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!M[y*w+x])continue;
+  // light from the moon above and behind: brighter high up and on the left, weathered blotches
+  let v=2.1+(N(x,y,7)-.5)*1.8+(N2(x,y,3)-.5)*.6-(y/h)*.8+(x<w*.5?.12:-.12)-dk*.8;
+  v+=(BAY[(y&3)*4+(x&3)]-.5)*.45;let k=Math.max(0,Math.min(4,Math.round(v)));
+  if(!at(x,y-1))k=4;else if(!at(x-1,y)&&k<3)k=3;else if(!at(x+1,y)||!at(x,y+1))k=Math.min(k,0);
+  else if(!at(x,y-2)&&k<3)k=3;
+  P(x,y,sh[k]);if(!at(x,y-1)&&R()<.35)P(x,y,STN.rim)}
+ // polished face inside the carved border
+ if(o.border&&o.face!==false){const F=['#55535e','#615f6a','#6b6974','#75737e'];for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(M[y*w+x]&&D[y*w+x]>o.border+1){let v=1.7+(N(x+9,y,9)-.5)*1.1-(y/h)*.9-dk*.9+(BAY[(y&3)*4+(x&3)]-.5)*.3;if(D[y*w+x]===o.border+2&&!(D[(y-1)*w+x]>o.border+1))v-=1;P(x,y,F[Math.max(0,Math.min(3,Math.round(v)))])}}}
+ // carved border: a groove with a lit lower lip
+ if(o.border)for(let y=0;y<h;y++)for(let x=0;x<w;x++){const d=D[y*w+x];if(d===o.border){P(x,y,STN.cr)}else if(d===o.border+1&&(D[(y-1)*w+x]===o.border||D[y*w+x-1]===o.border))P(x,y,STN.l1)}
+ // pits and lichen
+ for(let i=0;i<w*h*.012;i++){const x=R()*w|0,y=R()*h|0;if(at(x,y)&&D[y*w+x]>1&&(D[y*w+x]<=(o.border||0)+1||R()<.25)){P(x,y,STN.s1);if(at(x+1,y+1))P(x+1,y+1,STN.l1)}}
+ for(let i=0;i<w*h*.004;i++){const x=R()*w|0,y=R()*h|0;if(at(x,y)&&D[y*w+x]>0)P(x,y,STN.li)}
+ // cracks: wandering lines from an edge, a dark split with a pale lip
+ for(let n=0;n<(o.cracks||0);n++){let x=o.crackAt?o.crackAt[n][0]:(R()*w|0),y=o.crackAt?o.crackAt[n][1]:0;const dx=R()<.5?-1:1;for(let s=0;s<(o.crackLen||9)+R()*6;s++){if(at(x,y)){P(x,y,STN.cr);if(at(x+1,y))P(x+1,y,STN.crh)}y++;if(R()<.45)x+=dx;if(R()<.15)x-=dx}}
+ // moss on the top edges, heavier on the left, a few strands hanging
+ const ma=o.moss??.5;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!M[y*w+x])continue;const d=D[y*w+x];const top=!at(x,y-d-1);const m=N(x+40,y,3)*(1.25-x/w)*ma*2;
+  if(top&&d<=2&&m>.62){P(x,y,d===0?STN.mo3:d===1?STN.mo2:STN.mo1);if(d===0&&R()<.25)P(x,y-1>=0&&!at(x,y-1)?y:y,STN.mo3)}
+  if(top&&d===2&&m>.78&&R()<.3){for(let k=1;k<2+R()*3;k++)if(at(x,y+k))P(x,y+k,k%2?STN.mo2:STN.mo1)}}
+ // outline
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(M[y*w+x])continue;if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1))P(x,y,STN.o)}
+ return c}
+// --- soil and grass at the foot of a stone
+function soilFoot(g,w,h,seed,rows){const R=gRng(seed);const P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};
+ const base=h-rows;for(let x=0;x<w;x++){const top=base+Math.round(Math.sin(x*.7+seed)*.8+R()*1.2);for(let y=top;y<h;y++)P(x,y,SOIL[Math.min(4,Math.max(0,4-(y-top)-(R()<.3?1:0)))]);
+  if(R()<.4){const L=1+(R()*3|0);for(let k=1;k<=L;k++)P(x,top-k,k===L?'#3a4826':'#1e2814')}if(R()<.06)P(x,top,'#4a4238')}}
+// --- the ground the gate stands on
+function groundArt(w,h){const R=gRng(99),N=gNoise(5),N2=gNoise(17),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};
+ const lip=10;
+ for(let x=0;x<w;x++){const top=lip+Math.round((N(x,0,9)-.5)*6+(N2(x,3,3)-.5)*2);
+  for(let y=top;y<h;y++){const d=y-top,f=Math.min(1,d/8);let v=(N(x,y,7)-.5)*1.4+(N2(x,y,2)-.5)*.8+2.6-f*.6-(y/h)*1.8+BAY[(y&3)*4+(x&3)]*.9-.45;
+   // fade into the scene above
+   if(d<4&&BAY[(y&3)*4+(x&3)]>d/4+.1)continue;P(x,y,SOIL[Math.max(0,Math.min(4,Math.round(v)))])}
+  // grass along the lip, lit red from the moon
+  const L=R()<.7?1+(R()*4|0):0;for(let k=1;k<=L;k++)P(x,top-k,k===L?(R()<.3?'#5a3a32':'#33402a'):(k===1?'#141a0e':'#1d2614'))}
+ // strata, roots, stones and bones in the soil
+ for(let i=0;i<w*h*.0035;i++){let x=R()*w|0,y=lip+8+R()*(h-lip-8)|0;const n=4+R()*10|0,dx=R()<.5?-1:1;for(let k=0;k<n;k++){P(x,y,'#1f1610');x+=dx;if(R()<.4)y++;if(R()<.1)y--}}
+ for(let i=0;i<w*h*.006;i++){const x=R()*w|0,y=lip+6+R()*(h-lip-6)|0;P(x,y,'#2a241f');P(x+1,y,'#221d19');if(R()<.6)P(x,y-1,'#3a332c')}
+ const BONES=[['o...o','.ooo.','o...o'],['oo..','.oo.','..oo'],['o.ooo.o'],['.o','oo','.o','.o','oo']];
+ for(let i=0;i<w*h*.00028;i++){const B=BONES[R()*BONES.length|0],x=R()*(w-8)|0,y=lip+16+R()*(h-lip-26)|0,lit=R()<.5;B.forEach((r,j)=>[...r].forEach((ch,k)=>{if(ch==='o')P(x+k,y+j,j===0&&lit?'#6a6352':'#47423a')}))}
+ // a half-buried skull
+ {const x=w*.86|0,y=Math.max(lip+30,h-30);const S=['.ooo.','ooooo','o.o.o','ooooo','.o.o.'];S.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='o')P(x+i,y+j,j<1?'#7a7262':'#5a5446');else if(ch==='.'&&j===2)P(x+i,y+j,'#0c0a09')}))}
+ return c}
+// --- shapes
+const HS_CROWN=.36;
+function headstoneArt(w,h){const cw=Math.round(w*HS_CROWN),cx=w/2,ch=Math.round(h*.26),top=ch;
+ const inside=(x,y)=>{if(y>=h-2)return false;if(x<1||x>w-2)return false;
+  // chipped corners
+  if(y===top&&(x<3||x>w-4))return false;if(y===top+1&&(x<2||x>w-3))return false;if(y>=top)return!(x===w-2&&y<top+4)&&!(x<5&&y===top&&x>2);
+  const dx=(x+.5-cx)/(cw/2),dy=(top-y-.5)/ch;return dx*dx+dy*dy<=1};
+ const c=stoneArt(w,h,inside,{seed:31,border:3,cracks:3,crackAt:[[Math.round(w*.05),top],[Math.round(w*.95),top],[Math.round(cx+cw*.42),Math.round(ch*.5)]],crackLen:4,moss:.65});
+ const g=c.getContext('2d');
+ // a carved cross in the crown, lit along its lower edge
+ const P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)},X=Math.round(cx)-1,Y=Math.max(3,Math.round(ch*.22)),L=Math.max(7,Math.round(ch*.72));
+ const X1=X+1;for(let i=0;i<L;i++){P(X1,Y+i,STN.cr);P(X1+1,Y+i,STN.l2)}P(X1,Y+L,STN.l2);const a=Y+Math.round(L*.3);for(let i=-3;i<=3;i++){if(i===0)continue;P(X1+i,a,STN.cr);P(X1+i,a+1,STN.l2)}
+ soilFoot(g,w,h,3,4);return c}
+function graveArt(w,h,kind,state){const cx=w/2,inside=kind===1?
+  // gothic: a pointed arch
+  (x,y)=>{const b=Math.round(h*.5);if(y>=h-2||x<2||x>w-3)return false;if(y>=b)return true;const t=(b-y)/b,half=(w/2-2)*Math.pow(Math.max(0,1-t),.5);return Math.abs(x+.5-cx)<=half&&y>=1}
+ :kind===2?
+  // square shoulders with a small cross finial
+  (x,y)=>{if(y>=h-2||x<2||x>w-3)return false;const s=Math.round(h*.2);if(y>=s)return!((x<4||x>w-5)&&y===s);return Math.abs(x+.5-cx)<2.5&&y>=1||(Math.abs(x+.5-cx)<6&&y>=Math.round(s*.35)&&y<=Math.round(s*.35)+2)}
+ :// rounded shoulders
+  (x,y)=>{if(y>=h-2||x<2||x>w-3)return false;const r=Math.min(w/2-2,h*.55);const yy=y-(r*.55);if(yy>=0)return true;const dx=Math.max(0,Math.abs(x+.5-cx)-(w/2-2-r)),dy=-yy;return(dx*dx)/(r*r)+(dy*dy)/((r*.55)*(r*.55))<=1};
+ const c=stoneArt(w,h,inside,{seed:51+kind*13,border:2,dark:state==='lock',cracks:state==='lock'?2:(kind===2?1:0),crackLen:state==='lock'?Math.round(h*.7):4,crackAt:state==='lock'?[[Math.round(w*.12),Math.round(h*.25)],[Math.round(w*.86),Math.round(h*.2)]]:null,moss:state==='lock'?.9:.45});
+ const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};soilFoot(g,w,h,kind+7,3);
+ if(state==='on'){// a candle stub at the foot, with a pool of wax
+  const x=w-7,y=h-3;for(let j=0;j<5;j++){P(x,y-j,j===4?'#f0e8d0':'#d8ceb0');P(x+1,y-j,'#b8ae90')}P(x-1,y,'#cfc4a4');P(x+2,y,'#a89e82');P(x,y-5,'#2a2018');P(x,y-6,'#ffb84a');P(x,y-7,'#ffe39a');P(x+1,y-6,'#ff8a2a')}
+ return c}
+// --- wire them up: art regenerated whenever sizes change
+const GART={};function setArt(el,key,mk){if(!el||!el.offsetWidth)return;const sc=gScale(),w=Math.max(8,Math.round(el.offsetWidth/sc)),h=Math.max(8,Math.round(el.offsetHeight/sc)),k=key+w+'x'+h;if(el.dataset.art===k)return;el.dataset.art=k;const u=GART[k]||(GART[k]=mk(w,h).toDataURL());el.style.setProperty('background-image',`url(${u})`,'important')}
+function gateArt(){const m=$('#menu');if(!m||!m.classList.contains('show'))return;
+ setArt($('#go'),'hs',headstoneArt);
+ document.querySelectorAll('#menu #aspects .asp').forEach((b,i)=>setArt(b,'gv'+i+(b.classList.contains('on')?'on':b.classList.contains('lock')?'lock':''),(w,h)=>graveArt(w,h,i%3,b.classList.contains('on')?'on':b.classList.contains('lock')?'lock':'')));
+ let gr=$('#gground');if(!gr){gr=document.createElement('div');gr.id='gground';gr.innerHTML='<i class="fog f1"></i><i class="fog f2"></i>';m.prepend(gr)}
+ const dots=$('#heroes'),mk=$('#mk');const ref=(mk&&mk.getBoundingClientRect().bottom)||(dots&&dots.getBoundingClientRect().top)||m.clientHeight*.55;const top=Math.round(ref-m.getBoundingClientRect().top-22);gr.style.top=top+'px';
+ setArt(gr,'gd',groundArt)}
+{const _g=gateUI;gateUI=function(){const r=_g.apply(this,arguments);requestAnimationFrame(gateArt);return r}}
+{const _sh=show;show=function(id){_sh(id);if(id==='#menu')requestAnimationFrame(()=>requestAnimationFrame(gateArt))}}
+addEventListener('resize',()=>setTimeout(gateArt,120));
+try{new ResizeObserver(()=>gateArt()).observe($('#menu .card.home'))}catch(e){}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4618,6 +4719,31 @@ body.uis #smb,body.uis #trb{zoom:var(--uisc)}
  #menu .asp{height:42px!important;padding-top:11px!important;font-size:12px!important}#menu #aspects{margin-top:4px!important}
  #menu #mode{margin:6px auto 2px!important}#menu .gorow{margin-top:20px!important}#menu .gorow #go,#menu #go.big{min-height:50px!important;padding:12px 10px 8px!important;font-size:16px!important}
  #menu .hero-d{margin-top:2px!important;margin-bottom:0!important}}
+/* ===== Gate, in-world: the ground, a headstone and gravestones ===== */
+#gground{position:absolute;left:0;right:0;bottom:0;z-index:0;pointer-events:none;background:0 0/100% 100% no-repeat;image-rendering:pixelated;overflow:hidden}
+#menu .card.home{position:relative;z-index:1}
+#gground .fog{position:absolute;left:-50%;width:200%;height:46px;background:radial-gradient(ellipse 60px 14px at 50% 60%,rgba(150,150,175,.13),transparent 70%) 0 0/140px 46px repeat-x;filter:blur(1px);animation:fogd 38s linear infinite}
+#gground .fog.f1{top:4px}
+#gground .fog.f2{top:22px;opacity:.7;background-size:190px 46px;animation-duration:61s;animation-direction:reverse}
+@keyframes fogd{to{transform:translateX(25%)}}
+/* the headstone */
+#menu .gorow #go,#menu #go.big{background:none 0 0/100% 100% no-repeat!important;image-rendering:pixelated;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;min-height:0!important;height:88px;padding:30px 10px 10px!important;
+ color:#e6bf62!important;text-shadow:1px 0 0 #1a1408,-1px 0 0 #1a1408,0 1px 0 #1a1408,0 -1px 0 #1a1408,0 2px 0 rgba(0,0,0,.4)!important;font-size:18px!important;letter-spacing:.05em;filter:drop-shadow(0 6px 4px rgba(0,0,0,.6));transition:transform .12s,filter .12s}
+#menu #go.big::before,#menu #go.big::after{display:none!important}
+#menu #go.big:active{transform:translateY(3px);filter:drop-shadow(0 3px 3px rgba(0,0,0,.6)) brightness(1.06);color:#ffd77a!important;text-shadow:0 0 8px rgba(255,190,90,.7),0 -1px 0 #1a1408!important}
+#menu .gorow{margin-top:6px!important}
+/* gravestones */
+#menu .asp{background:none 0 0/100% 100% no-repeat!important;image-rendering:pixelated;border:0!important;border-radius:0!important;box-shadow:none!important;height:70px!important;padding:24px 4px 6px!important;color:#17151c!important;text-shadow:0 1px 0 rgba(200,196,214,.4)!important;font-weight:700;font-size:13px!important;filter:drop-shadow(0 4px 3px rgba(0,0,0,.55));position:relative}
+#menu .asp small{color:#24222a!important;text-shadow:0 1px 0 rgba(200,196,214,.35);font-size:10px!important;font-weight:700}
+#menu .asp.on{box-shadow:none!important;color:#e6bf62!important;text-shadow:1px 0 0 #1a1408,-1px 0 0 #1a1408,0 1px 0 #1a1408,0 -1px 0 #1a1408,0 2px 0 rgba(0,0,0,.4)!important;filter:drop-shadow(0 4px 3px rgba(0,0,0,.55))}
+#menu .asp.on small{color:#f0cc72!important;text-shadow:1px 0 0 #1a1408,-1px 0 0 #1a1408,0 1px 0 #1a1408,0 -1px 0 #1a1408,0 2px 0 rgba(0,0,0,.4)}
+#menu .asp.on::after{display:block!important;content:'';position:absolute;right:-10px;bottom:-8px;width:60px;height:50px;background:radial-gradient(circle at 60% 70%,rgba(255,170,70,.28),rgba(255,140,50,.08) 45%,transparent 70%);pointer-events:none;animation:cflk 1.7s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes cflk{0%,100%{opacity:1}30%{opacity:.75}55%{opacity:.95}75%{opacity:.7}}
+#menu .asp.lock{opacity:1!important;transform:rotate(-2.5deg) translateY(2px)}
+#menu .asp.lock,#menu .asp.lock small{color:#16141a!important}
+#menu .asp:active{transform:translateY(2px)}
+#menu #aspects{align-items:end}
+@media (max-height:720px){#menu .asp{height:60px!important;padding-top:15px!important;line-height:1.15}#menu .asp small{margin-top:0}#menu .gorow #go,#menu #go.big{height:72px;padding-top:24px!important}}
 </style>
 </body>
 </html>
