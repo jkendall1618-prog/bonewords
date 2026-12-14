@@ -4300,8 +4300,6 @@ function groundArt(w,h){const R=gRng(99),N=gNoise(5),N2=gNoise(17),c=document.cr
  for(let i=0;i<w*h*.006;i++){const x=R()*w|0,y=lip+6+R()*(h-lip-6)|0;P(x,y,'#2a241f');P(x+1,y,'#221d19');if(R()<.6)P(x,y-1,'#3a332c')}
  const BONES=[['o...o','.ooo.','o...o'],['oo..','.oo.','..oo'],['o.ooo.o'],['.o','oo','.o','.o','oo']];
  for(let i=0;i<w*h*.00028;i++){const B=BONES[R()*BONES.length|0],x=R()*(w-8)|0,y=lip+16+R()*(h-lip-26)|0,lit=R()<.5;B.forEach((r,j)=>[...r].forEach((ch,k)=>{if(ch==='o')P(x+k,y+j,j===0&&lit?'#6a6352':'#47423a')}))}
- // a half-buried skull
- {const x=w*.86|0,y=Math.max(lip+30,h-30);const S=['.ooo.','ooooo','o.o.o','ooooo','.o.o.'];S.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='o')P(x+i,y+j,j<1?'#7a7262':'#5a5446');else if(ch==='.'&&j===2)P(x+i,y+j,'#0c0a09')}))}
  return c}
 // --- shapes
 const HS_CROWN=.36;
@@ -4434,7 +4432,7 @@ function gateArt2(){const m=$('#menu');if(!m)return;
  const md=$('#mode');if(md&&!md.hidden){let po=md.querySelector('.post');if(!po){po=document.createElement('i');po.className='post';md.prepend(po)}setArt(po,'post',postArt);
   const bs=[...md.querySelectorAll('[data-mode]')].filter(b=>!b.hidden);bs.forEach((b,i)=>{const dir=i===0?-1:1,on=b.classList.contains('on');b.classList.toggle('pl',dir<0);b.classList.toggle('pr',dir>0);b.classList.toggle('low',i===2||(i===1&&b.dataset.mode==='zen'&&bs.length===2&&false));setArt(b,'pk'+b.dataset.mode+(on?1:0),(w,h)=>plankArt(w,h,dir,on,i*17+5))})}
  // fence
- const tb=$('#tabbar');if(tb&&!tb.hidden){let f=tb.querySelector('.fence');if(!f){f=document.createElement('i');f.className='fence';tb.prepend(f)}setArt(f,'fence',(w,h)=>fenceArt(w,h,5))}}
+ }
 {const _ga=gateArt;gateArt=function(){_ga();try{gateArt2()}catch(e){console.error(e)}}}
 {const _g=gateUI;gateUI=function(){const r=_g.apply(this,arguments);requestAnimationFrame(()=>{try{gateArt2()}catch(e){}});return r}}
 {const _sh=show;show=function(id){_sh(id);requestAnimationFrame(()=>{try{gateArt2()}catch(e){}})}}
@@ -4873,6 +4871,16 @@ body.uis #smb,body.uis #trb{zoom:var(--uisc)}
 #tabbar button.on img{filter:drop-shadow(0 0 4px rgba(255,190,90,.6))!important}
 #tabbar button span,#tabbar button{text-shadow:0 1px 0 #000,0 0 3px #000!important}
 @media (max-height:720px){#gsig .sig .sd{height:32px!important;width:72px!important}#menu #mode{height:56px}#menu #mode button.low{top:30px}}
+/* tab bar, take 3: no bar at all. The five places rest on the ground like the other objects. */
+#tabbar .fence{display:none!important}
+#tabbar{background:linear-gradient(rgba(8,7,6,0),rgba(8,7,6,.5) 45%,rgba(8,7,6,.82))!important;padding-top:10px!important}
+#tabbar button{background:radial-gradient(ellipse 15px 3px at 50% 29px,rgba(0,0,0,.6),rgba(0,0,0,.25) 60%,transparent 100%)!important}
+#tabbar img{filter:grayscale(.35) brightness(.72) drop-shadow(0 1px 0 #000)!important}
+#tabbar button.on img{filter:brightness(1.1) drop-shadow(0 0 5px rgba(255,190,90,.55))!important}
+#tabbar button.on::before{top:-2px;width:64px;height:48px;margin-left:-32px;background:radial-gradient(ellipse at 50% 55%,rgba(255,176,80,.26),rgba(255,150,60,.07) 45%,transparent 70%)!important}
+#tabbar button.on::after{bottom:-4px!important;width:4px!important;height:4px!important;margin-left:-2px!important;border-radius:50%;background:#ffcf7a!important;box-shadow:0 0 6px 2px rgba(255,170,70,.6)!important}
+#tabbar button{color:#8d8470!important}
+#tabbar button.on{color:#efe2c0!important}
 </style>
 </body>
 </html>
