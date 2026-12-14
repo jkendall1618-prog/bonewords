@@ -20,7 +20,7 @@
 #kpop{position:absolute;pointer-events:none;transform:translate(-50%,-110%);min-width:44px;padding:4px 8px;text-align:center;font:700 30px "BW UI",ui-monospace,monospace;color:#1a1208;background:linear-gradient(#e8d8a8,#b89a5a);border:2px solid #2a1d0c;opacity:0}
 #kpop.on{animation:kpop .32s ease-out}@keyframes kpop{0%{opacity:1}60%{opacity:1}100%{opacity:0}}
 #okbset .ghost,#okbMore .ghost{width:100%;margin:3px 0}
-/* /game keyboard */</style>
+/* /game keyboard */#win .wact{position:sticky;bottom:-16px;margin:10px -16px -16px;padding:10px 16px 16px;background:linear-gradient(rgba(20,17,15,0),#141110 22%);z-index:2}#win .wact button{width:100%}</style>
 <style>
 /* VOICE: moody, playful, a little grim — a night out with a sword.
    IDEA: a handheld arcade cartridge: screen on top, chunky keys below.
@@ -264,8 +264,8 @@ textarea{width:100%;min-height:96px;font:16px/1.4 system-ui,sans-serif;backgroun
   <div id="wextra"></div>
   <p class="small" id="wsouls" style="color:#c9aef0"></p>
   <div class="credits"><b>Bonewords</b><span>Made by Jake Kendall, with Claude</span><span>Word list from SCOWL, © Kevin Atkinson, used under its free licence</span><span>Fonts: Jersey 15 and Atkinson Hyperlegible, SIL Open Font Licence</span><span>Thank you for holding the graveyard until dawn.</span></div>
-  <button id="wagain" class="big">Ascend</button>
-  <button id="wmenu" class="ghost">Menu</button>
+  <div class="wact"><button id="wagain" class="big">Ascend</button>
+  <button id="wmenu" class="ghost">Back to the main menu</button></div>
 </div></div>
 
 <div id="pause" class="ov"><div class="card">
