@@ -1613,7 +1613,8 @@ ti.addEventListener('compositionend',()=>{composing=false;setTimeout(()=>{if(!co
 ti.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSmite()}});
 ti.addEventListener('blur',()=>{composing=false});
 $('#smb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlock();doSmite()});
-$('#stage').addEventListener('pointerdown',e=>{if(G&&running&&!paused&&!G.over&&!G.picking){e.preventDefault();unlock();focusTI()}});
+function kbAway(){const vv=window.visualViewport;return!vv||vv.height>(maxH[window.innerWidth]||window.innerHeight)*.85}
+$('#stage').addEventListener('pointerdown',e=>{if(G&&running&&!paused&&!G.over&&!G.picking){e.preventDefault();unlock();if(IOS&&document.activeElement===ti&&kbAway())ti.blur();focusTI()}});
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
  if(k==='escape'){if(G&&!G.over&&running&&!G.picking)setPause(!paused)}
  else if(k==='enter'&&$('#menu').classList.contains('show'))start(false);
@@ -1640,7 +1641,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',()=>layout())
 window.addEventListener('resize',()=>layout());if(window.COVER_EMBED){layout();setTimeout(layout,300)}ti.addEventListener('focus',()=>{layout();if(IOS)for(const t of[120,350,700])setTimeout(layout,t)});ti.addEventListener('blur',()=>setTimeout(layout,50));
 function overlayHints(){if(!G||G.over||paused||!running||G.picking)return;drawCoach();if(G.rampT>0)pxVignette(.32+.18*Math.sin(G.t*14),200,40,20);
  if(G.missT>0){const g=cx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.32,W/2,H*.55,Math.max(W,H)*.72);g.addColorStop(0,'rgba(120,0,10,0)');g.addColorStop(1,`rgba(150,12,20,${G.missT/.22*.38})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
- if(document.activeElement!==ti&&!(IOS&&window.visualViewport&&visualViewport.height<window.innerHeight*.8)){const fs=Math.max(15,Math.min(20,W*.045));cx.font=`600 ${fs}px "BW UI",monospace`;cx.textAlign='center';cx.textBaseline='middle';const t='Tap here to bring up your keyboard',w=cx.measureText(t).width+28;slate(W/2-w/2,H*.5-fs,w,fs*2,'#d6a95a');cx.fillStyle='#d6a95a';cx.fillText(t,W/2,H*.5+1);cx.textAlign='left'}}
+ if(IOS?kbAway():document.activeElement!==ti){const fs=Math.max(15,Math.min(20,W*.045));cx.font=`600 ${fs}px "BW UI",monospace`;cx.textAlign='center';cx.textBaseline='middle';const t='Tap here to bring up your keyboard',w=cx.measureText(t).width+28;slate(W/2-w/2,H*.5-fs,w,fs*2,'#d6a95a');cx.fillStyle='#d6a95a';cx.fillText(t,W/2,H*.5+1);cx.textAlign='left'}}
 
 function show(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('show','#'+o.id===id))}
 function setPause(p){paused=p;sfx('pause');show(p?'#pause':'');if(p){ti.blur();musStop()}else{focusTI();musStart()}}
