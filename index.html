@@ -2844,7 +2844,7 @@ const GRP={};
 function grPack(id,a){const k=id+a;if(GRP[k])return GRP[k];const[ws,sn]=GRW[id][GR_AREAS[a]].split('|'),w=ws.split(' '),seed=w.slice(0,+sn),all=w.slice().sort((x,y)=>x.length-y.length),n=all.length,
  cut=[all.slice(0,n/3|0),all.slice(n/3|0,2*n/3|0),all.slice(2*n/3|0)],p={};['s','m','l'].forEach((c,i)=>{const L=cut[i];p[c]=L.concat(...[0,1].map(()=>L.filter(x=>seed.includes(x))))});return GRP[k]=p}
 function grList(k,w){if(!G||!G.grim||G.daily||G.tut||G.custom.length)return null;const a=G.endless?Math.floor((Math.max(1,w)-1)/5)%5:Math.min(4,Math.floor((Math.max(1,w)-1)/5));return grPack(G.grim,a)[k==='s'?'s':k==='l'?'l':'m']}
-{const _st=start;start=function(daily){_st(daily);if(!G||G.daily||G.tut)return;const g=grCur();if(!g.id)return;G.grim=g.id;G.grimM=g.m;if(g.f)g.f();toast(g.n+(G.oms?'':''))}}
+{const _st=start;start=function(daily){_st(daily);if(!G||G.daily||G.tut||(G.custom&&G.custom.length))return;const g=grCur();if(!g.id)return;G.grim=g.id;G.grimM=g.m;if(g.f)g.f();toast(g.n+(G.oms?'':''))}}
 {const _om=omenMul;omenMul=function(){return _om()*(G&&G.grimM||1)}}
 {const _k=kill;kill=function(e){_k(e);if(!G||!G.grim||e.boss)return;const w=e.word||'';
  if(G.grim==='codex'){const g=(w.match(/[jqxz]/g)||[]).length*2+(w.match(/[kv]/g)||[]).length;if(g)gainGold(g)}
@@ -3881,6 +3881,9 @@ drawThralls=function(){if(!G.thralls)return;const q=gq(),T=performance.now()/100
 {const _wf=weatherFront;weatherFront=function(T,kx,ky){_wf(T,kx,ky);if(!THFX.length)return;const q=gq();THFX=THFX.filter(e=>(e.t+=1/60)<.9);
  for(const e of THFX){const k=e.t/.9,s=PX*e.s;for(let i=0;i<9;i++){const an=i*.7+e.sd,v=s*(4+(i%3)*2),x=e.x+Math.cos(an)*v*e.t*2.2,y=e.y-s*6+Math.sin(an)*v*e.t*1.4+s*30*e.t*e.t;if(k<.7){cx.fillStyle=i%3?'#cfc5a8':'#f2ead2';cx.fillRect(Math.round(x/q)*q,Math.round(y/q)*q,q,q)}}
   const m=Math.min(1,k*1.25),ease=m*m*(3-2*m),sx=e.x+(kx-e.x)*ease,sy=(e.y-s*8)+((ky-30)-(e.y-s*8))*ease-Math.sin(m*3.14)*s*14;cx.save();cx.globalCompositeOperation='lighter';for(let j=0;j<5;j++){const mm=Math.max(0,m-j*.04),ee=mm*mm*(3-2*mm),tx=e.x+(kx-e.x)*ee,ty=(e.y-s*8)+((ky-30)-(e.y-s*8))*ee-Math.sin(mm*3.14)*s*14;gLine(tx,ty,tx,ty,`rgba(${j?122:232},255,${j?138:236},${(1-j/5)*(1-k*.6)})`,j?1:2)}if(m>=1&&k<.95)gRing(kx,ky-30,s*6*(k-.8)*5,s*2*(k-.8)*5,`rgba(122,255,138,${1-k})`,1);cx.restore()}}}
+
+// ===== Choosing a grimoire puts your own words away (they set the grimoire aside, so both can't be on) =====
+$('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-gr]');if(!b||!b.dataset.gr)return;const g=GRIM.find(x=>x.id===b.dataset.gr);if(!g||!grOk(g))return;if(($('#own').value||'').trim()){$('#own').value='';const o2=$('#own2');if(o2)o2.value='';try{gateUI()}catch(_){}setTimeout(()=>{const m=$('#msub');if(m&&!m.querySelector('.grnote'))m.insertAdjacentHTML('afterbegin','<p class="small grnote" style="color:#e8c26a;margin:0 0 6px">Your own words were cleared, so the grimoire\'s words are used.</p>')},0)}},true);
 
 }
 </script>
