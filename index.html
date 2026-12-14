@@ -3806,6 +3806,37 @@ if(window.BWUpdate){const p=document.createElement('button');p.id='updpill';p.hi
  {const _rh=renderHelp;renderHelp=function(){_rh.apply(this,arguments);const g=$('#msub .gdset');if(g&&!$('#updb')){g.insertAdjacentHTML('beforeend','<button id="updb" class="mini"></button>');$('#updb').addEventListener('click',updGo);updRender()}}}
  setTimeout(()=>updCheck(true),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&UPD.st==='ready')setTimeout(()=>updCheck(true),800)});setInterval(updRender,1000)}
 
+// ===== Necromancer thralls: their own pixel art, seen from behind as they march up the lane =====
+function mkThrall(f){const W=22,H=39,c=document.createElement('canvas');c.width=W;c.height=H;c.k=.4;const g=c.getContext('2d');g.translate(0,3);const px=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)},rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ const B='#ddd5bc',b='#a89e84',bd='#6e6654',S='#2b3f31',s='#16211a',t='#4d6e55',T='#6f9476',R='#b9aa98',r='#7c6656',G='#c8ffd0',gr='#7aff8a',gh='#2f9e48',sw=f?1:0;
+ // legs, walking
+ const lg=f?[[8,0],[13,1]]:[[8,1],[13,0]];for(const[x,up]of lg){rect(x,27-up,2,7,b);rect(x,27-up,1,7,B);rect(x-1,33-up,4,1,bd)}
+ // cloak, wider at the hem, torn
+ for(let y=12;y<29;y++){const k=(y-12)/16,hw=Math.round(4+k*4),x0=11-hw+(y>20?sw:0),x1=11+hw+(y>20?sw:0);rect(x0,y,x1-x0,1,S);px(x0,y,t);px(x1-1,y,s)}
+ const hem=[1,0,2,0,1,3,0,1,2,0,1,0,2,1,0,3];for(let i=0;i<16;i++){const x=3+i+sw,d=hem[(i+f*3)%16];g.clearRect(x,29-d,1,d+1)}
+ // the tear down the back: spine and ribs show through
+ rect(9,14,5,11,s);for(let y=14;y<25;y+=2)px(11,y,B);for(const y of[15,17,19]){rect(9,y,2,1,b);rect(12,y,2,1,b)}px(11,25,b);
+ // hood
+ rect(8,6,7,7,S);rect(9,5,5,1,S);rect(10,4,3,1,S);px(11,3,S);for(let y=5;y<12;y++)px(11,y,y%2?s:S);px(9,7,t);px(9,8,t);px(8,9,t);px(13,9,s);px(14,8,s);rect(8,12,7,1,t);
+ // left arm hangs, bone hand
+ for(let i=0;i<8;i++)px(6-(i>4?1:0),13+i,i%3?b:B);rect(4,21,2,2,B);
+ // right arm raised, holding a rusted blade up over the shoulder
+ for(let i=0;i<6;i++)px(15+(i>>1),13-i,i%2?b:B);rect(17,6,2,2,B);rect(16,5,4,1,bd);for(let y=-3;y<5;y++){px(18,y+(f?0:1),R);px(19,y+(f?0:1),r)}px(18,-4+(f?0:1),R)
+ // soul-fire from the hood
+ const fl=f?[[11,2,gr],[10,1,G],[12,0,gr],[11,-1,gh]]:[[11,2,gr],[12,1,G],[10,0,gr],[11,0,gh]];for(const[x,y,col]of fl)if(y>=0)px(x,y,col);
+ // outline pass
+ const id=g.getImageData(0,0,W,H),a=id.data,o=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(a[(y*W+x)*4+3])continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<H&&a[(Y*W+X)*4+3]&&!(a[(Y*W+X)*4+1]>200&&a[(Y*W+X)*4]<200)){o[y*W+x]=1;break}}}
+ for(let i=0;i<W*H;i++)if(o[i]){a[i*4]=10;a[i*4+1]=8;a[i*4+2]=14;a[i*4+3]=255}g.putImageData(id,0,0);return c}
+SP.thrA=mkThrall(0);SP.thrB=mkThrall(1);
+drawThralls=function(){if(!G.thralls)return;const q=gq(),T=performance.now()/1000;
+ for(const t of G.thralls){t.age=(t.age||0)+1/60;const p=proj(t),s=PX*p.s*1.3,im=Math.sin(t.ph*9)>0?SP.thrB:SP.thrA,w=im.width*s*im.k,h=im.height*s*im.k,rise=Math.min(1,t.age/.35);
+  // grave-light at the feet
+  cx.save();cx.globalCompositeOperation='lighter';gEll(p.x,p.y,w*.55,w*.18,'rgba(122,255,138,.22)');gRing(p.x,p.y,w*.62,w*.2,`rgba(122,255,138,${.35+.15*Math.sin(T*6+t.ph)})`,1);
+  for(let i=0;i<3;i++){const k=((T*.8+i/3+t.ph)%1),mx=p.x+Math.sin(t.ph*3+i*2.1)*w*.4,my=p.y-h*k;gLine(mx,my,mx,my,`rgba(170,255,180,${.7*(1-k)})`,1)}cx.restore();
+  // clawing up out of the ground when first raised
+  const sh=Math.max(1,Math.round(im.height*rise)),dh=h*rise;cx.drawImage(im,0,0,im.width,sh,Math.round(p.x-w/2),Math.round(p.y-dh),Math.round(w),Math.round(dh));
+  if(rise<1){cx.fillStyle='#3a2e22';for(let i=0;i<5;i++){const dx=Math.sin(t.ph*7+i*1.7)*w*.5,dy=-rise*h*.25*Math.abs(Math.sin(i+t.ph));cx.fillRect(Math.round((p.x+dx)/q)*q,Math.round((p.y+dy)/q)*q,q,q)}}}};
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
