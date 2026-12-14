@@ -3770,6 +3770,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){const o=U
 {const _l=label;label=function(L,placed){if(UISC>1.01&&L&&L.fs)L={...L,fs:Math.round(L.fs*UISC)};return _l(L,placed)}}
 {const _b=okbBuild;okbBuild=function(){_b();if(UIS>1.01){const h=parseFloat(okbEl.style.getPropertyValue('--kh'))||48;okbEl.style.setProperty('--kh',Math.round(h*Math.min(UIS,1.3))+'px')}}}
 
+// ===== Unlock heroes from the big button (the small one was cut off with the description) =====
+{const _rh=renderHeroes;renderHeroes=function(){const r=_rh.apply(this,arguments);const h=META.hero||'knight',g=$('#go');if(!g||heroOwned(h)||!HERO_P[h])return r;const p=HERO_P[h],have=META.souls||0;
+ g.disabled=have<p;g.textContent=have<p?`Needs ${p} souls · you have ${have}`:heroConfirm===h?`Tap again to unlock for ${p} souls`:`Unlock for ${p} souls`;return r}}
+$('#go').addEventListener('click',e=>{const h=META.hero||'knight';if(heroOwned(h)||!HERO_P[h])return;e.preventDefault();e.stopImmediatePropagation();const b=$('#heroBuy');if(b)b.click()},true);
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
