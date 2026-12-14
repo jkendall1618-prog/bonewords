@@ -665,7 +665,9 @@ const SVGI=b=>`<svg viewBox="0 0 10 10" width="20" height="20" shape-rendering="
  SNDI=[SVGI('<rect x="3" y="1" width="6" height="2"/><rect x="3" y="1" width="1" height="7"/><rect x="8" y="1" width="1" height="6"/><rect x="1" y="6" width="3" height="3"/><rect x="6" y="5" width="3" height="3"/>'),SVGI(SPK+'<rect x="7" y="4" width="1" height="3"/><rect x="9" y="3" width="1" height="5"/>'),SVGI(SPK+'<rect x="7" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/>')],PZI=SVGI('<rect x="2" y="1" width="2" height="8"/><rect x="6" y="1" width="2" height="8"/>');
 showBest();$('#mute').innerHTML=SNDI[sndMode];$('#pz').innerHTML=PZI;
 
-function unlock(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});else if(AC.state==='suspended')AC.resume();bwaInit()}catch(e){}}
+// Android phones (and their WebView) crackle when the audio graph is heavy: a bigger output buffer, a shorter hall, fewer partials.
+var AUDIO_LITE=/Android/i.test(navigator.userAgent);
+function unlock(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)({latencyHint:AUDIO_LITE?'playback':'balanced'});else if(AC.state==='suspended')AC.resume();bwaInit()}catch(e){}}
 document.addEventListener('pointerdown',function first(){unlock();musStart();document.removeEventListener('pointerdown',first)},true);
 function snd(f,d=.06,t='square',v=.04){if(muted||!AC)return;if(BWA.ready){try{const n=aNow(),o=BWA.sfx,m=ftom(f);if(t==='sawtooth'){if(f<130){iThump(n,Math.min(.5,v*7),o,Math.max(38,f*.7));nzB(n,d+.1,v*3.5,o,'lowpass',f*4,1,f*1.5)}else growl(n,f*.5,d+.1,v*1.1,o,Math.min(900,f*1.6))}
  else if(t==='square'){if(f<=320){nzB(n,.06,v*3.5,o,'lowpass',900,1);tone(n,f*.6,d,v*.9,o,'sine',f*.4,.002)}else sTock(n,mtof(sFold(m,62,72)),v*3.2)}
@@ -684,7 +686,7 @@ function bwaInit(){if(BWA.ready||!AC)return;const A=AC;BWA.vib=null;BWA.voices=[
  const fl=A.createOscillator(),fg=A.createGain();fl.frequency.value=6.3;fg.gain.value=.00013;fl.connect(fg).connect(wow.delayTime);fl.start();
  tape.connect(hp).connect(sat).connect(lp).connect(wow).connect(BWA.master);BWA.tape=tape;BWA.lp=lp;
  const hs=A.createBufferSource();hs.buffer=bwaNoise(3);hs.loop=true;const hf=A.createBiquadFilter();hf.type='bandpass';hf.frequency.value=5200;hf.Q.value=.6;BWA.hiss=A.createGain();BWA.hiss.gain.value=muted?0:.0045;hs.connect(hf).connect(BWA.hiss).connect(BWA.master);hs.start();
- BWA.hall=A.createConvolver();BWA.hall.buffer=bwaIR(3.2,2.6);const hg=A.createGain();hg.gain.value=1;BWA.hall.connect(hg).connect(tape);
+ BWA.hall=A.createConvolver();BWA.hall.buffer=bwaIR(AUDIO_LITE?1.6:3.2,2.6);const hg=A.createGain();hg.gain.value=1;BWA.hall.connect(hg).connect(tape);
  BWA.room=A.createConvolver();BWA.room.buffer=bwaIR(.9,3);const rg=A.createGain();rg.gain.value=.7;BWA.room.connect(rg).connect(tape);
  BWA.mus=A.createGain();BWA.mus.gain.value=0;BWA.mdk=A.createGain();BWA.mus.connect(BWA.mdk);const md=A.createGain();md.gain.value=.75;BWA.mdk.connect(md).connect(tape);const ms=A.createGain();ms.gain.value=.6;BWA.mdk.connect(ms).connect(BWA.hall);
  BWA.sfx=A.createGain();BWA.sfx.gain.value=1;BWA.sfx.connect(tape);const ss=A.createGain();ss.gain.value=.28;BWA.sfx.connect(ss).connect(BWA.room);
@@ -864,7 +866,7 @@ let LASTF=-9,LASTK=-9;const ALEAD=.012;
 function aNow(){return AC.currentTime+ALEAD}
 function typeNote(i,tt){if(muted||!BWA.ready)return;const t=tt??Math.max(aNow(),LASTK+.03);LASTK=t;const o=BWA.typ,r=sRoot(),f=mtof(r-12)*Math.pow(2,(Math.min(i,8)*.6)/12)*(1+Math.random()*.02)*1.5;
  nzB(t,.008,.5,o,'highpass',2600);tone(t,f,.09,.2,o,'sine',f*.72,.002);tone(t,f*2.7,.035,.06,o,'sine',null,.002);tone(t,150,.075,.2,o,'sine',95,.002)}
-function ghostBowl(t,m,v,M,dest,dec,swell,np=5){const f=mtof(m),ac=AC;M.P.slice(0,np).forEach(([r,a],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*r;const dd=dec/(1+k*.35);
+function ghostBowl(t,m,v,M,dest,dec,swell,np=5){if(AUDIO_LITE)np=Math.min(np,2);const f=mtof(m),ac=AC;M.P.slice(0,np).forEach(([r,a],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*r;const dd=dec/(1+k*.35);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+swell);g.gain.exponentialRampToValueAtTime(.0001,t+swell+dd*.6);o.connect(g).connect(dest);o.start(t);o.stop(t+swell+dd*.6+.1)})}
 // word landed: a distant bell rung mostly into the hall, and two ghosts of it answering out of the dark
 function wordChord(len,tt){if(muted||!BWA.ready)return;const t=tt??Math.max(aNow(),LASTK+.01),M=METAL[Math.max(0,Math.min(4,curBiome()))],r=sRoot(),S=BWA.sfx,H=BWA.hall,quick=t-LASTF<.55,c=G?G.combo||0:0,tier=c>=20?3:c>=12?2:c>=5?1:0,A=.014;LASTF=t;
