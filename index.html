@@ -1141,7 +1141,7 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(!
 $('#upgo').addEventListener('click',()=>upTake());
 
 function dayKey(){return 'bonewords-daily-'+today()}
-function gameOver(){G.over=true;sfx('die');clearRun();if(G.endless){G.endPrev=META.endBest||0;META.endBest=Math.max(META.endBest||0,G.wave);saveMeta()}G.lock=null;musStop();{const{wpm,acc}=stats();G.souls=Math.round((Math.floor(G.score/150)+G.wave*4)*(G.greed?2:1)*(tal(4,0)?1.5:1)*(G.d.souls||1)*omenMul());META.souls+=G.souls;META.runs.unshift({d:today(),w:G.wave,s:G.score,wpm,acc,m:(G.daily?'daily':DIFFN[diff])+' '+CLASSES[G.hero].n.toLowerCase(),v2:1});META.runs=META.runs.slice(0,50);saveMeta();if(wpm>=60&&G.wave>=5)deed('fast')}if(G.daily){let db=0;try{db=+localStorage.getItem(dayKey())||0;if(G.score>db)localStorage.setItem(dayKey(),G.score)}catch(e){}G.dailyBest=Math.max(db,G.score);G.newBest=G.score>db}else{G.newBest=G.score>best;if(G.score>best){best=G.score;try{localStorage.setItem('bonewords-best',best)}catch(e){}}}ti.blur();setTimeout(showOver,900)}
+function gameOver(){G.over=true;sfx('die');clearRun();if(G.endless){G.endPrev=META.endBest||0;META.endBest=Math.max(META.endBest||0,G.wave);saveMeta()}G.lock=null;musStop();{const{wpm,acc}=stats();G.souls=Math.round((Math.floor(G.score/150)+G.wave*4)*(G.greed?2:1)*(tal(4,0)?1.5:1)*(G.d.souls||1)*omenMul());META.souls+=G.souls;META.runs.unshift({d:today(),w:G.wave,s:G.score,wpm,acc,m:(G.daily?'daily':DIFFN[G.dk||diff]+(G.eased?' (eased)':''))+' '+CLASSES[G.hero].n.toLowerCase(),v2:1});META.runs=META.runs.slice(0,50);saveMeta();if(wpm>=60&&G.wave>=5)deed('fast')}if(G.daily){let db=0;try{db=+localStorage.getItem(dayKey())||0;if(G.score>db)localStorage.setItem(dayKey(),G.score)}catch(e){}G.dailyBest=Math.max(db,G.score);G.newBest=G.score>db}else{G.newBest=G.score>best;if(G.score>best){best=G.score;try{localStorage.setItem('bonewords-best',best)}catch(e){}}}ti.blur();setTimeout(showOver,900)}
 function stats(){const m=G.t/60;return{wpm:m>0?Math.round(G.chars/5/m):0,acc:G.keys?Math.round(100*G.chars/G.keys):100}}
 function showOver(){if(!G)return;setTimeout(()=>{const x=$('#oextra');if(x)x.innerHTML=statExtra();if(G&&G.endless){const o=$('#otw');if(o)o.textContent+=G.wave>(G.endPrev||0)?' · a new endless best':` · endless best: wave ${META.endBest}`}},0);const{wpm,acc}=stats();const ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth','twenty-first','twenty-second','twenty-third','twenty-fourth','twenty-fifth'];
  $('#ot').textContent='the '+CLASSES[G.hero].n;$('#otw').textContent=(G.daily?'on the daily run, ':'')+`on the ${ORD[G.wave-1]||'wave '+G.wave} wave of the dead`;
@@ -2071,7 +2071,7 @@ function applyAsc(){const a=G.asc||0;if(a>=1)G.slow*=1.08;if(a>=3){const cs=CURS
 // ---- the end of the road ----
 function victory(){G.over=true;sfx('win');G.picking=true;clearRun();musStop();const{wpm,acc}=stats();
  G.souls=Math.round((Math.floor(G.score/150)+G.wave*4)*(G.greed?2:1)*(tal(4,0)?1.5:1)*(G.d.souls||1)*omenMul())+Math.round((150+(G.asc||0)*50)*(G.d.souls||1));META.souls+=G.souls;META.wins=(META.wins||0)+1;const nu=!G.daily&&(G.asc||0)<8&&(G.asc||0)+1>(META.ascMax||0);if(!G.daily)META.ascMax=Math.max(META.ascMax||0,Math.min(8,(G.asc||0)+1));
- META.runs.unshift({d:today(),w:G.wave,s:G.score,wpm,acc,m:(G.daily?'daily':DIFFN[diff])+' '+CLASSES[G.hero].n.toLowerCase()+' · victory'+(G.asc?' A'+G.asc:''),win:1,v2:1});META.runs=META.runs.slice(0,50);deed('kingslayer');if(G.d===DIFF.paladin&&!G.daily)deed('witching');saveMeta();buzz([60,40,60,40,180]);
+ META.runs.unshift({d:today(),w:G.wave,s:G.score,wpm,acc,m:(G.daily?'daily':DIFFN[G.dk||diff]+(G.eased?' (eased)':''))+' '+CLASSES[G.hero].n.toLowerCase()+' · victory'+(G.asc?' A'+G.asc:''),win:1,v2:1});META.runs=META.runs.slice(0,50);deed('kingslayer');if(G.d===DIFF.paladin&&!G.daily)deed('witching');saveMeta();buzz([60,40,60,40,180]);
  $('#wt').textContent=G.asc?'Dawn breaks · Ascension '+G.asc:'Dawn breaks';$('#wst').innerHTML=statTiles();$('#wextra').innerHTML=statExtra();
  $('#wsouls').textContent=`+${G.souls.toLocaleString()} souls · ${META.souls.toLocaleString()} in the Ossuary`+(nu?` · Ascension ${META.ascMax} unlocked`:'');
  $('#wagain').textContent=!G.daily&&(META.ascMax||0)>(G.asc||0)?'Ascend: start Ascension '+Math.min(8,(G.asc||0)+1):'Ride again';G.scene='win';show('#win')}
@@ -3720,6 +3720,16 @@ okbLabels();
 // ===== /game keyboard =====
 // ===== Tutorial parry lock =====
 {const _t=targets;targets=function(){const t=_t();return G&&G.tut&&!G.waveParried?t.filter(e=>!e.tlock):t}}
+
+// ===== Lower the difficulty mid-run (never raise it) =====
+{const _ng=newGame;newGame=function(daily){const r=_ng(daily);if(G)G.dk=daily?'knight':diff;return r}}
+const DORD=['squire','knight','paladin'];
+function curDk(){if(G&&G.dk)return G.dk;for(const k of DORD)if(G&&G.d&&G.d.spd===DIFF[k].spd)return k;return diff}
+{const b=document.createElement('button');b.id='dlow';b.className='ghost';b.style.cssText='width:100%;margin:4px 0';const q=$('#resume');q.parentNode.insertBefore(b,q);let arm=false;
+ const lab=()=>{const k=curDk(),i=DORD.indexOf(k);b.hidden=!G||G.daily||G.tut||i<=0;if(i>0)b.textContent=arm?`Tap again to lower to ${DIFFN[DORD[i-1]].replace(/^./,c=>c.toUpperCase())} for this run`:`Lower difficulty to ${DIFFN[DORD[i-1]].replace(/^./,c=>c.toUpperCase())}`};
+ b.addEventListener('click',e=>{e.preventDefault();if(!G)return;const k=curDk(),i=DORD.indexOf(k);if(i<=0)return;if(!arm){arm=true;lab();return}arm=false;
+  const nk=DORD[i-1],o=G.d,n=DIFF[nk],dh=n.hearts-o.hearts;G.d=n;G.dk=nk;G.eased=true;if(dh>0){G.max+=dh;G.hearts=Math.min(G.max,G.hearts+dh)}for(const en of G.enemies)if(en.wind)en.wind*=n.wind/o.wind;hud();lab();toast(`Difficulty lowered to ${DIFFN[nk]}`);try{saveRun()}catch(_){}});
+ {const _sp=setPause;setPause=function(v){arm=false;const r=_sp(v);lab();return r}}}
 
 }
 </script>
