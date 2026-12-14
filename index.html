@@ -3919,6 +3919,35 @@ function setSndLat(v){SNDLAT=v;try{localStorage.setItem('bonewords-lat',v)}catch
  const _ft=fsToggle;fsToggle=function(){const was=fsOn();_ft();want=!was;try{localStorage.setItem('bonewords-fs',want?'1':'0')}catch(e){}};
  document.addEventListener('pointerup',()=>{if(FS.ok&&want&&!fsOn()){try{const p=(FS.el.requestFullscreen||FS.el.webkitRequestFullscreen).call(FS.el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}},true)}
 
+// ===== Zen: endless, deathless, at a pace you set. For typing along to something else =====
+let ZEN={pace:4};try{Object.assign(ZEN,JSON.parse(localStorage.getItem('bonewords-zen')||'{}'))}catch(e){}
+function zenSave(){try{localStorage.setItem('bonewords-zen',JSON.stringify(ZEN))}catch(e){}}
+function zenApply(){if(!G||!G.zen)return;const p=ZEN.pace;G.d={...DIFF.squire,spd:.28+p*.075,wind:2.2,score:.5,souls:0};G.cap=Math.min(10,1+Math.round(p*.9))}
+function startZen(){clearRun();lastDaily=false;unlock();newGame(false);running=true;paused=false;G.endless=true;G.zen=true;G.d0={...DIFF.squire};G.max=G.hearts=1;hud();G.wave=0;G.elite=false;G.picking=false;G.scene=null;show('');nextWave();focusTI();musStart()}
+// no bosses: step over every fifth wave; pace sets speed, spawn gaps and how many at once
+{const _nw=nextWave;nextWave=function(){if(G&&G.zen&&(G.wave+1)%5===0)G.wave++;const r=_nw.apply(this,arguments);if(G&&G.zen){G.boss=false;G.bossKind=null;zenApply();G.banner=['The graveyard','The drowned wood','The catacombs','The cathedral','The pit'][G.biome]||'Zen';G.sub='';G.bannerT=G.wave<2?2:1.4;hud()}return r}}
+{const _gw=genWave;genWave=function(w){return _gw(G&&G.zen&&w%5===0?w-1:w)}}
+// nothing can hurt you, and nothing is at stake
+{const _h=hurt;hurt=function(){if(G&&G.zen){G.hurtT=.12;G.shake=Math.max(G.shake,.08);G.combo=0;return}return _h.apply(this,arguments)}}
+{const _of=offer;offer=function(){if(G&&G.zen&&!G.offerCtx){afterNode();return}return _of.apply(this,arguments)}}
+{const _ro=relicOffer;relicOffer=function(cb){if(G&&G.zen){(cb||afterNode)();return}return _ro.apply(this,arguments)}}
+{const _sr=saveRun;saveRun=function(){if(G&&G.zen)return;return _sr.apply(this,arguments)}}
+{const _d=deed;deed=function(id){if(G&&G.zen)return;return _d.apply(this,arguments)}}
+{const _pe=prEv;prEv=function(k,v){if(G&&G.zen)return;return _pe.apply(this,arguments)}}
+// HUD: no hearts or score, just the pace and your speed
+{const _hu=hud;hud=function(){_hu.apply(this,arguments);if(!G||!G.zen)return;const{wpm}=stats();$('#hearts').innerHTML='<span class="zenl">☾ Zen</span>';$('#wv').textContent=`Pace ${ZEN.pace} · ${wpm} wpm`;$('#sc').textContent=(G.kills||0)+' words'}}
+setInterval(()=>{if(G&&G.zen&&running&&!paused)hud()},2000);
+// the pause menu: a pace slider, and leaving is just leaving
+{const box=document.createElement('div');box.id='zenset';box.hidden=true;box.innerHTML='<label class="fit" for="zpace">Pace <b id="zpv"></b></label><input id="zpace" type="range" min="1" max="10" step="1"><p class="small" style="margin:2px 0 10px">How fast the dead come, and how many at once. Changes right away.</p>';const v=$('#pause .vols');v.parentNode.insertBefore(box,v);
+ const zp=$('#zpace'),lab=()=>{zp.value=ZEN.pace;$('#zpv').textContent=ZEN.pace+' of 10 · '+(['','drift','stroll','stroll','easy','easy','steady','steady','brisk','brisk','storm'][ZEN.pace])};lab();
+ zp.addEventListener('input',()=>{ZEN.pace=+zp.value;zenSave();lab();zenApply();hud()});
+ const _sp=setPause;setPause=function(p){const r=_sp.apply(this,arguments);const z=!!(G&&G.zen);box.hidden=!z;const dl=$('#dlow');if(dl&&z)dl.hidden=true;const q=$('#quit');if(q)q.textContent=z?'Leave zen':'Give up the run';const pl=$('#pleave');if(pl)pl.hidden=z;lab();return r};
+ $('#quit').addEventListener('click',e=>{if(G&&G.zen){e.stopImmediatePropagation();setPause(false);toMenu()}},true)}
+// the gate: a third choice next to the road and endless, always open
+{const m=$('#mode');if(m&&!m.querySelector('[data-mode=zen]')){m.insertAdjacentHTML('beforeend','<button data-mode="zen">Zen</button>')}
+ const _g=gateUI;gateUI=function(){const r=_g.apply(this,arguments);const md=$('#mode');if(!md)return r;md.hidden=false;const eb=md.querySelector('[data-mode=endless]');if(eb)eb.hidden=!feat('endless');const z=META.mode==='zen';if(z)md.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode==='zen'));if(z&&heroOwned(META.hero||'knight'))$('#go').textContent=`Enter zen · pace ${ZEN.pace}`;return r};
+ $('#menu .card.home').addEventListener('click',e=>{if(e.target.closest('#go')&&META.mode==='zen'&&heroOwned(META.hero||'knight')){e.stopImmediatePropagation();e.preventDefault();startZen()}},true);try{gateUI()}catch(e){}}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4236,6 +4265,6 @@ body.uis .ov:not(#menu):not(#up) .card{zoom:var(--uis);--vh:calc(var(--vhr,1dvh)
 body.uis #tabbar{zoom:var(--uish)}
 body.uis .hud{zoom:var(--uish)}
 body.uis #smb,body.uis #trb{zoom:var(--uisc)}
-#menu #heron{cursor:pointer}#menu .hinfo{font:inherit;font-size:.55em;vertical-align:middle;background:none;border:1px solid #5a4a30;color:#e8c26a;width:1.6em;height:1.6em;border-radius:50%;padding:0;margin-left:4px;line-height:1}#menu #herod{cursor:pointer}#hinfo .card{text-align:left}#hinfo h2{text-align:center}#hinfo .kick{text-align:center}#hinfo #hid{color:#cdc3a5;font-size:14px;line-height:1.45}#hinfo .hia{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;margin:4px 0;background:rgba(0,0,0,.3);border:1px solid #3a3128}#hinfo .hia b{color:#e8dcc0}#hinfo .hia small{color:#c9b07a;font-size:12px}#hinfo .hia span{grid-column:1/-1;font-size:13px;color:#b4a888;line-height:1.35}#hinfo .big,#hinfo .ghost{width:100%;margin-top:8px}#updpill{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;color:#1a1208;background:linear-gradient(#e8c26a,#a07a3a);border:2px solid #2a1d0c;box-shadow:0 4px 16px rgba(0,0,0,.6);white-space:nowrap}#updpill[hidden]{display:none}textarea,input[type=text],input:not([type]){-webkit-user-select:text!important;user-select:text!important}</style>
+#menu #heron{cursor:pointer}#menu .hinfo{font:inherit;font-size:.55em;vertical-align:middle;background:none;border:1px solid #5a4a30;color:#e8c26a;width:1.6em;height:1.6em;border-radius:50%;padding:0;margin-left:4px;line-height:1}#menu #herod{cursor:pointer}#hinfo .card{text-align:left}#hinfo h2{text-align:center}#hinfo .kick{text-align:center}#hinfo #hid{color:#cdc3a5;font-size:14px;line-height:1.45}#hinfo .hia{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;margin:4px 0;background:rgba(0,0,0,.3);border:1px solid #3a3128}#hinfo .hia b{color:#e8dcc0}#hinfo .hia small{color:#c9b07a;font-size:12px}#hinfo .hia span{grid-column:1/-1;font-size:13px;color:#b4a888;line-height:1.35}#hinfo .big,#hinfo .ghost{width:100%;margin-top:8px}#updpill{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;color:#1a1208;background:linear-gradient(#e8c26a,#a07a3a);border:2px solid #2a1d0c;box-shadow:0 4px 16px rgba(0,0,0,.6);white-space:nowrap}#updpill[hidden]{display:none}textarea,input[type=text],input:not([type]){-webkit-user-select:text!important;user-select:text!important}.zenl{font:700 14px 'BW UI',monospace;color:#b9d8c8;letter-spacing:.04em}#zenset .fit{display:flex;justify-content:space-between}#zenset input{width:100%}</style>
 </body>
 </html>
