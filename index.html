@@ -667,7 +667,9 @@ showBest();$('#mute').innerHTML=SNDI[sndMode];$('#pz').innerHTML=PZI;
 
 // Android phones (and their WebView) crackle when the audio graph is heavy: a bigger output buffer, a shorter hall, fewer partials.
 var AUDIO_LITE=/Android/i.test(navigator.userAgent);
-function unlock(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)({latencyHint:AUDIO_LITE?'playback':'balanced'});else if(AC.state==='suspended')AC.resume();bwaInit()}catch(e){}}
+// Sound timing: 'smooth' buffers more (no stutter on slower phones), 'responsive' plays sooner (better with Bluetooth delay).
+var SNDLAT=(()=>{try{return localStorage.getItem('bonewords-lat')}catch(e){return null}})()||(AUDIO_LITE?'smooth':'responsive');
+function unlock(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)({latencyHint:SNDLAT==='smooth'?'playback':'interactive'});else if(AC.state==='suspended')AC.resume();bwaInit()}catch(e){}}
 document.addEventListener('pointerdown',function first(){unlock();musStart();document.removeEventListener('pointerdown',first)},true);
 function snd(f,d=.06,t='square',v=.04){if(muted||!AC)return;if(BWA.ready){try{const n=aNow(),o=BWA.sfx,m=ftom(f);if(t==='sawtooth'){if(f<130){iThump(n,Math.min(.5,v*7),o,Math.max(38,f*.7));nzB(n,d+.1,v*3.5,o,'lowpass',f*4,1,f*1.5)}else growl(n,f*.5,d+.1,v*1.1,o,Math.min(900,f*1.6))}
  else if(t==='square'){if(f<=320){nzB(n,.06,v*3.5,o,'lowpass',900,1);tone(n,f*.6,d,v*.9,o,'sine',f*.4,.002)}else sTock(n,mtof(sFold(m,62,72)),v*3.2)}
@@ -3898,6 +3900,12 @@ function spriteRecover(){let last=0;try{last=+sessionStorage.getItem('bw-redraw'
 function spriteCheck(){if(!document.hidden&&spritesLost())spriteRecover()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(spriteCheck,300)});window.addEventListener('pageshow',()=>setTimeout(spriteCheck,300));setInterval(spriteCheck,8000);
 try{SP.skelA.addEventListener('contextlost',()=>setTimeout(spriteRecover,50))}catch(e){}
+
+// ===== Sound timing switch, in the pause menu =====
+function setSndLat(v){SNDLAT=v;try{localStorage.setItem('bonewords-lat',v)}catch(e){}if(!AC)return;try{AC.close()}catch(e){}AC=null;for(const k of Object.keys(BWA))delete BWA[k];BWA.ready=false;MUSIC.scene='';MUSIC.next=0;unlock()}
+{const b=document.createElement('button');b.id='slat';b.className='ghost';b.style.cssText='width:100%;margin:4px 0';const v=$('#pause .vols');v.parentNode.insertBefore(b,v.nextSibling);
+ const lab=()=>{b.textContent=SNDLAT==='smooth'?'Sound: smooth (fewer stutters)':'Sound: responsive (less delay)'};lab();
+ b.addEventListener('click',e=>{e.preventDefault();setSndLat(SNDLAT==='smooth'?'responsive':'smooth');lab();setTimeout(()=>{try{sfx('tap')}catch(_){}},150)})}
 
 }
 </script>
