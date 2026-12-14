@@ -3676,10 +3676,11 @@ function renderCamp(){const used=G.campUsed||[],full=used.length>=2;$('#wcq').te
 
 // ===== /camp and trophies =====
 // ===== Game keyboard (Dec 14) =====
-// ===== The game's own keyboard: on by default on iPhone, where Safari's keyboard keeps closing =====
+// ===== The game's own keyboard: a setting for everyone. iPhone players are asked once, since Safari's keyboard keeps closing =====
 const OKBL={qwerty:['qwertyuiop','asdfghjkl','zxcvbnm'],azerty:['azertyuiop','qsdfghjklm','wxcvbn'],qwertz:['qwertzuiop','asdfghjkl','yxcvbnm']};
 const OKBS={s:['Small',40],m:['Medium',48],l:['Large',58],xl:['Huge',68]};
-let OKB={on:IOS,size:'m',layout:'qwerty',pop:true};try{Object.assign(OKB,JSON.parse(localStorage.getItem('bonewords-okb')||'{}'))}catch(e){}
+let OKB={on:false,size:'m',layout:'qwerty',pop:true,asked:false};try{Object.assign(OKB,JSON.parse(localStorage.getItem('bonewords-okb')||'{}'))}catch(e){}
+let okbPauseLab=null;
 function okbSave(){try{localStorage.setItem('bonewords-okb',JSON.stringify(OKB))}catch(e){}}
 function okbOn(){return!!OKB.on}
 const okbEl=document.createElement('div');okbEl.id='okb';okbEl.hidden=true;document.body.appendChild(okbEl);
@@ -3691,19 +3692,30 @@ let okbVis=false;
 function okbPress(k,el){unlock();if(k==='bk')release();else type(k);if(OKB.pop&&k!=='bk'&&k!==' '){const p=$('#kpop'),r=el.getBoundingClientRect(),o=okbEl.getBoundingClientRect();p.textContent=k;p.style.left=(r.left-o.left+r.width/2)+'px';p.style.top=(r.top-o.top)+'px';p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}el.classList.add('dn');setTimeout(()=>el.classList.remove('dn'),90)}
 okbEl.addEventListener('pointerdown',e=>{e.preventDefault();const el=e.target.closest('.k');if(!el)return;okbPress(el.dataset.k,el)});
 okbEl.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-function okbTick(){const v=okbOn()&&!!G&&running&&!G.over;if(v!==okbVis){okbVis=v;okbEl.hidden=!v;document.body.classList.toggle('okb-on',v);if(v&&document.activeElement===ti)ti.blur();layout()}requestAnimationFrame(okbTick)}
+function okbTick(){if(IOS&&!OKB.asked&&G&&running&&!G.over&&!G.picking&&!paused)okbAsk();const v=okbOn()&&!!G&&running&&!G.over;if(v!==okbVis){okbVis=v;okbEl.hidden=!v;document.body.classList.toggle('okb-on',v);if(v&&document.activeElement===ti)ti.blur();layout()}requestAnimationFrame(okbTick)}
 requestAnimationFrame(okbTick);
 {const _f=focusTI;focusTI=function(){if(okbOn()&&G&&running)return;return _f()}}
 {const _l=layout;layout=function(p){const r=_l(p);if(okbVis){const st=$('#stage');st.style.flex='1 1 auto';st.style.height='auto';st.style.minHeight='0'}return r}}
 // settings, in the pause menu
 {const box=document.createElement('div');box.id='okbset';box.innerHTML='<p class="kick" style="margin:10px 0 4px">Keyboard</p><button id="okbOn" class="ghost"></button><div id="okbMore"><button id="okbSz" class="ghost"></button><button id="okbLay" class="ghost"></button><button id="okbPop" class="ghost"></button></div>';
  const vols=$('#pause .vols');vols.parentNode.insertBefore(box,vols);
- const lab=()=>{$('#okbOn').textContent='Game keyboard: '+(OKB.on?'on':'off');$('#okbSz').textContent='Key size: '+(OKBS[OKB.size]||OKBS.m)[0];$('#okbLay').textContent='Layout: '+OKB.layout.toUpperCase();$('#okbPop').textContent='Key pop-ups: '+(OKB.pop?'on':'off');$('#okbMore').hidden=!OKB.on;const f=$('#fit');[f,f.previousElementSibling,f.nextElementSibling].forEach(x=>{if(x)x.style.display=OKB.on?'none':''})};lab();
- const ch=f=>e=>{e.preventDefault();f();okbSave();okbBuild();lab();okbVis=!okbVis;okbVis=!okbVis;layout()};
+ const lab=okbPauseLab=()=>{$('#okbOn').textContent='Game keyboard: '+(OKB.on?'on':'off');$('#okbSz').textContent='Key size: '+(OKBS[OKB.size]||OKBS.m)[0];$('#okbLay').textContent='Layout: '+OKB.layout.toUpperCase();$('#okbPop').textContent='Key pop-ups: '+(OKB.pop?'on':'off');$('#okbMore').hidden=!OKB.on;const f=$('#fit');[f,f.previousElementSibling,f.nextElementSibling].forEach(x=>{if(x)x.style.display=OKB.on?'none':''})};lab();
+ const ch=f=>e=>{e.preventDefault();f();OKB.asked=true;okbSave();okbBuild();okbLabels();okbVis=!okbVis;okbVis=!okbVis;layout()};
  $('#okbOn').addEventListener('click',ch(()=>{OKB.on=!OKB.on}));
  $('#okbSz').addEventListener('click',ch(()=>{const k=Object.keys(OKBS);OKB.size=k[(k.indexOf(OKB.size)+1)%k.length]}));
  $('#okbLay').addEventListener('click',ch(()=>{const k=Object.keys(OKBL);OKB.layout=k[(k.indexOf(OKB.layout)+1)%k.length]}));
  $('#okbPop').addEventListener('click',ch(()=>{OKB.pop=!OKB.pop}))}
+
+// one question on iPhone, the first time a fight starts
+{const d=document.createElement('div');d.id='okbask';d.className='ov';d.innerHTML='<div class="card frame"><h2>Which keyboard?</h2><p class="quote">On iPhone, Safari\'s keyboard can close in the middle of a fight. The game\'s own keyboard stays put. You can change this any time in the pause menu or on the main menu.</p><button id="okbYes" class="big">Use the game keyboard</button><button id="okbNo" class="ghost">Use my phone\'s keyboard</button></div>';document.body.appendChild(d);
+ const done=on=>e=>{e.preventDefault();OKB.on=on;OKB.asked=true;okbSave();okbBuild();okbLabels();show('');if(G)G.picking=false;if(!on)focusTI()};
+ $('#okbYes').addEventListener('click',done(true));$('#okbNo').addEventListener('click',done(false))}
+function okbAsk(){OKB.asked=true;if(G)G.picking=true;try{ti.blur()}catch(e){}show('#okbask')}
+// and a switch on the main menu
+{const b=document.createElement('button');b.id='okbHome';b.className='ghost';b.style.cssText='width:100%;margin:6px 0 2px';const foot=$('#menu .homefoot');foot.insertBefore(b,foot.firstChild);
+ b.addEventListener('click',e=>{e.preventDefault();OKB.on=!OKB.on;OKB.asked=true;okbSave();okbBuild();okbLabels()})}
+function okbLabels(){const h=$('#okbHome');if(h)h.textContent='Game keyboard: '+(OKB.on?'on':'off');if(okbPauseLab)okbPauseLab()}
+okbLabels();
 
 // ===== /game keyboard =====
 }
