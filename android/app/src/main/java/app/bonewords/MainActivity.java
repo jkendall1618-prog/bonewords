@@ -3,6 +3,15 @@ package app.bonewords;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.provider.Settings;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -45,6 +54,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false);
         else if (Build.VERSION.SDK_INT >= 29) s.setForceDark(WebSettings.FORCE_DARK_OFF);
         web.addJavascriptInterface(new Haptics(this), "BWNative");
+        web.addJavascriptInterface(new Updater(), "BWUpdate");
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         web.setWebViewClient(new WebViewClient() {
@@ -89,7 +99,78 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** The game's only native call: a short vibration pattern, "on,off,on,..." in milliseconds. */
+    private void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
+
+    /** In-app updates: the game finds a newer build on GitHub and asks for it here. */
+    class Updater {
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public String build() {
+            try { return String.valueOf(getPackageManager().getPackageInfo(getPackageName(), 0).versionCode); }
+            catch (Exception e) { return "0"; }
+        }
+
+        @JavascriptInterface
+        public void install(String url) {
+            if (url == null || !url.startsWith("https://github.com/jkendall1618-prog/bonewords/")) { js("window.bwUpdState&&bwUpdState('err')"); return; }
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                runOnUiThread(() -> {
+                    try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) {}
+                });
+                js("window.bwUpdState&&bwUpdState('perm')");
+                return;
+            }
+            new Thread(() -> {
+                try {
+                    File dir = new File(getCacheDir(), "updates");
+                    dir.mkdirs();
+                    File f = new File(dir, "Bonewords.apk");
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setInstanceFollowRedirects(true);
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(30000);
+                    int code = c.getResponseCode();
+                    for (int i = 0; i < 5 && code >= 300 && code < 400; i++) {
+                        String loc = c.getHeaderField("Location");
+                        c.disconnect();
+                        c = (HttpURLConnection) new URL(loc).openConnection();
+                        code = c.getResponseCode();
+                    }
+                    if (code != 200) throw new Exception("HTTP " + code);
+                    long total = c.getContentLengthLong(), got = 0;
+                    int last = -1;
+                    try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(f)) {
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            out.write(buf, 0, n);
+                            got += n;
+                            if (total > 0) {
+                                int pct = (int) (got * 100 / total);
+                                if (pct >= last + 5) { last = pct; js("window.bwUpdState&&bwUpdState('dl'," + pct + ")"); }
+                            }
+                        }
+                    }
+                    runOnUiThread(() -> {
+                        try {
+                            Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                            Intent i = new Intent(Intent.ACTION_VIEW);
+                            i.setDataAndType(uri, "application/vnd.android.package-archive");
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(i);
+                            web.evaluateJavascript("window.bwUpdState&&bwUpdState('ready')", null);
+                        } catch (Exception e) {
+                            web.evaluateJavascript("window.bwUpdState&&bwUpdState('err')", null);
+                        }
+                    });
+                } catch (Exception e) {
+                    js("window.bwUpdState&&bwUpdState('err')");
+                }
+            }).start();
+        }
+    }
+
+    /** Haptics: a short vibration pattern, "on,off,on,..." in milliseconds. */
     static class Haptics {
         private final Context ctx;
         Haptics(Context c) { ctx = c; }
