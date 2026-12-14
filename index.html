@@ -4236,6 +4236,208 @@ function famHit(n){const os=famNear(n);for(const o of os){famBolt(o,FAMPAL[famFo
 // Pact sheet: show each Pact's familiar
 {const _rp=renderPacts;renderPacts=function(m){const r=_rp.apply(this,arguments);document.querySelectorAll('#mbody [data-pact]').forEach(b=>{const id=b.dataset.pact;if(!id)return;const F=FAMF[PFAM[id]],sp=b.querySelector('span');if(sp)sp.insertAdjacentHTML('beforeend',`<br><small class="pst fam">Familiar: a raven that ${FAMF.raven.d}. At mastery I it becomes a ${F.n}, which ${F.d}.</small>`)});return r}}
 
+// ===== Gate, cleaned (Dec 15): settings move out from beside the hero into one row under the hero's description =====
+{const row=document.createElement('div');row.id='gsig';for(const id of['#sgDiff','#sgPact','#sgGrim']){const b=$(id);if(b)row.append(b)}const d=$('#herod');if(d)d.after(row);const sg=$('#sigils');if(sg)sg.style.display='none'}
+{const _g=gateUI;gateUI=function(){const r=_g.apply(this,arguments);const row=$('#gsig');if(row)row.hidden=![...row.children].some(b=>!b.hidden);return r}}
+try{gateUI()}catch(e){}
+
+// ===== Gate, in-world (Dec 15): the ground, a headstone to enter by, and gravestones for aspects. Pixel art drawn in code at the scene's own pixel size. =====
+function gRng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
+function gNoise(seed){const R=gRng(seed),G=[];for(let i=0;i<256;i++)G.push(R());const h=(x,y)=>G[(x*73856093^y*19349663)&255];return(x,y,s)=>{const X=x/s,Y=y/s,x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const a=h(x0,y0),b=h(x0+1,y0),c=h(x0,y0+1),d=h(x0+1,y0+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}}
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16);
+function gScale(){const m=$('#menu');return(m&&m.clientWidth||390)/180}
+// palettes
+const STN={o:'#0d0c12',s2:'#26242e',s1:'#34323d',m:'#47454f',l1:'#5b5964',l2:'#6f6d78',rim:'#7a6266',cr:'#1d1b23',crh:'#7c7a85',
+ mo1:'#26321c',mo2:'#34442a',mo3:'#4d6136',li:'#7a7a5a'};
+const SOIL=['#0c0a09','#110e0c','#17120f','#1e1813','#262019'];
+// --- a stone slab of any shape
+function stoneArt(w,h,inside,o){o=o||{};const R=gRng(o.seed||7),N=gNoise((o.seed||7)+11),N2=gNoise((o.seed||7)+29);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};
+ const M=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(inside(x,y))M[y*w+x]=1;
+ const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&M[y*w+x];
+ // distance to the edge (for the carved border)
+ const D=new Int16Array(w*h).fill(999),q=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!M[y*w+x])continue;if(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)||!at(x,y+1)){D[y*w+x]=0;q.push(y*w+x)}}
+ for(let i=0;i<q.length;i++){const p=q[i],x=p%w,y=p/w|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(at(X,Y)&&D[Y*w+X]>D[p]+1){D[Y*w+X]=D[p]+1;q.push(Y*w+X)}}}
+ const sh=[STN.s2,STN.s1,STN.m,STN.l1,STN.l2],dk=o.dark?1:0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!M[y*w+x])continue;
+  // light from the moon above and behind: brighter high up and on the left, weathered blotches
+  let v=2.1+(N(x,y,7)-.5)*1.8+(N2(x,y,3)-.5)*.6-(y/h)*.8+(x<w*.5?.12:-.12)-dk*.8;
+  v+=(BAY[(y&3)*4+(x&3)]-.5)*.45;let k=Math.max(0,Math.min(4,Math.round(v)));
+  if(!at(x,y-1))k=4;else if(!at(x-1,y)&&k<3)k=3;else if(!at(x+1,y)||!at(x,y+1))k=Math.min(k,0);
+  else if(!at(x,y-2)&&k<3)k=3;
+  P(x,y,sh[k]);if(!at(x,y-1)&&R()<.35)P(x,y,STN.rim)}
+ // polished face inside the carved border
+ if(o.border&&o.face!==false){const F=['#55535e','#615f6a','#6b6974','#75737e'];for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(M[y*w+x]&&D[y*w+x]>o.border+1){let v=1.7+(N(x+9,y,9)-.5)*1.1-(y/h)*.9-dk*.9+(BAY[(y&3)*4+(x&3)]-.5)*.3;if(D[y*w+x]===o.border+2&&!(D[(y-1)*w+x]>o.border+1))v-=1;P(x,y,F[Math.max(0,Math.min(3,Math.round(v)))])}}}
+ // carved border: a groove with a lit lower lip
+ if(o.border)for(let y=0;y<h;y++)for(let x=0;x<w;x++){const d=D[y*w+x];if(d===o.border){P(x,y,STN.cr)}else if(d===o.border+1&&(D[(y-1)*w+x]===o.border||D[y*w+x-1]===o.border))P(x,y,STN.l1)}
+ // pits and lichen
+ for(let i=0;i<w*h*.012;i++){const x=R()*w|0,y=R()*h|0;if(at(x,y)&&D[y*w+x]>1&&(D[y*w+x]<=(o.border||0)+1||R()<.25)){P(x,y,STN.s1);if(at(x+1,y+1))P(x+1,y+1,STN.l1)}}
+ for(let i=0;i<w*h*.004;i++){const x=R()*w|0,y=R()*h|0;if(at(x,y)&&D[y*w+x]>0)P(x,y,STN.li)}
+ // cracks: wandering lines from an edge, a dark split with a pale lip
+ for(let n=0;n<(o.cracks||0);n++){let x=o.crackAt?o.crackAt[n][0]:(R()*w|0),y=o.crackAt?o.crackAt[n][1]:0;const dx=R()<.5?-1:1;for(let s=0;s<(o.crackLen||9)+R()*6;s++){if(at(x,y)){P(x,y,STN.cr);if(at(x+1,y))P(x+1,y,STN.crh)}y++;if(R()<.45)x+=dx;if(R()<.15)x-=dx}}
+ // moss on the top edges, heavier on the left, a few strands hanging
+ const ma=o.moss??.5;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!M[y*w+x])continue;const d=D[y*w+x];const top=!at(x,y-d-1);const m=N(x+40,y,3)*(1.25-x/w)*ma*2;
+  if(top&&d<=2&&m>.62){P(x,y,d===0?STN.mo3:d===1?STN.mo2:STN.mo1);if(d===0&&R()<.25)P(x,y-1>=0&&!at(x,y-1)?y:y,STN.mo3)}
+  if(top&&d===2&&m>.78&&R()<.3){for(let k=1;k<2+R()*3;k++)if(at(x,y+k))P(x,y+k,k%2?STN.mo2:STN.mo1)}}
+ // outline
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(M[y*w+x])continue;if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1))P(x,y,STN.o)}
+ return c}
+// --- soil and grass at the foot of a stone
+function soilFoot(g,w,h,seed,rows){const R=gRng(seed);const P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};
+ const base=h-rows;for(let x=0;x<w;x++){const top=base+Math.round(Math.sin(x*.7+seed)*.8+R()*1.2);for(let y=top;y<h;y++)P(x,y,SOIL[Math.min(4,Math.max(0,4-(y-top)-(R()<.3?1:0)))]);
+  if(R()<.4){const L=1+(R()*3|0);for(let k=1;k<=L;k++)P(x,top-k,k===L?'#3a4826':'#1e2814')}if(R()<.06)P(x,top,'#4a4238')}}
+// --- the ground the gate stands on
+function groundArt(w,h){const R=gRng(99),N=gNoise(5),N2=gNoise(17),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};
+ const lip=10;
+ for(let x=0;x<w;x++){const top=lip+Math.round((N(x,0,9)-.5)*6+(N2(x,3,3)-.5)*2);
+  for(let y=top;y<h;y++){const d=y-top,f=Math.min(1,d/8);let v=(N(x,y,7)-.5)*1.4+(N2(x,y,2)-.5)*.8+2.6-f*.6-(y/h)*1.8+BAY[(y&3)*4+(x&3)]*.9-.45;
+   // fade into the scene above
+   if(d<4&&BAY[(y&3)*4+(x&3)]>d/4+.1)continue;P(x,y,SOIL[Math.max(0,Math.min(4,Math.round(v)))])}
+  // grass along the lip, lit red from the moon
+  const L=R()<.7?1+(R()*4|0):0;for(let k=1;k<=L;k++)P(x,top-k,k===L?(R()<.3?'#5a3a32':'#33402a'):(k===1?'#141a0e':'#1d2614'))}
+ // strata, roots, stones and bones in the soil
+ for(let i=0;i<w*h*.0035;i++){let x=R()*w|0,y=lip+8+R()*(h-lip-8)|0;const n=4+R()*10|0,dx=R()<.5?-1:1;for(let k=0;k<n;k++){P(x,y,'#1f1610');x+=dx;if(R()<.4)y++;if(R()<.1)y--}}
+ for(let i=0;i<w*h*.006;i++){const x=R()*w|0,y=lip+6+R()*(h-lip-6)|0;P(x,y,'#2a241f');P(x+1,y,'#221d19');if(R()<.6)P(x,y-1,'#3a332c')}
+ const BONES=[['o...o','.ooo.','o...o'],['oo..','.oo.','..oo'],['o.ooo.o'],['.o','oo','.o','.o','oo']];
+ for(let i=0;i<w*h*.00028;i++){const B=BONES[R()*BONES.length|0],x=R()*(w-8)|0,y=lip+16+R()*(h-lip-26)|0,lit=R()<.5;B.forEach((r,j)=>[...r].forEach((ch,k)=>{if(ch==='o')P(x+k,y+j,j===0&&lit?'#6a6352':'#47423a')}))}
+ return c}
+// --- shapes
+const HS_CROWN=.36;
+function headstoneArt(w,h){const cw=Math.round(w*HS_CROWN),cx=w/2,ch=Math.round(h*.26),top=ch;
+ const inside=(x,y)=>{if(y>=h-2)return false;if(x<1||x>w-2)return false;
+  // chipped corners
+  if(y===top&&(x<3||x>w-4))return false;if(y===top+1&&(x<2||x>w-3))return false;if(y>=top)return!(x===w-2&&y<top+4)&&!(x<5&&y===top&&x>2);
+  const dx=(x+.5-cx)/(cw/2),dy=(top-y-.5)/ch;return dx*dx+dy*dy<=1};
+ const c=stoneArt(w,h,inside,{seed:31,border:3,cracks:3,crackAt:[[Math.round(w*.05),top],[Math.round(w*.95),top],[Math.round(cx+cw*.42),Math.round(ch*.5)]],crackLen:4,moss:.65});
+ const g=c.getContext('2d');
+ // a carved cross in the crown, lit along its lower edge
+ const P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)},X=Math.round(cx)-1,Y=Math.max(3,Math.round(ch*.22)),L=Math.max(7,Math.round(ch*.72));
+ const X1=X+1;for(let i=0;i<L;i++){P(X1,Y+i,STN.cr);P(X1+1,Y+i,STN.l2)}P(X1,Y+L,STN.l2);const a=Y+Math.round(L*.3);for(let i=-3;i<=3;i++){if(i===0)continue;P(X1+i,a,STN.cr);P(X1+i,a+1,STN.l2)}
+ soilFoot(g,w,h,3,4);return c}
+function graveArt(w,h,kind,state){const cx=w/2,inside=kind===1?
+  // gothic: a pointed arch
+  (x,y)=>{const b=Math.round(h*.5);if(y>=h-2||x<2||x>w-3)return false;if(y>=b)return true;const t=(b-y)/b,half=(w/2-2)*Math.pow(Math.max(0,1-t),.5);return Math.abs(x+.5-cx)<=half&&y>=1}
+ :kind===2?
+  // square shoulders with a small cross finial
+  (x,y)=>{if(y>=h-2||x<2||x>w-3)return false;const s=Math.round(h*.2);if(y>=s)return!((x<4||x>w-5)&&y===s);return Math.abs(x+.5-cx)<2.5&&y>=1||(Math.abs(x+.5-cx)<6&&y>=Math.round(s*.35)&&y<=Math.round(s*.35)+2)}
+ :// rounded shoulders
+  (x,y)=>{if(y>=h-2||x<2||x>w-3)return false;const r=Math.min(w/2-2,h*.55);const yy=y-(r*.55);if(yy>=0)return true;const dx=Math.max(0,Math.abs(x+.5-cx)-(w/2-2-r)),dy=-yy;return(dx*dx)/(r*r)+(dy*dy)/((r*.55)*(r*.55))<=1};
+ const c=stoneArt(w,h,inside,{seed:51+kind*13,border:2,dark:state==='lock',cracks:state==='lock'?2:(kind===2?1:0),crackLen:state==='lock'?Math.round(h*.7):4,crackAt:state==='lock'?[[Math.round(w*.12),Math.round(h*.25)],[Math.round(w*.86),Math.round(h*.2)]]:null,moss:state==='lock'?.9:.45});
+ const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};soilFoot(g,w,h,kind+7,3);
+ if(state==='on'){// a candle stub at the foot, with a pool of wax
+  const x=w-7,y=h-3;for(let j=0;j<5;j++){P(x,y-j,j===4?'#f0e8d0':'#d8ceb0');P(x+1,y-j,'#b8ae90')}P(x-1,y,'#cfc4a4');P(x+2,y,'#a89e82');P(x,y-5,'#2a2018');P(x,y-6,'#ffb84a');P(x,y-7,'#ffe39a');P(x+1,y-6,'#ff8a2a')}
+ return c}
+// --- wire them up: art regenerated whenever sizes change
+const GART={};function setArt(el,key,mk){if(!el||!el.offsetWidth)return;const sc=gScale(),w=Math.max(8,Math.round(el.offsetWidth/sc)),h=Math.max(8,Math.round(el.offsetHeight/sc)),k=key+w+'x'+h;if(el.dataset.art===k)return;el.dataset.art=k;const u=GART[k]||(GART[k]=mk(w,h).toDataURL());el.style.setProperty('background-image',`url(${u})`,'important')}
+function gateArt(){const m=$('#menu');if(!m||!m.classList.contains('show'))return;
+ setArt($('#go'),'hs',headstoneArt);
+ document.querySelectorAll('#menu #aspects .asp').forEach((b,i)=>setArt(b,'gv'+i+(b.classList.contains('on')?'on':b.classList.contains('lock')?'lock':''),(w,h)=>graveArt(w,h,i%3,b.classList.contains('on')?'on':b.classList.contains('lock')?'lock':'')));
+ let gr=$('#gground');if(!gr){gr=document.createElement('div');gr.id='gground';gr.innerHTML='<i class="fog f1"></i><i class="fog f2"></i>';m.prepend(gr)}
+ const dots=$('#heroes'),mk=$('#mk');const ref=(mk&&mk.getBoundingClientRect().bottom)||(dots&&dots.getBoundingClientRect().top)||m.clientHeight*.55;const top=Math.round(ref-m.getBoundingClientRect().top-22);gr.style.top=top+'px';
+ setArt(gr,'gd',groundArt)}
+{const _g=gateUI;gateUI=function(){const r=_g.apply(this,arguments);requestAnimationFrame(gateArt);return r}}
+{const _sh=show;show=function(id){_sh(id);if(id==='#menu')requestAnimationFrame(()=>requestAnimationFrame(gateArt))}}
+addEventListener('resize',()=>setTimeout(gateArt,120));
+try{new ResizeObserver(()=>gateArt()).observe($('#menu .card.home'))}catch(e){}
+
+// ===== Gate, in-world step 2: a candle, a sealed scroll and a book on the ground; a crossroads signpost; an iron fence =====
+function gwArtPx(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const P=(x,y,col)=>{if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x|0,y|0,1,1)};const RR=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,ww|0,hh|0)};return{c,g,P,RR}}
+function outline(c,col){const w=c.width,h=c.height,g=c.getContext('2d'),d=g.getImageData(0,0,w,h).data,a=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>40;g.fillStyle=col;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!a(x,y)&&(a(x-1,y)||a(x+1,y)||a(x,y-1)||a(x,y+1)))g.fillRect(x,y,1,1)}
+function groundShadow(P,cx,cy,rx,ry){for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++)if((x*x)/(rx*rx)+(y*y)/(ry*ry)<=1)P(cx+x,cy+y,'rgba(0,0,0,.45)')}
+// --- difficulty: a candle on an iron dish; taller and paler when gentle, a red stub at the witching hour
+function candleArt(w,h,lvl,asc){const{c,g,P,RR}=gwArtPx(w,h),cx=w>>1,base=h-4;
+ const t=gwArtPx(w,h);// draw the object on its own layer so it can be outlined, then shadow underneath
+ const Q=t.P,QR=t.RR;
+ // dish
+ for(let x=-6;x<=6;x++){Q(cx+x,base,x<-3?'#4a4856':'#2c2a34');Q(cx+x,base+1,'#1e1c24')}for(let x=-5;x<=5;x++)Q(cx+x,base-1,'#3a3844');Q(cx-6,base-1,'#55536a');Q(cx+7,base,'#3a3844');Q(cx+8,base-1,'#3a3844');Q(cx+9,base-2,'#2c2a34');
+ const ht=[15,10,6][lvl],red=lvl===2,C=red?['#5a0e0e','#8a1a18','#b83a30','#d85a48']:['#9a9078','#c8bea0','#e8dfc4','#f8f2e0'],top=base-1-ht;
+ QR(cx-2,top,5,ht,C[1]);QR(cx-2,top,1,ht,C[2]);QR(cx-1,top,1,ht,C[3]);QR(cx+2,top,1,ht,C[0]);
+ // a melted, uneven rim and drips
+ Q(cx-2,top,C[0]);Q(cx+2,top,C[1]);Q(cx-1,top-1,C[2]);Q(cx+1,top-1,C[1]);for(const[dx,l]of[[-2,3+lvl],[2,2],[0,1]])for(let k=0;k<l;k++)Q(cx+dx,top+1+k,C[3]);
+ for(let k=-4;k<=4;k++)if(Math.abs(k)>2)Q(cx+k,base-2,C[1]);Q(cx-3,base-3,C[2]);Q(cx+3,base-3,C[1]);
+ Q(cx,top-2,'#1a1210');
+ if(asc){const s=['.ooo.','o.o.o','ooooo','.o.o.'];s.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='o')Q(cx+5+i,base-5+j,j?'#a89e86':'#cfc6ae');else if(j===1)Q(cx+5+i,base-5+j,'#120e0c')}))}
+ outline(t.c,'#0b0a0e');
+ // flame, unoutlined so it glows
+ const fy=top-3;Q(cx,fy,'#fff4c0');Q(cx,fy-1,'#ffe08a');Q(cx,fy-2,'#ffb84a');Q(cx-1,fy,'#ff9a3a');Q(cx+1,fy,'#ffb84a');Q(cx,fy+1,'#ff8a2a');Q(cx,fy-3,'#ff7a2a');
+ groundShadow(P,cx+1,base+2,9,1);g.drawImage(t.c,0,0);return c}
+// --- the pact: a rolled scroll; sealed in red wax when sworn, ribbon loose when not
+function scrollArt(w,h,sealed){const{c,g,P}=gwArtPx(w,h),t=gwArtPx(w,h),Q=t.P,QR=t.RR,cx=w>>1,cy=h-9,L=Math.min(w-6,30),x0=cx-(L>>1);
+ const pa=sealed?['#7a6644','#b09a70','#d8c8a0','#efe2bc']:['#5e5240','#8a7c60','#a89a7a','#c0b290'];
+ // the roll: a long cylinder lying down, ends curled
+ for(let x=0;x<L;x++){const X=x0+x;QR(X,cy-3,1,7,pa[1]);Q(X,cy-3,pa[2]);Q(X,cy-2,pa[3]);Q(X,cy-1,pa[2]);Q(X,cy+3,pa[0]);if((x*7)%11<2)Q(X,cy+1,pa[0])}
+ for(const[e,dir]of[[x0,-1],[x0+L-1,1]]){for(let y=-3;y<=3;y++)Q(e+dir,cy+y,y===0?pa[0]:pa[1]);Q(e+dir*2,cy-1,pa[1]);Q(e+dir*2,cy,pa[0]);Q(e+dir*2,cy+1,pa[1]);Q(e,cy,'#4a3c28');Q(e+dir,cy,'#3a2e1e')}
+ // ribbon
+ const rb=sealed?['#5a0e0e','#8a1a18','#b8302a']:['#3a1a18','#5a2a26','#7a3a34'];for(let y=-3;y<=3;y++){Q(cx-1,cy+y,rb[2]);Q(cx,cy+y,rb[1]);Q(cx+1,cy+y,rb[0])}
+ if(sealed){// wax seal: a lumpy disc, pressed
+  for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const r=x*x+y*y;if(r<=17)Q(cx+x,cy+y,r<=6?'#a8281e':y<0&&x<0?'#c83a2a':'#8a1a14')}Q(cx-2,cy-2,'#e8604a');Q(cx-1,cy-3,'#d84a3a');Q(cx+3,cy+3,'#5a0c0a');Q(cx+4,cy+1,'#5a0c0a');Q(cx-4,cy+2,'#7a1410');
+  for(const[dx,dy]of[[2,5],[3,6],[-1,5]])Q(cx+dx,cy+dy,'#8a1a14')}
+ else{Q(cx+2,cy+4,rb[1]);Q(cx+3,cy+5,rb[1]);Q(cx+3,cy+6,rb[2]);Q(cx-2,cy+4,rb[0]);Q(cx-3,cy+5,rb[1])}
+ outline(t.c,'#0b0a0e');groundShadow(P,cx,cy+5,L/2+3|0,1);g.drawImage(t.c,0,0);return c}
+// --- the words: a worn tome; lying open with a quill when they're your own
+function bookArt(w,h,open){const{c,g,P}=gwArtPx(w,h),t=gwArtPx(w,h),Q=t.P,QR=t.RR,cx=w>>1,by=h-6;
+ if(!open){const W=24,x0=cx-12,y0=by-11;
+  // a tome lying flat, seen from above and in front: a broad cover, a thin edge of pages, a rounded spine on the left
+  for(let y=0;y<8;y++)for(let x=0;x<W;x++){const sk=Math.round(y*.35);const X=x0+x+sk-2;let col=y===0?'#8a5434':x<3?(x===0?'#3a1e12':'#5a3020'):((x*3+y*5)%9===0?'#5e3420':'#6e3c26');if(y===7)col='#4a2618';Q(X,y0+y,col)}
+  // tooled border and a brass boss on the cover
+  for(let x=5;x<W-2;x++){Q(x0+x-1,y0+1,'#8a5a34');Q(x0+x+1,y0+6,'#4e2a1a')}for(let y=1;y<7;y++){Q(x0+4+Math.round(y*.35)-2,y0+y,'#8a5a34')}
+  Q(x0+13,y0+3,'#e0b860');Q(x0+14,y0+3,'#c8a050');Q(x0+13,y0+4,'#a8803a');Q(x0+14,y0+4,'#8a6a30');
+  // page block underneath, two rows, lined
+  for(let x=1;x<W+1;x++){Q(x0+x,y0+8,'#d8ccb0');Q(x0+x,y0+9,x%2?'#b8ac90':'#cfc3a6')}Q(x0,y0+8,'#3a1e12');Q(x0,y0+9,'#3a1e12');for(let x=0;x<W+2;x++)Q(x0+x,y0+10,'#3a1e12');
+  // clasp on the right and a ribbon marker trailing out
+  Q(x0+W,y0+4,'#c8a050');Q(x0+W+1,y0+5,'#a8803a');Q(x0+W+1,y0+6,'#8a6a30');Q(x0+W,y0+8,'#a8803a');
+  Q(x0+16,y0+11,'#8a1a18');Q(x0+17,y0+12,'#b8302a');Q(x0+17,y0+13,'#8a1a18')}
+ else{const x0=cx-13,W=26;
+  for(let x=0;x<W;x++){const m=Math.abs(x-13)<1;const lift=x<13?Math.round((13-x)/9):Math.round((x-13)/9);QR(x0+x,by-6-lift,1,6+lift,m?'#8a7e62':x<13?'#e6dcbc':'#d8ceae');Q(x0+x,by,'#4a2618')}
+  for(let r=0;r<3;r++)for(let x=2;x<W-2;x++)if(Math.abs(x-13)>1&&(x*5+r*3)%7>1)Q(x0+x,by-5+r*2,'#8a7e66');
+  Q(x0-1,by,'#3a1e12');Q(x0+W,by,'#3a1e12');
+  // quill and inkwell
+  for(let i=0;i<9;i++){Q(cx+6+i,by-7-i,'#f0ece0');if(i>1&&i<8)Q(cx+7+i,by-7-i,'#c8c0b0');if(i>2&&i<7)Q(cx+5+i,by-7-i,'#e0dace')}Q(cx+5,by-6,'#1a1418');
+  QR(cx-17,by-3,3,3,'#1e1c28');Q(cx-17,by-4,'#3a3848');Q(cx-16,by-4,'#2a2836')}
+ outline(t.c,'#0b0a0e');groundShadow(P,cx,by+1,15,1);g.drawImage(t.c,0,0);return c}
+// --- signpost: a weathered post and arrow-shaped planks
+function postArt(w,h){const{c,P,RR}=gwArtPx(w,h),t=gwArtPx(w,h),Q=t.P,QR=t.RR,x0=(w>>1)-2;
+ QR(x0,2,5,h-4,'#4a3220');QR(x0,2,1,h-4,'#6a4a2e');QR(x0+1,2,1,h-4,'#5a3e26');QR(x0+4,2,1,h-4,'#2e1e12');
+ for(let y=5;y<h-4;y+=3)Q(x0+2+(y%2),y,'#3a2616');QR(x0-1,1,7,2,'#5a3e26');Q(x0-1,1,'#7a5634');
+ // iron band and a hanging lantern hook
+ QR(x0,9,5,1,'#2a2a32');Q(x0,9,'#4a4a58');
+ // driven into the ground: a mound at the foot
+ for(let x=-5;x<=9;x++){const y=h-2-(Math.abs(x-2)<4?1:0);Q(x0+x,y,'#17120f');Q(x0+x,y+1,'#0f0c0a')}Q(x0-3,h-4,'#2a3a1e');Q(x0+7,h-4,'#2a3a1e');Q(x0+8,h-5,'#3a4826');
+ outline(t.c,'#0b0a0e');c.getContext('2d').drawImage(t.c,0,0);return c}
+function plankArt(w,h,dir,lit,seed){const{c}=gwArtPx(w,h),t=gwArtPx(w,h),Q=t.P,R=gRng(seed),N=gNoise(seed+3);
+ const W=lit?['#3e2a1a','#6a4628','#8a5e34','#a87444']:['#2e2016','#4a3220','#5e3e26','#6e4a2c'],tip=Math.min(h>>1,7);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const d=dir<0?x-1:w-2-x,half=(h-2)/2,dy=Math.abs(y-.5-h/2+.5);if(d<tip&&dy>half*(d/tip)+.5)continue;
+  let v=1.6+(N(x,y*4,5)-.5)*1.6+(Math.sin(x*.35+y*1.7+N(x,y,9)*4)*.35);if(y===1)v=3;if(y===h-2)v=0;Q(x,y,W[Math.max(0,Math.min(3,Math.round(v)))])}
+ // knots and nails at the post end
+ for(let i=0;i<2;i++){const x=4+(R()*(w-10)|0),y=2+(R()*(h-4)|0);Q(x,y,W[0]);Q(x+1,y,W[1])}
+ const nx=dir<0?w-4:3;Q(nx,3,'#8a8a96');Q(nx,h-4,'#8a8a96');Q(nx+1,3,'#4a4a56');Q(nx+1,h-4,'#4a4a56');
+ outline(t.c,'#0b0a0e');c.getContext('2d').drawImage(t.c,0,0);return c}
+// --- iron fence along the bottom
+function fenceArt(w,h,n){const{c}=gwArtPx(w,h),t=gwArtPx(w,h),Q=t.P,QR=t.RR;const I=['#0e0e14','#1c1c24','#2c2c38','#44445a'],top=6,rail2=h-12;
+ for(let x=0;x<w;x++){Q(x,top,I[2]);Q(x,top+1,I[1]);Q(x,rail2,I[2]);Q(x,rail2+1,I[1])}
+ const gap=(w)/n;
+ for(let x=2;x<w;x+=5){const post=[...Array(n+1)].some((_,i)=>Math.abs(x-i*gap)<3);if(post)continue;QR(x,top-3,1,h-top+3,I[1]);Q(x,top-3,I[3]);Q(x,top-4,I[2]);Q(x-1,top-2,I[1]);Q(x+1,top-2,I[1]);Q(x,top-5,'#6a3a3a')}
+ for(let i=0;i<=n;i++){const x=Math.round(i*gap)-1;QR(x,top-5,3,h-top+5,I[1]);QR(x,top-5,1,h-top+5,I[2]);QR(x-1,top-7,5,2,I[2]);Q(x,top-8,I[3]);Q(x+1,top-8,I[2]);Q(x+1,top-9,'#7a4444');Q(x+2,top-8,I[1])}
+ // little scrolls between rails
+ for(let i=0;i<n;i++){const mx=Math.round((i+.5)*gap);for(const s of[-1,1]){Q(mx+s*9,top+3,I[2]);Q(mx+s*10,top+4,I[2]);Q(mx+s*9,top+5,I[1]);Q(mx+s*8,top+4,I[1])}}
+ c.getContext('2d').drawImage(t.c,0,0);return c}
+// --- wiring
+function gateArt2(){const m=$('#menu');if(!m)return;
+ // settings objects
+ const D=$('#sgDiff'),Pp=$('#sgPact'),Gw=$('#sgGrim');
+ if(D){const lvl={squire:0,knight:1,paladin:2}[diff]??1;setArt(D.querySelector('.sd'),'cd'+lvl+(ascSel?'a':''),(w,h)=>candleArt(w,h,lvl,ascSel>0))}
+ if(Pp){const p=pactCur();setArt(Pp.querySelector('.sd'),'sc'+(p?1:0),(w,h)=>scrollArt(w,h,!!p));const im=Pp.querySelector('.sd img');if(im){im.style.visibility=p?'visible':'hidden'}}
+ if(Gw){const own=!!($('#own').value||'').trim();setArt(Gw.querySelector('.sd'),'bk'+(own?1:0),(w,h)=>bookArt(w,h,own))}
+ // signpost
+ const md=$('#mode');if(md&&!md.hidden){let po=md.querySelector('.post');if(!po){po=document.createElement('i');po.className='post';md.prepend(po)}setArt(po,'post',postArt);
+  const bs=[...md.querySelectorAll('[data-mode]')].filter(b=>!b.hidden);bs.forEach((b,i)=>{const dir=i===0?-1:1,on=b.classList.contains('on');b.classList.toggle('pl',dir<0);b.classList.toggle('pr',dir>0);b.classList.toggle('low',i===2||(i===1&&b.dataset.mode==='zen'&&bs.length===2&&false));setArt(b,'pk'+b.dataset.mode+(on?1:0),(w,h)=>plankArt(w,h,dir,on,i*17+5))})}
+ // fence
+ }
+{const _ga=gateArt;gateArt=function(){_ga();try{gateArt2()}catch(e){console.error(e)}}}
+{const _g=gateUI;gateUI=function(){const r=_g.apply(this,arguments);requestAnimationFrame(()=>{try{gateArt2()}catch(e){}});return r}}
+{const _sh=show;show=function(id){_sh(id);requestAnimationFrame(()=>{try{gateArt2()}catch(e){}})}}
+$('#own')&&$('#own').addEventListener('input',()=>setTimeout(()=>{try{gateUI()}catch(e){}},50));
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4561,6 +4763,124 @@ body.uis #smb,body.uis #trb{zoom:var(--uisc)}
 .banc.on{background:#3a1414;border-color:#e0605a;color:#e0605a;text-decoration:line-through}
 .pactc .pst{display:block;margin-top:4px;font-size:11px;color:#a89a7a}
 .pactc .pst.fam{color:#9ad0c0}
+/* ===== Gate, cleaned (Dec 15): one material, moonlit slate with bone-engraved edges ===== */
+:root{--sl1:#24212b;--sl2:#15131a;--bone:#dcd2b8;--boned:rgba(220,210,184,.22);--bonef:rgba(220,210,184,.1);--emb:#e8c26a}
+/* tab bar: no stone, a dark fade with quiet icons */
+#tabbar{background:linear-gradient(rgba(9,8,12,0),rgba(9,8,12,.92) 38%,#09080c)!important;border:0!important;box-shadow:none!important;padding-top:14px!important;align-items:center!important}
+#tabbar::before,#tabbar::after{display:none!important}
+#tabbar button{color:#8d8572!important;text-shadow:none!important;font-size:10px!important;letter-spacing:.06em;text-transform:uppercase;gap:4px!important}
+#tabbar img{width:24px!important;height:24px!important;filter:grayscale(.55) brightness(.75)!important;transition:filter .15s,transform .15s}
+#tabbar button.on{color:var(--bone)!important}
+#tabbar button.on img{filter:none!important;transform:translateY(-1px)}
+#tabbar button.on::after{content:'';position:absolute;bottom:-5px;left:50%;width:16px;height:2px;margin-left:-8px;background:var(--emb);box-shadow:0 0 6px var(--emb)}
+#tabbar #tbGate{transform:none!important}
+#tabbar #tbGate::before{display:none!important}
+#tabbar #tbGate img{width:24px!important;height:24px!important}
+#tabbar .dot{width:6px!important;height:6px!important;top:2px!important;right:30%!important;background:var(--emb)!important;box-shadow:0 0 6px 1px rgba(232,194,106,.8)!important}
+/* hero arrows: bare chevrons at the hero's middle */
+#menu .hero-pick .arrow{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;bottom:auto!important;top:56%;width:40px!important;height:56px!important;font-size:40px!important;color:rgba(220,210,184,.55)!important;text-shadow:0 2px 6px #000}
+#menu .hero-pick .arrow:active{color:var(--bone)!important}
+/* settings row: three engraved plaques */
+#gsig{display:flex;gap:8px;justify-content:center;margin:8px 0 4px}
+#gsig[hidden]{display:none}
+#gsig .sig{flex:1 1 0;max-width:118px;width:auto!important;height:36px;flex-direction:row;gap:7px;padding:0 10px;justify-content:center;background:linear-gradient(var(--sl1),var(--sl2));border-radius:4px;box-shadow:inset 0 0 0 1px var(--boned),0 2px 6px rgba(0,0,0,.5)}
+#gsig .sig .sd{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+#gsig .sig .sd img{width:20px;height:20px}
+#gsig .sig small{font-size:12px;color:#c9bfa4!important;max-width:84px}
+#gsig .sig.lit{box-shadow:inset 0 0 0 1px rgba(232,194,106,.55),0 0 10px rgba(232,194,106,.15),0 2px 6px rgba(0,0,0,.5)}
+#gsig .sig.lit small{color:var(--emb)!important}
+#gsig .sig:active{transform:translateY(1px)}
+/* aspects: small headstone tablets */
+#menu #aspects{gap:8px!important;margin-top:6px!important}
+#menu .asp{padding-top:16px!important;background:linear-gradient(var(--sl1),var(--sl2))!important;border:0!important;border-image:none!important;border-radius:50% 50% 4px 4px/18px 18px 4px 4px!important;box-shadow:inset 0 0 0 1px var(--boned),inset 0 2px 0 rgba(255,255,255,.04),0 3px 8px rgba(0,0,0,.55)!important;filter:none!important;height:52px!important;min-height:0!important;padding:12px 4px 4px!important;font-size:13px!important;color:#cfc5aa!important;text-shadow:none!important}
+#menu .asp small{display:block!important;font-size:10px!important;color:#7f7866!important;letter-spacing:.04em}
+#menu .asp.on{box-shadow:inset 0 0 0 1px rgba(232,194,106,.7),0 0 14px rgba(232,194,106,.18),0 3px 8px rgba(0,0,0,.55)!important;color:var(--bone)!important}
+#menu .asp.on small{color:var(--emb)!important}
+#menu .asp.lock{opacity:.55}
+#menu .asp::before,#menu .asp::after{display:none!important}
+/* mode: plain words with an ember underline */
+#menu #mode{border:0!important;clip-path:none!important;background:none!important;gap:20px!important;margin:10px auto 6px!important;overflow:visible!important}
+#menu #mode button{clip-path:none!important;background:none!important;padding:2px 0 4px!important;font-size:11px!important;letter-spacing:.12em;text-transform:uppercase;color:#7f7866!important}
+#menu #mode button.on{color:var(--bone)!important;box-shadow:inset 0 -2px 0 var(--emb)}
+/* the way in: an arched headstone */
+#menu .gorow #go,#menu #go.big{position:relative;background:linear-gradient(#2c2833,var(--sl2))!important;border:0!important;border-image:none!important;border-radius:999px 999px 6px 6px/34px 34px 6px 6px!important;box-shadow:inset 0 0 0 1px rgba(220,210,184,.3),inset 0 2px 0 rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.65),0 0 30px rgba(168,40,30,.22)!important;color:#efe4c8!important;text-shadow:0 2px 0 #000!important;font-size:18px!important;letter-spacing:.04em;min-height:64px!important;padding:16px 10px 10px!important;filter:none!important;image-rendering:auto}
+#menu #go.big::before{content:'';position:absolute;inset:5px;border-radius:999px 999px 3px 3px/30px 30px 3px 3px;box-shadow:inset 0 0 0 1px var(--bonef);pointer-events:none}
+#menu .asp,#menu #go,#menu #go.big{clip-path:none!important}
+#menu .gorow{margin-top:24px!important;overflow:visible!important}
+#menu #go.big{border-radius:6px!important;overflow:visible!important}
+#menu #go.big::before{inset:5px;border-radius:3px}
+#menu #go.big::after{content:'✝';position:absolute;top:-19px;left:50%;width:132px;height:24px;margin-left:-66px;box-sizing:border-box;padding-top:3px;font-size:12px;line-height:1;color:rgba(220,210,184,.45);text-align:center;background:linear-gradient(#2e2a35,#2c2833);border-radius:66px 66px 0 0/24px 24px 0 0;box-shadow:inset 1px 1px 0 rgba(220,210,184,.3),inset -1px 0 0 rgba(220,210,184,.3)}
+#menu #go.big:active{transform:translateY(1px);box-shadow:inset 0 0 0 1px rgba(220,210,184,.4),0 4px 12px rgba(0,0,0,.65),0 0 30px rgba(168,40,30,.3)!important}
+@media (max-height:720px){#gsig{margin:4px 0 2px}#gsig .sig{height:30px}#gsig .sig .sd img{width:16px;height:16px}#gsig .sig small{font-size:11px}
+ #menu .asp{height:42px!important;padding-top:11px!important;font-size:12px!important}#menu #aspects{margin-top:4px!important}
+ #menu #mode{margin:6px auto 2px!important}#menu .gorow{margin-top:20px!important}#menu .gorow #go,#menu #go.big{min-height:50px!important;padding:12px 10px 8px!important;font-size:16px!important}
+ #menu .hero-d{margin-top:2px!important;margin-bottom:0!important}}
+/* ===== Gate, in-world: the ground, a headstone and gravestones ===== */
+#gground{position:absolute;left:0;right:0;bottom:0;z-index:0;pointer-events:none;background:0 0/100% 100% no-repeat;image-rendering:pixelated;overflow:hidden}
+#menu .card.home{position:relative;z-index:1}
+#gground .fog{position:absolute;left:-50%;width:200%;height:46px;background:radial-gradient(ellipse 60px 14px at 50% 60%,rgba(150,150,175,.13),transparent 70%) 0 0/140px 46px repeat-x;filter:blur(1px);animation:fogd 38s linear infinite}
+#gground .fog.f1{top:4px}
+#gground .fog.f2{top:22px;opacity:.7;background-size:190px 46px;animation-duration:61s;animation-direction:reverse}
+@keyframes fogd{to{transform:translateX(25%)}}
+/* the headstone */
+#menu .gorow #go,#menu #go.big{background:none 0 0/100% 100% no-repeat!important;image-rendering:pixelated;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;min-height:0!important;height:88px;padding:30px 10px 10px!important;
+ color:#e6bf62!important;text-shadow:1px 0 0 #1a1408,-1px 0 0 #1a1408,0 1px 0 #1a1408,0 -1px 0 #1a1408,0 2px 0 rgba(0,0,0,.4)!important;font-size:18px!important;letter-spacing:.05em;filter:drop-shadow(0 6px 4px rgba(0,0,0,.6));transition:transform .12s,filter .12s}
+#menu #go.big::before,#menu #go.big::after{display:none!important}
+#menu #go.big:active{transform:translateY(3px);filter:drop-shadow(0 3px 3px rgba(0,0,0,.6)) brightness(1.06);color:#ffd77a!important;text-shadow:0 0 8px rgba(255,190,90,.7),0 -1px 0 #1a1408!important}
+#menu .gorow{margin-top:6px!important}
+/* gravestones */
+#menu .asp{background:none 0 0/100% 100% no-repeat!important;image-rendering:pixelated;border:0!important;border-radius:0!important;box-shadow:none!important;height:70px!important;padding:24px 4px 6px!important;color:#17151c!important;text-shadow:0 1px 0 rgba(200,196,214,.4)!important;font-weight:700;font-size:13px!important;filter:drop-shadow(0 4px 3px rgba(0,0,0,.55));position:relative}
+#menu .asp small{color:#24222a!important;text-shadow:0 1px 0 rgba(200,196,214,.35);font-size:10px!important;font-weight:700}
+#menu .asp.on{box-shadow:none!important;color:#e6bf62!important;text-shadow:1px 0 0 #1a1408,-1px 0 0 #1a1408,0 1px 0 #1a1408,0 -1px 0 #1a1408,0 2px 0 rgba(0,0,0,.4)!important;filter:drop-shadow(0 4px 3px rgba(0,0,0,.55))}
+#menu .asp.on small{color:#f0cc72!important;text-shadow:1px 0 0 #1a1408,-1px 0 0 #1a1408,0 1px 0 #1a1408,0 -1px 0 #1a1408,0 2px 0 rgba(0,0,0,.4)}
+#menu .asp.on::after{display:block!important;content:'';position:absolute;right:-10px;bottom:-8px;width:60px;height:50px;background:radial-gradient(circle at 60% 70%,rgba(255,170,70,.28),rgba(255,140,50,.08) 45%,transparent 70%);pointer-events:none;animation:cflk 1.7s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes cflk{0%,100%{opacity:1}30%{opacity:.75}55%{opacity:.95}75%{opacity:.7}}
+#menu .asp.lock{opacity:1!important;transform:rotate(-2.5deg) translateY(2px)}
+#menu .asp.lock,#menu .asp.lock small{color:#16141a!important}
+#menu .asp:active{transform:translateY(2px)}
+#menu #aspects{align-items:end}
+@media (max-height:720px){#menu .asp{height:60px!important;padding-top:15px!important;line-height:1.15}#menu .asp small{margin-top:0}#menu .gorow #go,#menu #go.big{height:72px;padding-top:24px!important}}
+/* ===== Gate, in-world step 2 ===== */
+/* settings: objects resting on the ground */
+#gsig{gap:4px!important;margin:6px 0 0!important;align-items:flex-end}
+#gsig .sig{background:none!important;box-shadow:none!important;border-radius:0!important;height:auto!important;flex-direction:column!important;gap:2px!important;padding:0!important;max-width:120px}
+#gsig .sig .sd{position:relative;width:86px!important;height:40px!important;background:0 0/100% 100% no-repeat!important;image-rendering:pixelated;display:block!important}
+#gsig .sig .sd img{position:absolute;width:13px!important;height:13px!important;left:50%;top:auto;bottom:16px;margin-left:-6.5px;image-rendering:pixelated;filter:brightness(1.2) drop-shadow(0 0 1px #000)}
+#gsig #sgDiff .sd img,#gsig #sgGrim .sd img{display:none}
+#gsig .sig small{font-size:11px!important;color:#b8ae94!important;text-shadow:0 1px 0 #000,0 0 4px #000;letter-spacing:.03em}
+#gsig .sig.lit small{color:var(--emb)!important}
+#gsig .sig.lit,#gsig .sig{box-shadow:none!important}
+#gsig #sgDiff .sd::after{content:'';position:absolute;left:50%;top:-6px;width:56px;height:46px;margin-left:-28px;background:radial-gradient(circle at 50% 30%,rgba(255,180,80,.32),rgba(255,140,50,.08) 45%,transparent 68%);animation:cflk 1.9s ease-in-out infinite;pointer-events:none;mix-blend-mode:screen}
+#gsig .sig:active .sd{transform:translateY(1px)}
+/* signpost */
+#menu #mode{position:relative;display:block!important;width:100%!important;height:66px;margin:4px auto 0!important;gap:0!important}
+#menu #mode .post{position:absolute;left:50%;top:0;bottom:-6px;width:26px;margin-left:-13px;background:0 0/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
+#menu #mode button{position:absolute!important;top:6px;height:24px;width:124px;background:0 0/100% 100% no-repeat!important;image-rendering:pixelated;box-shadow:none!important;padding:0 8px!important;font-size:11px!important;letter-spacing:.1em;text-transform:uppercase;color:#a8987a!important;text-shadow:0 1px 0 #000;transition:transform .2s}
+#menu #mode button.pl{right:calc(50% + 8px);transform-origin:100% 50%;transform:rotate(-5deg) translateY(2px);padding-left:16px!important}
+#menu #mode button.pr{left:calc(50% + 8px);transform-origin:0 50%;transform:rotate(3deg) translateY(1px);padding-right:16px!important}
+#menu #mode button.low{top:36px;width:96px}
+#menu #mode button.pr.low{transform:rotate(-3deg) translateY(2px)}
+#menu #mode button.on{transform:none!important;color:#f3e2b4!important;text-shadow:0 0 6px rgba(255,190,90,.6),0 1px 0 #000;box-shadow:none!important}
+#menu #mode button.on::after{content:'';position:absolute;inset:-6px;background:radial-gradient(ellipse at 50% 50%,rgba(255,170,70,.18),transparent 70%);pointer-events:none}
+/* iron fence */
+#tabbar .fence{position:absolute;left:0;right:0;top:-10px;bottom:0;z-index:-1;background:0 0/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
+#tabbar{background:linear-gradient(rgba(9,8,12,0),rgba(9,8,12,.55) 50%,rgba(9,8,12,.9))!important;overflow:visible!important}
+#tabbar button{z-index:1}
+#tabbar button.on::before{content:'';position:absolute;left:50%;top:-4px;width:54px;height:44px;margin-left:-27px;background:radial-gradient(circle at 50% 45%,rgba(255,180,80,.30),rgba(255,150,60,.08) 45%,transparent 70%);animation:cflk 2.1s ease-in-out infinite;z-index:-1;pointer-events:none}
+#tabbar img{filter:grayscale(.5) brightness(.7) drop-shadow(0 1px 0 #000)!important}
+#tabbar button.on img{filter:drop-shadow(0 0 4px rgba(255,190,90,.6))!important}
+#tabbar button span,#tabbar button{text-shadow:0 1px 0 #000,0 0 3px #000!important}
+@media (max-height:720px){#gsig .sig .sd{height:32px!important;width:72px!important}#menu #mode{height:56px}#menu #mode button.low{top:30px}}
+/* tab bar, take 3: no bar at all. The five places rest on the ground like the other objects. */
+#tabbar .fence{display:none!important}
+#tabbar{background:linear-gradient(rgba(8,7,6,0),rgba(8,7,6,.5) 45%,rgba(8,7,6,.82))!important;padding-top:10px!important}
+#tabbar button{background:radial-gradient(ellipse 15px 3px at 50% 29px,rgba(0,0,0,.6),rgba(0,0,0,.25) 60%,transparent 100%)!important}
+#tabbar img{filter:grayscale(.35) brightness(.72) drop-shadow(0 1px 0 #000)!important}
+#tabbar button.on img{filter:brightness(1.1) drop-shadow(0 0 5px rgba(255,190,90,.55))!important}
+#tabbar button.on::before{top:-2px;width:64px;height:48px;margin-left:-32px;background:radial-gradient(ellipse at 50% 55%,rgba(255,176,80,.26),rgba(255,150,60,.07) 45%,transparent 70%)!important}
+#tabbar button.on::after{bottom:-4px!important;width:4px!important;height:4px!important;margin-left:-2px!important;border-radius:50%;background:#ffcf7a!important;box-shadow:0 0 6px 2px rgba(255,170,70,.6)!important}
+#tabbar button{color:#8d8470!important}
+#tabbar button.on{color:#efe2c0!important}
 </style>
 </body>
 </html>
