@@ -1638,7 +1638,7 @@ fitEl.addEventListener('input',()=>{fitPct=+fitEl.value;$('#fitv').textContent=f
 const maxH={};
 function layout(preview){if(window.COVER_EMBED){const full=window.innerHeight,st=$('#stage'),hudH=$('.hud').offsetHeight,typing=document.activeElement===ti;document.body.style.height=full+'px';
  // Android WebView can resolve vh units to zero, so the screens size themselves from this measured height instead.
- if(full>0)document.documentElement.style.setProperty('--vh',full/100+'px');
+ if(full>0){document.documentElement.style.setProperty('--vh',full/100+'px');document.documentElement.style.setProperty('--vhr',full/100+'px')}
  const wk=window.innerWidth;maxH[wk]=Math.max(maxH[wk]||0,full);
  // Where the app already shrinks the page for the keyboard (the big screen), use all of it; the fit slider is only for screens where the keyboard covers the game.
  const resized=typing&&full<maxH[wk]*.85;
@@ -3758,6 +3758,18 @@ function openXfer(){$('#xout').hidden=true;$('#xcp').hidden=true;$('#xmsg1').tex
 {const _rh=renderHelp;renderHelp=function(){_rh.apply(this,arguments);const m=$('#msub');if(!m)return;m.insertAdjacentHTML('beforeend','<div class="gdset"><button id="okbHome" class="mini"></button><button id="xferb" class="mini">Move my progress</button></div>');okbLabels();
  $('#okbHome').addEventListener('click',e=>{e.preventDefault();OKB.on=!OKB.on;OKB.asked=true;okbSave();okbBuild();okbLabels()});$('#xferb').addEventListener('click',openXfer)}}
 
+// ===== Follow the phone's text size: scale the whole interface together, as far as the screen allows =====
+function sysTextScale(){let f=1;
+ try{if(window.BWNative&&BWNative.fontScale)f=parseFloat(BWNative.fontScale())||1;
+  else if(IOS){const p=document.createElement('span');p.style.cssText='position:absolute;visibility:hidden;font:-apple-system-body';p.textContent='x';document.body.appendChild(p);const px=parseFloat(getComputedStyle(p).fontSize);p.remove();if(px>0)f=px/17}}catch(e){}
+ return Math.max(1,Math.min(1.5,f))}
+let UIS=1,UISC=1;
+function applyUIS(){UIS=sysTextScale();UISC=Math.min(UIS,1.3);const r=document.documentElement.style;r.setProperty('--uis',UIS);r.setProperty('--uisc',UISC);r.setProperty('--uish',Math.min(UIS,1.15));document.body.classList.toggle('uis',UIS>1.01);if(typeof okbBuild==='function'&&UIS>1.01)okbBuild()}
+applyUIS();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const o=UIS;applyUIS();if(o!==UIS)layout()}});
+{const _l=label;label=function(L,placed){if(UISC>1.01&&L&&L.fs)L={...L,fs:Math.round(L.fs*UISC)};return _l(L,placed)}}
+{const _b=okbBuild;okbBuild=function(){_b();if(UIS>1.01){const h=parseFloat(okbEl.style.getPropertyValue('--kh'))||48;okbEl.style.setProperty('--kh',Math.round(h*Math.min(UIS,1.3))+'px')}}}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4071,6 +4083,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:22px;border:0;border-radiu
 #mlo{margin-left:10px;min-height:28px!important;padding:0 10px!important;font-size:12px!important;vertical-align:middle}
 #plo{min-height:42px;font-size:14px!important}
 
+body.uis .ov:not(#menu):not(#up) .card{zoom:var(--uis);--vh:calc(var(--vhr,1dvh) / var(--uis))}
+body.uis #tabbar{zoom:var(--uish)}
+body.uis .hud{zoom:var(--uish)}
+body.uis #smb,body.uis #trb{zoom:var(--uisc)}
 </style>
 </body>
 </html>
