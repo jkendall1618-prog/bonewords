@@ -63,7 +63,17 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView v, String url) { v.requestFocus(); }
         });
-        setContentView(web);
+        // Android 15 draws apps edge to edge. Keep the game inside the status bar, the navigation bar and the keyboard.
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(7, 6, 5));
+        root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            androidx.core.graphics.Insets ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime());
+            v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            return androidx.core.view.WindowInsetsCompat.CONSUMED;
+        });
+        setContentView(root);
         String html;
         try (InputStream in = getAssets().open("index.html")) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();

@@ -3884,6 +3884,9 @@ drawThralls=function(){if(!G.thralls)return;const q=gq(),T=performance.now()/100
 
 // ===== Choosing a grimoire puts your own words away (they set the grimoire aside, so both can't be on) =====
 $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-gr]');if(!b||!b.dataset.gr)return;const g=GRIM.find(x=>x.id===b.dataset.gr);if(!g||!grOk(g))return;if(($('#own').value||'').trim()){$('#own').value='';const o2=$('#own2');if(o2)o2.value='';try{gateUI()}catch(_){}setTimeout(()=>{const m=$('#msub');if(m&&!m.querySelector('.grnote'))m.insertAdjacentHTML('afterbegin','<p class="small grnote" style="color:#e8c26a;margin:0 0 6px">Your own words were cleared, so the grimoire\'s words are used.</p>')},0)}},true);
+// ===== Leave exactly as much room as the tab bar takes (it grows with the phone's navigation-bar inset and text size) =====
+{const tb=$('#tabbar');const fit=()=>{if(!tb||tb.hidden)return;const h=Math.ceil(tb.getBoundingClientRect().height);if(h>0)document.documentElement.style.setProperty('--tabh',Math.max(70,h-4)+'px')};
+ try{new ResizeObserver(fit).observe(tb)}catch(e){}window.addEventListener('resize',fit);setTimeout(fit,300);setInterval(fit,2000)}
 
 }
 </script>
@@ -3913,8 +3916,8 @@ $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-gr]');i
 /* UI redesign */
 #menu .kick,#menu .trow .tbtn,#bKeep,#aspinfo,#menu .lbl,#seg,#ascrow,#daily,#menu .homenav,#menu .homefoot{display:none!important}
 #menu h1{font-size:clamp(30px,calc(var(--vh,1vh)*5.2),46px)!important;margin:2px 0 0!important}
-body.tabbed #menu .card.home{padding-bottom:70px}
-body.tabbed #meta .card{height:calc(calc(var(--vh,1dvh)*100) - 92px)!important;margin-bottom:70px}
+body.tabbed #menu .card.home{padding-bottom:var(--tabh,70px)}
+body.tabbed #meta .card{height:calc(calc(var(--vh,1dvh)*100) - var(--tabh,70px) - 22px)!important;margin-bottom:var(--tabh,70px)}
 body.tabbed #mclose{display:none!important}
 #tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:20;width:min(412px,100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(rgba(10,8,7,.4),#0a0807 30%);border-top:2px solid #2e2620}
 #tabbar[hidden]{display:none}
