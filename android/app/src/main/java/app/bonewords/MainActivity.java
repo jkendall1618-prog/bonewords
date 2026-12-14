@@ -94,6 +94,10 @@ public class MainActivity extends Activity {
         private final Context ctx;
         Haptics(Context c) { ctx = c; }
 
+        /** The phone's text-size setting, so the game can scale its whole interface to match. */
+        @JavascriptInterface
+        public String fontScale() { return String.valueOf(ctx.getResources().getConfiguration().fontScale); }
+
         @JavascriptInterface
         public void vibrate(String pattern) {
             String[] parts = pattern.split(",");
