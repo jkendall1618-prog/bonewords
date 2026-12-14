@@ -3387,9 +3387,6 @@ let RIBB=0,CURRB=0;
 function fwLine(){return G&&G.fw?`<p class="fwl">Fastest word: <b>${G.fw.w}</b> in ${G.fw.t.toFixed(1)}s</p>`:''}
 {const _se=statExtra;statExtra=function(){return _se()+fwLine()}}
 document.head.insertAdjacentHTML('beforeend','<style>.fwl{margin:6px 0 0!important;font-size:13px;color:#b4a888!important;text-align:center}.fwl b{color:#e8c26a;font-weight:700}</style>');
-// ---- a parry no longer throws away the word you were halfway through
-{const _ty=type;type=function(ch){if(!G){_ty(ch);return}const b0=G.buf,c0=G.cands.slice(),wasP=G.parry&&c0.includes(G.parry);_ty(ch);if(G&&G.parry&&!wasP&&b0&&G.cands.length===1&&G.cands[0]===G.parry)G.stash={b:b0,c:c0.filter(e=>e!==G.parry)}}}
-{const _dp=doParry;doParry=function(){_dp.apply(this,arguments);const s=G&&G.stash;if(!s)return;G.stash=null;const c=s.c.filter(e=>!e.dead&&targets().includes(e)&&e.word.startsWith(s.b));if(c.length&&!G.buf)setBuf(s.b,c)}}
 
 }
 </script>
