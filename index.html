@@ -2770,6 +2770,7 @@ const WNV='p23e';if(!(META.runs||[]).length)META.wn=WNV;
 function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='Bonewords has grown. Here is where to find it all.';
  $('#mbody').innerHTML='<div class="deeds">'+[
  ['A new gate','Five places along the bottom: the Ossuary, the Crypt, the Gate, the Chronicle and the Guide. Prepare a run with the four seals under your hero, and choose the road or Endless above the Enter button.'],
+ ['Familiars','Every Pact brings a familiar. It starts as a raven that strikes now and then. At the Pact\'s first mastery stage it becomes the Pact\'s own creature, and at the third it blazes and acts faster.'],
  ['Vows','Before a battle you may swear a vow: no damage, few typos, a quick win, no special attack, or an unbroken combo. Each vow kept is a mark. When the act\'s boss falls, every mark pays 25 gold and 10 souls, and 3 marks earn an extra blessing.'],
  ['Pacts','Before a run, tap the square beside your hero to swear a Pact. Each one changes the rules and the words. Play it its way to fill its mastery meter: three stages unlock during the run.'],
  ['Mastery','Every run raises that hero’s mastery, more for a higher score, up to level 10. Tap the bar under the hero\'s name.'],
@@ -4157,6 +4158,84 @@ function vowWaveEnd(){if(!G.vow)return;const v=VOWS.find(x=>x.id===G.vow);if(!G.
 }
 function vowPayout(){const m=G.vowMarks||0;if(!G.boss||!m)return;gainGold(25*m);G.sW=(G.sW||0)+10*m;if(m>=3)G.extraPick=true;G.vowMarks=0;G.big=`${m} vow mark${m>1?'s':''} redeemed`;G.bigT=1.6;toast(`Vows: +${25*m} gold, +${10*m} souls${m>=3?', and an extra blessing':''}`)}
 
+// ===== Familiars: sprites =====
+const FAMPAL={
+ raven:{o:'#0b0a10',d:'#1c1b2a',m:'#2e2d44',l:'#4a4a6a',e:'#f2c55c',b:'#3a3328',a:'#6a6a92'},
+ shrike:{o:'#141418',d:'#5a5e6a',m:'#9aa0ae',l:'#e4e8f0',e:'#ff4a3a',b:'#22222a',a:'#c8102e'},
+ drake:{o:'#2a0806',d:'#7a1a0e',m:'#c8401a',l:'#ff8a3a',e:'#ffe27a',b:'#3a1a0a',a:'#ffcc4a'},
+ bonecrow:{o:'#12140f',d:'#8e8670',m:'#cfc7a8',l:'#f4eed8',e:'#7aff8a',b:'#6a6250',a:'#2a2a22'},
+ magpie:{o:'#08080c',d:'#14141e',m:'#26263a',l:'#f0f0f4',e:'#e8e8ff',b:'#202028',a:'#f2c55c'},
+ choirowl:{o:'#1a120a',d:'#6a4a26',m:'#a8804a',l:'#ecd8a8',e:'#fff4c0',b:'#4a3418',a:'#ffe9a0'},
+ swarm:{o:'#08060a',d:'#1a1418',m:'#2e2228',l:'#4e3a40',e:'#ff5a4a',b:'#3a2a20',a:'#5a4048'},
+ moth:{o:'#0e2a3a',d:'#3a8aa8',m:'#7cd0e8',l:'#d8f8ff',e:'#ffffff',b:'#2a6a80',a:'#b8f0ff'},
+ heron:{o:'#0a0a1a',d:'#22224a',m:'#3e3e7a',l:'#7a7ac0',e:'#c8d8ff',b:'#c8a040',a:'#b0b8ff'}};
+function mkFam(form,f){const W=24,H=20,M=new Array(W*H).fill(null);
+ const set=(x,y,p)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<W&&y<H)M[y*W+x]=p};
+ const E=(p,cx,cy,rx,ry)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const dx=(x-cx)/rx,dy=(y-cy)/ry;if(dx*dx+dy*dy<=1)set(x,y,p)}};
+ const P=(p,pts)=>{const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++)for(let x=Math.floor(Math.min(...xs));x<=Math.max(...xs);x++){let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if(((yi>y+.5)!==(yj>y+.5))&&(x+.5<(xj-xi)*(y+.5-yi)/(yj-yi)+xi))ins=!ins}if(ins)set(x,y,p)}};
+ const up=f===0,owl=form==='choirowl',moth=form==='moth',heron=form==='heron';
+ if(moth){ // a moth: four broad wings and a plump body
+  const s=up?0:2;P('m',[[11,9],[3,2+s],[1,8+s],[6,11]]);P('m',[[12,9],[20,2+s],[22,8+s],[17,11]]);P('d',[[11,11],[5,13],[4,17-s],[10,13]]);P('d',[[12,11],[18,13],[19,17-s],[13,13]]);
+  E('b',11.5,11,1.6,4.5);set(10,5,'o');set(9,4,'o');set(13,5,'o');set(14,4,'o');
+ }else{
+  // tail
+  if(heron)P('m',[[4,11],[0,13],[1,14],[6,13]]);else P('m',[[5,10],[0,12],[0,15],[7,13]]);
+  // body and head
+  E('m',10,11,6,3.6);E('m',owl?15:16,owl?7:8,owl?4:3.2,owl?4:3);
+  if(owl){set(12,2,'m');set(12,3,'m');set(18,2,'m');set(18,3,'m');E('l',15,7.5,2.8,2.4)}
+  if(heron){for(let i=0;i<5;i++)set(14-i,5-(i>>1),'a');}
+  // beak
+  if(heron){for(let x=18;x<24;x++){set(x,8,'b');if(x<21)set(x,9,'b')}}else if(owl){}else{P('b',[[18,7],[22,8.5],[18,9.5]])}
+  // wing
+  if(up){P('d',[[6,10],[9,1],[12,0],[14,3],[13,10]]);for(let i=0;i<4;i++)set(9+i,1+i*0>0?1:1-0+i*0,'d');for(const[x,y]of[[12,1],[13,2],[13,4],[13,6],[13,8]])set(x,y,'a');for(const x of[7,9,11])set(x,4+(x-7),'o')}
+  else{P('d',[[6,10],[8,16],[11,19],[13,17],[14,11]]);for(const[x,y]of[[13,12],[13,14],[12,16],[12,17]])set(x,y,'a');for(const y of[14,16])set(9,y,'o')}
+  // feet
+  set(9,15,'b');set(11,15,'b');
+ }
+ // eye
+ if(!moth){if(owl){set(14,7,'o');set(16,7,'o');set(14,6,'e');set(16,6,'e');set(15,8,'b')}else set(17,7,'e')}else{set(10,8,'e');set(13,8,'e')}
+ // form decorations
+ if(form==='shrike'){set(16,7,'a');set(15,7,'a');set(18,8,'a');for(const[x,y]of up?[[12,0],[13,0],[14,1]]:[[11,19],[12,19],[13,18]])set(x,y,'l')}
+ if(form==='drake'){for(const[x,y]of[[15,5],[14,4],[13,3],[17,5],[16,4]])set(x,y,'b');for(const[x,y,p]of[[0,10,'a'],[1,11,'l'],[0,12,'a'],[1,13,'a'],[0,14,'l'],[2,12,'l']])set(x,y,p)}
+ if(form==='bonecrow'){for(const x of[8,10,12])for(let y=10;y<=12;y++)set(x,y,'a');set(17,7,'a');set(16,7,'e')}
+ if(form==='magpie'){E('l',9,12,3,1.6);E('a',22,9.5,1.4,1.4)}
+ if(form==='heron'){E('l',10,12,3,1.4)}
+ // outline and shading
+ const O=M.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(M[y*W+x])continue;const n=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const X=x+a,Y=y+b;return X>=0&&Y>=0&&X<W&&Y<H&&M[Y*W+X]});if(n)O[y*W+x]='o'}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=M[y*W+x];if(p!=='m'&&p!=='d')continue;const above=y>0&&!M[(y-1)*W+x],below=y<H-1&&!M[(y+1)*W+x];if(above)O[y*W+x]=p==='m'?'l':'m';else if(below&&p==='m')O[y*W+x]='d'}
+ const pal=FAMPAL[form],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=O[y*W+x];if(!p)continue;g.fillStyle=pal[p]||p;g.fillRect(x,y,1,1)}
+ if(form==='swarm'){const c2=document.createElement('canvas');c2.width=W;c2.height=H;const g2=c2.getContext('2d');g2.imageSmoothingEnabled=false;g2.drawImage(c,0,0,W,H,1,0,W*.55,H*.55);g2.drawImage(c,0,0,W,H,11,2,W*.5,H*.5);g2.drawImage(c,0,0,W,H,5,9,W*.55,H*.55);return c2}
+ return c}
+const FAMS={};function famImg(form,f){const k=form+f;return FAMS[k]||(FAMS[k]=mkFam(form,f))}
+
+// ===== Familiars: one comes with each Pact. A raven at first; it evolves into the Pact's own creature at mastery I, and blazes at mastery III. =====
+const FAMF={
+ raven:{n:'Raven',d:'strikes the nearest foe every 9 seconds',iv:9,act:()=>famHit(1)},
+ shrike:{n:'Shrike',d:'strikes the two nearest foes every 6 seconds',iv:6,act:()=>famHit(2)},
+ drake:{n:'Ember drake',d:'sets the nearest foe\'s lane ablaze every 7 seconds',iv:7,act:()=>{const o=famNear(1)[0];if(o){G.fires.push({lane:o.lane,z:o.z,z0:o.z});famBolt(o,'#ff8a3a')}}},
+ bonecrow:{n:'Bone crow',d:'raises a thrall in the nearest foe\'s lane every 9 seconds',iv:9,act:()=>{const o=famNear(1)[0];if(o){addThrall(o.lane,.05,1);famBolt(o,'#7aff8a',true)}}},
+ magpie:{n:'Magpie',d:'strikes the nearest foe and steals gold every 7 seconds',iv:7,act:()=>{if(famHit(1))gainGold(2,true)}},
+ choirowl:{n:'Choir owl',d:'charges your special attack every 15 seconds',iv:15,act:()=>{if(G.smites<G.smiteCap){G.smites++;hud();toast('The choir owl sings')}}},
+ swarm:{n:'Carrion swarm',d:'strikes the nearest foe every 4 seconds',iv:4,act:()=>famHit(1)},
+ moth:{n:'Glass moth',d:'raises a ward that blocks the next hit, every 18 seconds',iv:18,act:()=>{if(!G.hw){G.hw=true;toast('The glass moth wards you')}}},
+ heron:{n:'Night heron',d:'drives the nearest foe back every 6 seconds',iv:6,act:()=>{const o=famNear(1)[0];if(o){o.z=Math.min(1,o.z+.12);famBolt(o,'#b0b8ff',true)}}}};
+const PFAM={blade:'shrike',ash:'drake',grave:'bonecrow',gold:'magpie',litany:'choirowl',horde:'swarm',glass:'moth',silence:'heron'};
+function famForm(){if(!G||!G.pact||G.daily||G.tut||G.zen)return null;return G.ps>=1?PFAM[G.pact]:'raven'}
+function famNear(n){return G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o.lane>=0&&o.z<1).sort((a,b)=>a.z-b.z).slice(0,n)}
+function famBolt(o,col,soft){if(!G.famPos)return;G.bolts.push({x:G.famPos.x,y:G.famPos.y,tg:o,life:.28,col});const c=ectr(o);burst(c.x,c.y,col,soft?8:10,c.s)}
+function famHit(n){const os=famNear(n);for(const o of os){famBolt(o,FAMPAL[famForm()].a);hitEnemy(o,true)}if(os.length)snd(900,.08,'square',.025);return os.length}
+{const _u=update;update=function(dt){const r=_u.apply(this,arguments);const f=famForm();if(f&&!G.picking&&!G.over&&!G.scene&&G.enemies.some(e=>!e.dead)){G.famT=(G.famT||0)+dt;const F=FAMF[f],iv=F.iv*(G.ps>=3?.7:1);if(G.famT>=iv){G.famT=0;F.act()}}return r}}
+{const _gf=gearFront;gearFront=function(T,kx,ky,P,bob,ks){const r=_gf.apply(this,arguments);const f=famForm();if(!f)return r;
+ const img=famImg(f,(T*7|0)%2),w=img.width*P*.8,h=img.height*P*.8,x=kx-20*P,y=ky-24*P+Math.sin(T*2.1)*P*1.5;G.famPos={x,y};
+ if(G.ps>=3){const a=FAMPAL[f].a;cx.save();cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(x,y,0,x,y,w*.7);g.addColorStop(0,a+'66');g.addColorStop(1,a+'00');cx.fillStyle=g;cx.fillRect(x-w,y-w,w*2,w*2);for(let i=0;i<5;i++){const k=(T*.8+i/5)%1;cx.globalAlpha=1-k;cx.fillStyle=a;cx.fillRect(Math.round(x+Math.sin(i*2.3+T*3)*w*.45),Math.round(y+h*.3-k*h*.9),P,P)}cx.restore()}
+ if(f==='moth'){cx.save();cx.globalAlpha=.85;cx.drawImage(img,Math.round(x-w/2),Math.round(y-h/2),w,h);cx.restore()}else cx.drawImage(img,Math.round(x-w/2),Math.round(y-h/2),w,h);
+ return r}}
+// evolution
+{const _pg=pactGain;pactGain=function(n){const s0=G?G.ps:0;const r=_pg.apply(this,arguments);if(G&&G.pact&&s0<1&&G.ps>=1){const F=FAMF[PFAM[G.pact]];setTimeout(()=>{if(G)toast(`Your raven becomes a ${F.n}`)},1600)}if(G&&G.pact&&s0<3&&G.ps>=3)setTimeout(()=>{if(G)toast(`The ${FAMF[PFAM[G.pact]].n} blazes: it acts 30% faster`)},1600);return r}}
+// Pact sheet: show each Pact's familiar
+{const _rp=renderPacts;renderPacts=function(m){const r=_rp.apply(this,arguments);document.querySelectorAll('#mbody [data-pact]').forEach(b=>{const id=b.dataset.pact;if(!id)return;const F=FAMF[PFAM[id]],sp=b.querySelector('span');if(sp)sp.insertAdjacentHTML('beforeend',`<br><small class="pst fam">Familiar: a raven that ${FAMF.raven.d}. At mastery I it becomes a ${F.n}, which ${F.d}.</small>`)});return r}}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4481,6 +4560,7 @@ body.uis #smb,body.uis #trb{zoom:var(--uisc)}
 .banc{font:inherit;font-size:12px;padding:5px 8px;border:1px solid var(--bc);background:rgba(0,0,0,.35);color:#d8d0bc;border-radius:3px;cursor:pointer}
 .banc.on{background:#3a1414;border-color:#e0605a;color:#e0605a;text-decoration:line-through}
 .pactc .pst{display:block;margin-top:4px;font-size:11px;color:#a89a7a}
+.pactc .pst.fam{color:#9ad0c0}
 </style>
 </body>
 </html>
