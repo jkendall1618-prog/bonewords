@@ -2122,10 +2122,10 @@ function bossPhase(e,second){e.enr=true;G.shake=Math.max(G.shake,.5);G.flash=Mat
  if(e.kind==='lich')for(const ln of[2,7])bossProp(e,'jar',ln,.6,rw('m'));if(e.kind==='giant')for(const ln of[1,8])bossProp(e,'plate',ln,.32,rw('m'));if(e.kind==='king'){if(second)kingDuel(e);else kingCurse(e)}}
 
 function bossProp(b,kind,lane,z,word){const n=mkEnemy({type:kind==='royal'?'guard':'skel',words:kind==='royal'?[rw('s'),rw('m')]:[word]},lane);n.of=b;n.minion=true;n.z=z;
- if(kind==='jar'){n.jar=true;n.shield=true}else if(kind==='plate'){n.plateOf=b;n.shield=true}else if(kind==='hush'){n.hushOf=b}else if(kind==='royal'){n.royal=true;n.shield=true;n.z=Math.min(.95,b.z+.05)}
+ if(kind==='jar'){n.jar=true}else if(kind==='plate'){n.plateOf=b;n.shield=true}else if(kind==='hush'){n.hushOf=b}else if(kind==='royal'){n.royal=true;n.shield=true;n.z=Math.min(.95,b.z+.05)}
  n.rise=.6;G.enemies.push(n);const c=ectr(n);burst(c.x,c.y,BOSSC[b.kind],12,c.s);return n}
 function setupBoss(b){const k=b.kind;
- if(k==='lich'){for(const ln of[1,5,8])bossProp(b,'jar',ln,.62+Math.random()*.1,rw('m'));setTimeout(()=>{if(G&&!b.dead)toast('Shatter the soul jars to break his ward')},1800)}
+ if(k==='lich'){for(const ln of[1,5,8])bossProp(b,'jar',ln,.62+Math.random()*.1,rw('m'));setTimeout(()=>{if(G&&!b.dead)toast('His soul jars mend him. Break them, or race him')},1800)}
  if(k==='giant'){for(const ln of[2,7])bossProp(b,'plate',ln,.34,rw('m'));setTimeout(()=>{if(G&&!b.dead)toast('Break its armour plates first')},1800)}
  if(k==='king'){for(const ln of[3,6])bossProp(b,'royal',ln,1,'');setTimeout(()=>{if(G&&!b.dead)toast('His royal guard shields him')},1800)}
  if(k==='dragon')b.cyc=2.5}
@@ -3591,6 +3591,44 @@ function ltDown(k){if(!G||!G.map||stripped(k))return;(G.map.ltd=G.map.ltd||[]).p
 {const _bt=bossTick;bossTick=function(e,dt){if(!e.lt&&G&&G.map&&!G.endless&&stripped(e.kind)){const k=e.kind;if(k==='lich')e.rt=99;if(k==='banshee'){e.next='atk';if(e.hush){e.hush.dead=true;e.hush=null}}if(k==='dragon'&&e.state==='idle')e.cyc=99;if(k==='giant'){e.p2=true;e.pst=e.state}}return _bt(e,dt)}}
 
 // ===== /bigger acts =====
+// ===== Boss reworks (Dec 14) =====
+// ===== Boss reworks and the choice at the boss gate =====
+// --- Gate: how you will fight it ---
+const GATE=[['swift','quick','Swift tongue','Twice as many words, all of them short. For steady, careful typists.'],['measured','crest','Measured','The fight as it comes.'],['litany','longshot','Litany','Half as many words, each a long phrase. For fast typists.']];
+{const d=document.createElement('div');d.id='bgate';d.className='ov';d.innerHTML='<div class="card frame"><h2 id="bgh">The gate</h2><p class="quote" id="bgq">Choose how you will meet it.</p><div id="bgo"></div></div>';document.body.appendChild(d);
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||G.scene!=='gate')return;G.bstyle=b.dataset.s;const p=G.gatePend;G.gatePend=null;G.gating=true;try{enterNode(p.r,p.i)}finally{G.gating=false}})}
+{const _en=enterNode;enterNode=function(r,i){const n=G.map&&G.map.rows[r]&&G.map.rows[r][i];if(n&&n.t==='boss'&&!G.endless&&!G.gating&&!G.tut){pause4();G.gatePend={r,i};G.scene='gate';$('#bgh').textContent=BOSSN[n.kind]||'The gate';$('#bgq').textContent=n.kind==='king'?'The Usurper waits on his throne. Choose how you will meet him.':`Dread ${dreadOf()} of 5. Choose how you will meet it.`;$('#bgo').innerHTML=GATE.map(([k,ic,nm,dd])=>`<button class="upc" data-s="${k}"><img alt="" src="${icUrl(ic)}"><div><b>${nm}</b><span>${dd}</span></div></button>`).join('');show('#bgate');return}return _en(r,i)}}
+{const _gw=genWave;genWave=function(w){const q=_gw(w);if(G&&w%5===0&&!G.endless){const b=q.find(s=>s.type==='boss'&&!s.lt);if(b&&G.bstyle&&G.bstyle!=='measured'){const n=b.words.length;
+ if(G.bstyle==='swift')b.words=Array.from({length:n*2},()=>rw('s'));
+ else b.words=Array.from({length:Math.max(2,Math.ceil(n/2))},()=>rw('l')+' '+rw('m'))}}return q}}
+{const _nw=nextWave;nextWave=function(){_nw.apply(this,arguments);if(G&&G.boss&&G.bstyle&&G.bstyle!=='measured')G.sub=G.bstyle==='swift'?'Swift tongue':'Litany';if(G&&!G.boss)G.bstyle=null}}
+// --- Lich: soul jars no longer shield him; while any stands, it mends him ---
+function lichMend(e,dt){if(e.lt)return;const jars=G.enemies.filter(o=>!o.dead&&o.of===e&&o.jar).length;if(!jars){e.mt=null;return}e.mt=(e.mt??10)-dt*(1+.35*(jars-1));if(e.mt<=0){e.mt=10;if(e.hp<e.maxhp&&e.wi>0){e.hp++;e.wi--;e.word=e.words[e.wi];e.typed=0;if(G.lock===e)G.lock=null;const c=ectr(e);burst(c.x,c.y,'#86ff95',16,c.s);G.booms.push({x:c.x,y:c.y,s:c.s*1.4,t:0,c:'#86ff95'});snd(330,.5,'sine',.04);toast(`The soul jars mend the Lich (${jars} left)`)}}}
+// --- Banshee: hushes soften her next scream, misses sharpen it ---
+// --- Dragon: its breath sets two lanes alight; foes there cannot be struck until it dies down ---
+let DFIRE=null;
+// --- Giant: three clean parries in a row stagger him ---
+{const _bt=bossTick;bossTick=function(e,dt){const k=e.kind,ps=e.pst,ph=e.hush;
+ if(k==='lich')lichMend(e,dt);
+ if(k==='banshee'&&!e.lt){e.hushN=e.hushN||0;e.missN=e.missN||0}
+ const r=_bt(e,dt);
+ if(k==='banshee'&&ph&&!e.hush){if(ph.dead&&G.screamT>0&&G.screamT>=3.19){const t=3.2*Math.max(.35,1-.25*(e.hushN||0))*(1+.45*(e.missN||0));G.screamT=Math.min(6,t);e.missN=(e.missN||0)+1;e.hushN=0;if(e.missN>1)toast(`Her scream grows (${e.missN} missed)`)}else{e.hushN=(e.hushN||0)+1;e.missN=0;if(e.hushN>1)toast(`Hushed ${e.hushN} times: her next scream will be shorter`)}}
+ if(k==='dragon'&&!e.lt&&ps==='air'&&e.state==='wind'){const L=[];while(L.length<2){const l=1+(Math.random()*8|0);if(!L.includes(l)&&!L.includes(l-1)&&!L.includes(l+1))L.push(l)}DFIRE={lanes:L,t:e.enr?7:6};G.shake=Math.max(G.shake,.3);snd(120,.6,'sawtooth',.05);toast('Dragonfire! Foes in the burning lanes cannot be struck')}
+ if(k==='giant'&&!e.lt&&ps==='wind'&&e.state==='idle'){if(e.it>4.3){e.pc=(e.pc||0)+1;if(e.pc>=3){e.pc=0;e.state='idle';e.it=Math.max(e.it,6);e.tri=true;e.words[e.wi]=rw('l');e.word=e.words[e.wi];e.typed=0;G.big='The Giant staggers';G.bigT=1.4;G.shake=Math.max(G.shake,.5);snd(60,.8,'sawtooth',.06);toast('Finish his long word for triple damage')}else toast(`Clean parry ${e.pc} of 3`)}else if(!(e.stag>0))e.pc=0}
+ return r}}
+{const _t=targets;targets=function(){const t=_t();if(!DFIRE)return t;return t.filter(e=>e===G.parry||e.boss||e.lane<0||!DFIRE.lanes.includes(e.lane))}}
+{const _wf=weatherFront;weatherFront=function(T,kx,ky){_wf(T,kx,ky);if(!DFIRE||!G)return;DFIRE.t-=1/60;if(DFIRE.t<=0||!G.enemies.some(e=>e.boss&&e.kind==='dragon'&&!e.dead)){DFIRE=null;return}const q=gq(),fade=Math.min(1,DFIRE.t);
+ for(const ln of DFIRE.lanes)for(let z=.04;z<1;z+=.04){const p=proj({lane:ln,z}),h=PX*p.s*(9+4*Math.sin(T*9+z*20+ln)),w=Math.max(q*2,PX*p.s*5);for(let k=0;k<3;k++){const yy=p.y-h*(k/3),ww=w*(1-k/3.5);cx.fillStyle=k===0?`rgba(255,90,20,${.55*fade})`:k===1?`rgba(255,160,40,${.6*fade})`:`rgba(255,230,140,${.7*fade})`;cx.fillRect(Math.round((p.x-ww/2)/q)*q,Math.round(yy/q)*q,Math.max(q,Math.round(ww/q)*q),q)}}}}
+{const _he=hitEnemy;hitEnemy=function(e,sp){if(e&&e.boss&&e.tri&&!sp&&!e.dead&&e.hp>1){e.tri=false;const x=Math.min(2,e.hp-1);e.hp-=x;e.wi+=x;const c=ectr(e);G.booms.push({x:c.x,y:c.y,s:c.s*2,t:0,c:'#ffc04a'});G.shake=Math.max(G.shake,.6);toast('Triple blow!')}return _he(e,sp)}}
+// --- Bone King, the Usurper: seizes your strongest blessing for the fight ---
+const STEAL=['chain','pierce','brand','echo','mark','blust','exec','ember','reaper','storm','owl','hound','seraph','bell','vamp','thorns','riposte','wail'];
+function usurp(){if(!G||!G.taken)return;let best=null,bl=0;for(const id of STEAL){const l=G.taken[id]||0;if(l>=bl&&l>0&&G[id]){best=id;bl=l}}if(!best)return;G.stolen={id:best,v:G[best]};G[best]=typeof G[best]==='boolean'?false:0;const u=UPS.find(x=>x.id===best);setTimeout(()=>{if(G&&G.stolen){G.big='The Usurper';G.bigT=1.6;toast(`The King seizes your ${u?u.n:best} for this fight`)}},1600)}
+function unusurp(){if(G&&G.stolen){G[G.stolen.id]=G.stolen.v;G.stolen=null}}
+{const _sb=setupBoss;setupBoss=function(b){const r=_sb(b);if(b.kind==='king'&&!b.lt&&!G.endless)usurp();return r}}
+{const _nw=nextWave;nextWave=function(){unusurp();return _nw.apply(this,arguments)}}
+{const _hb=hitEnemy;hitEnemy=function(e,sp){const r=_hb(e,sp);if(e&&e.kind==='king'&&e.dead&&G&&G.stolen){unusurp();toast('Your blessing returns')}return r}}
+
+// ===== /boss reworks =====
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
