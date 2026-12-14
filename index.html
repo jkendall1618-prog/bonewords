@@ -970,7 +970,7 @@ function deed(id){if(META.ach[id])return;const d=DEEDS.find(x=>x[0]===id);if(!d)
 function burst(x,y,c,n,s=1){for(let i=0;i<n;i++)G.fx.push({x,y,s,vx:(Math.random()-.5)*PX*s*50,vy:-Math.random()*PX*s*40,life:.6+Math.random()*.4,c})}
 function hurt(){if(G.rampT>0){burst(W/2,H*.8,'#ff6a3c',10,1);return}if(G.invT>0)return;if(G.hw&&!G.aegisUp){G.hw=false;G.hurtT=.25;burst(W/2,H*.8,'#7fa6d0',22,1.1);snd(1200,.15,'triangle',.04);toast('Holy ward');hud();return}if(G.plates>0&&!G.aegisUp){G.plates--;G.hurtT=.25;G.shake=Math.max(G.shake,.15);burst(W/2,H*.8,'#e8e1c9',20,1.1);snd(220,.12,'square',.05);snd(140,.2,'sawtooth',.03);toast('A bone plate shatters');if(G.syn.haunted)for(const o of G.enemies)if(!o.dead&&!o.boss&&o.state==='wind')hitEnemy(o,true);hud();return}buzz(G.aegisUp?[30,20,30]:90);if(G.aegisUp){G.aegisUp=false;G.aegisT=.6;G.aegisCd=8;burst(W/2,H*.8,'#9fd8ff',26,1.2);snd(1500,.15,'triangle',.05);snd(500,.3,'square',.03);if(G.syn.arcane&&G.smites<G.smiteCap){G.smites++;toast('Aegis shattered: special attack charged!')}else toast('Aegis shattered!');if(G.syn.martyr)for(const o of G.enemies)if(!o.dead&&!o.boss&&o.z<.3)hitEnemy(o,true);hud();return}if(G.bribe&&G.gold>=30){G.gold-=30;G.waveHit=true;G.hurtT=.3;G.spawnT+=1;G.shake=Math.max(G.shake,.12);burst(W/2,H*.8,'#f2c55c',22,1.1);snd(1568,.1,'triangle',.05);snd(784,.2,'triangle',.04);toast('The reaper takes 30 gold instead');if(G.syn.golden&&G.aegis)G.aegisUp=true;hud();return}if(G.hearts===1&&fam('ward')>1&&!G.unbU){G.unbU=true;G.invT=4;G.waveHit=true;G.flash=.3;G.shake=.5;for(const o of G.enemies)if(!o.dead&&!o.boss)knock(o,true);G.big='Unbroken';G.bigT=1.4;snd(196,.8,'triangle',.06);hud();return}G.hearts--;G.waveHit=true;if(G.dbl&&!G.dblLost){G.dblLost=true;const l=Math.floor(G.gold/2);if(l){G.gold-=l;toast(`Double or nothing: ${l} gold lost`)}}if(G.hearts<=0&&tal(3,0)&&!G.deathU){G.deathU=true;G.hearts=1;toast('Deathless: you refuse to fall');snd(300,.6,'triangle',.05)}if(G.wind2&&G.hearts===1&&!G.w2){G.w2=true;G.slowT=4;if(G.aegis)G.aegisUp=true;if(G.syn.undying&&!G.greed)G.hearts=Math.min(G.max,3);toast('Second wind!');snd(392,.6,'triangle',.05)}G.shake=Math.max(G.shake,.22);G.spawnT+=1.5;G.hurtT=.6;G.combo=G.syn.champion?Math.floor(G.combo/2):0;buzz(90);sfx('hurt');if(G.hearts<=0&&G.phoenix>0){G.phoenix--;G.hearts=G.syn.eternal?G.max:Math.min(3,G.max);G.smiteFx={t:0,pts:G.enemies.filter(e=>!e.dead).map(e=>ectr(e))};G.shake=.5;G.flash=.25;for(const o of G.enemies.filter(e=>!e.dead))hitEnemy(o,true);toast('The phoenix raises you!');snd(523,.5,'triangle',.06);snd(784,.7,'triangle',.05)}hud();if(G.hearts<=0)gameOver()}
 function knock(e,far){e.state='back';e.bt=far?.7:.35}
-function doParry(){G.waveParried=true;if(G.platesMax&&G.plates<G.platesMax){G.plates++;snd(420,.1,'square',.03);hud()}buzz(25);const lanes=[];for(const e of G.enemies)if(e.state==='wind'){if(!e.boss&&e.lane>=0)lanes.push(e.lane);if(e.boss){if(e.kind==='giant'&&!e.p2){e.p2=true;e.wt=e.wind*.5;toast('Again! Parry the second blow');continue}e.p2=false;e.state='idle';e.it=4.5}else if(hasR('r_crown')||(G.hero==='berserker'&&G.asp===2)||G.riposte&&(G.syn.bulwark||e.word.length<=5))hitEnemy(e,true);else{knock(e,G.tower);if(G.syn.glacier)e.frozen=2.5}}if(G.hero==='berserker'&&G.asp===2&&lanes.length)for(let k=0;k<3;k++)comboUp();if((G.warcry||(G.clapN>0&&(G.clapN--,true)))&&lanes.length){G.shake=Math.max(G.shake,.3);snd(110,.5,'sawtooth',.05);for(const o of G.enemies)if(!o.dead&&!o.boss&&lanes.includes(o.lane)){const oc=ectr(o);burst(oc.x,oc.y,'#f2c55c',8,oc.s);hitEnemy(o,true)}if(G.syn.hymn)for(let k=0;k<5;k++)comboUp();toast('War cry!')}G.parry=null;G.parryT=.35;addScore(50);sfx('parry');hud()}
+function doParry(){G.waveParried=true;if(G.platesMax&&G.plates<G.platesMax){G.plates++;snd(420,.1,'square',.03);hud()}buzz(25);const lanes=[];for(const e of G.enemies)if(e.state==='wind'){if(!e.boss&&e.lane>=0)lanes.push(e.lane);if(e.boss){if(e.kind==='giant'&&!e.p2){e.p2=true;e.wt=e.wind*.5;toast('Again! Parry the second blow');continue}e.p2=false;e.state='idle';e.it=4.5}else if(hasR('r_crown')||(G.hero==='berserker'&&G.asp===2)||G.riposte&&(G.syn.bulwark||e.word.length<=5))hitEnemy(e,true);else{knock(e,G.tower);if(G.syn.glacier)e.frozen=2.5}}if(G.hero==='berserker'&&G.asp===2&&lanes.length)for(let k=0;k<3;k++)comboUp();if((G.warcry||(G.clapN>0&&(G.clapN--,true)))&&lanes.length){G.shake=Math.max(G.shake,.3);snd(110,.5,'sawtooth',.05);for(const o of G.enemies)if(!o.dead&&!o.boss&&lanes.includes(o.lane)){const oc=ectr(o);burst(oc.x,oc.y,'#f2c55c',8,oc.s);hitEnemy(o,true)}if(G.syn.hymn)for(let k=0;k<5;k++)comboUp();toast('War cry!')}G.parry=null;G.parryT=.35;addScore(50);p6dParry();sfx('parry');hud()}
 function comboUp(){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);
  if(G.combo===10)coach('combo');if(G.combo%G.smiteN===0&&G.smites<G.smiteCap&&!(G.hero==='rogue'&&G.asp===2)){G.smites++;coach('special');toast(abName()+' ready! Tap it or press Enter');sfx('ready')}
  if(G.combo%(G.hero==='berserker'&&G.asp===1?15:25)===0&&G.hearts<G.max&&!G.greed){G.hearts++;toast('Combo heal!');sfx('heal')}
@@ -1006,6 +1006,7 @@ function hitEnemy(e,splash){if(splash&&prot(e))return;const c=ectr(e);if(splash&
    if(fam('wrath')>1&&e.lane>=0&&!G.ember)G.fires.push({lane:e.lane,z:e.z,z0:e.z});
    if(fam('coin')>1&&G.wc%10===0){const o=near(1)[0];if(o){gainGold(5);zap(o,'#f2c55c');sfx('coins',null,3)}}
    if(fam('rhythm')>1&&G.combo>=20){const o=near(1)[0];if(o)zap(o,'#a888e0')}
+   p6dWord(e,zap,near);
    if(G.pierce&&G.wc%(G.syn.headsman?2:4)===0&&e.lane>=0){const o=G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o.lane===e.lane&&o.z>e.z).sort((a,b)=>a.z-b.z)[0];if(o){zap(o,'#e8e1c9');snd(300,.1,'square',.04)}}
    if(G.brand&&G.wc%Math.max(4,10-(G.brand>1?3:0)-(G.syn.wrath?3:0))===0){const L=e.word[0];let n=0;for(const o of G.enemies)if(!o.dead&&!o.boss&&!prot(o)&&o.word[0]===L){zap(o,'#ffb43c');n++}G.flash=Math.max(G.flash,.12);snd(90,.4,'sawtooth',.05);toast(`Brand of ${L.toUpperCase()}: ${n} burned`)}
    if(G.wail&&e.word.length>=8){for(const o of G.enemies)if(!o.dead&&!o.boss&&o.z<.6){knock(o,false);if(G.syn.requiem)o.frozen=2}snd(880,.5,'sine',.04);snd(660,.6,'sine',.03);G.booms.push({x:c.x,y:c.y,s:c.s*1.6,t:0,c:'#d9b8ff'})}
@@ -1024,7 +1025,7 @@ function doSmite(){if(!G||G.over||paused||G.picking||!running||!G.smites)return;
  if(G.hero==='rogue'){const ts=G.enemies.filter(e=>!e.dead&&!prot(e)).sort((a,b)=>(a.boss-b.boss)||a.z-b.z).slice(0,3+G.forge);G.blink={t:0,ts:ts.map(e=>({e,c:ectr(e),done:false}))};G.slowT=5;snd(220,1.2,'sine',.06);snd(110,1.4,'sine',.05);toast('Shadowstep');hud();return}
  if(G.hero==='archer'){const vs=G.enemies.filter(e=>!e.dead&&!prot(e)&&(e.z>.45-G.forge*.1||e.boss));G.volley={t:0,pts:vs.map(e=>ectr(e))};snd(900,.3,'square',.03);setTimeout(()=>{if(!G)return;for(const o of vs)if(!o.dead){hitEnemy(o,true);if(G.asp===1)gainGold(3)}G.shake=.25;hud()},420);hud();return}if(G.enemies.filter(e=>!e.dead).length>=8)deed('smite8');G.smiteFx={t:0,pts:G.enemies.filter(e=>!e.dead&&!prot(e)).map(e=>ectr(e))};G.shake=.45;for(const p of G.smiteFx.pts)burst(p.x,p.y,'#ffe08a',16,p.s);snd(1200,.3,'triangle',.06);snd(300,.4,'sawtooth',.04);buzz(40);for(const o of G.enemies.filter(e=>!e.dead))hitEnemy(o,true);G.lock=null;hud()}
 
-function missed(){G.wordMiss=true;G.dirty=true;if(G.brim&&(!G.brimT||G.t-G.brimT>.5)){const o=G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o.lane>=0).sort((a,b)=>a.z-b.z)[0];if(o){G.brimT=G.t;const oc=ectr(o);G.bolts.push({x:W/2,y:H*.8,tg:o,life:.25,col:'#ff7a3a'});burst(oc.x,oc.y,'#ff7a3a',10,oc.s);hitEnemy(o,true)}}if(G.hero==='plague'&&G.asp!==2&&G.buf&&G.cands.length){const t=G.cands.find(x=>x!==G.parry&&!x.boss&&!x.pois);if(t){t.pois=3;const c=ectr(t);burst(c.x,c.y,'#9adf5a',10,c.s)}}if(G.buf&&G.cands.length){const ch=G.cands[0].word[G.buf.length];if(ch&&ch!==' '){G.missL=G.missL||{};G.missL[ch]=(G.missL[ch]||0)+1}}if(hasR('r_feather')&&!G.feaU&&G.combo>0){G.feaU=true;toast('The raven feather spares your combo')}else if(!G.calm)G.combo=0;G.missT=.22;sndKnock();hud()}
+function missed(){G.wordMiss=true;G.dirty=true;if(G.brim&&(!G.brimT||G.t-G.brimT>.5)){const o=G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o.lane>=0).sort((a,b)=>a.z-b.z)[0];if(o){G.brimT=G.t;const oc=ectr(o);G.bolts.push({x:W/2,y:H*.8,tg:o,life:.25,col:'#ff7a3a'});burst(oc.x,oc.y,'#ff7a3a',10,oc.s);hitEnemy(o,true)}}if(G.hero==='plague'&&G.asp!==2&&G.buf&&G.cands.length){const t=G.cands.find(x=>x!==G.parry&&!x.boss&&!x.pois);if(t){t.pois=3;const c=ectr(t);burst(c.x,c.y,'#9adf5a',10,c.s)}}if(G.buf&&G.cands.length){const ch=G.cands[0].word[G.buf.length];if(ch&&ch!==' '){G.missL=G.missL||{};G.missL[ch]=(G.missL[ch]||0)+1}}if(hasR('r_feather')&&!G.feaU&&G.combo>0){G.feaU=true;toast('The raven feather spares your combo')}else if(!G.calm)G.combo=G.encore?Math.floor(G.combo/2):0;G.typoT=G.t;G.missT=.22;sndKnock();hud()}
 // Typing narrows down every word that fits what you've typed so far, so two words that start the same
 // both stay live until a letter tells them apart. Nearest one wins a tie on completion.
 function targets(){const t=G.enemies.filter(e=>!e.dead&&e.vuln&&!e.ward);if(G.parry)t.unshift(G.parry);return t}
@@ -1163,7 +1164,7 @@ function update(dt){
  for(const k of['bannerT','hurtT','parryT','missT','smiteT','toastT','screamT','flash','bigT','fadeT'])if(G[k]>0)G[k]-=dt;
  if(G.toSpawn>0){G.spawnT-=dt;if(G.spawnT<=0&&G.enemies.filter(e=>!e.boss).length<G.cap){spawn();G.toSpawn--;G.spawnT=(Math.max(.55,1.3-G.wave*.05)+Math.random()*.5)/G.d.spd*(G.boss?1.8:G.elite?0.85:1)}}
  if(G.wobT>0)G.wobT-=dt;for(const e of G.enemies){e.ph+=dt;e.seen+=dt;if(e.scr>0)e.scr-=dt;if(e.boss&&!e.dead)bossTick(e,dt);if(e.jar||e.plateOf||e.hushOf)continue;if(e.frozen>0){e.frozen-=dt;continue}
-  if(e.state==='walk'){e.z-=e.speed*dt*G.d.spd;
+  if(e.state==='walk'){e.z-=e.speed*dt*G.d.spd*tempoM();
    if(!e.boss){const b=G.enemies.find(o=>o!==e&&!o.dead&&!o.boss&&o.lane===e.lane&&o.z<e.z&&o.z<e.mz+.15&&o.state!=='back');if(b&&e.z<b.z+.12)e.z=b.z+.12}
    if(e.z<=e.mz){e.z=e.mz;if(e.boss){e.state='idle';e.it=3}else if(e.type==='necro'){e.state='cast';e.ct=2.5}else{e.state='wind';e.wt=0;sfx('rattle')}}}
   else if(e.state==='idle'){e.it-=dt*G.d.spd*(e.enr?1.45:1);if(e.it<=0){if(e.kind==='banshee'&&e.next!=='atk'){e.next='atk';e.it=4;if(!e.hush){e.hush=bossProp(e,'hush',[2,4,5,7][Math.random()*4|0],Math.max(.25,e.z-.1),rw('s'));e.hushT=e.enr?2.4:3.2;snd(1320,.5,'sine',.03);toast('She draws breath: type the mourner\'s word to hush her')}}else{e.next='scr';e.state='wind';e.wt=0}}}
@@ -1196,7 +1197,7 @@ function update(dt){
  if(G.bell){G.bellT-=dt;if(G.bellFx>0)G.bellFx-=dt;if(G.bellT<=0){G.bellT=LV('bell')>1?10:15;G.bellFx=.8;G.shake=Math.max(G.shake,.2);snd(196,1.6,'triangle',.07);snd(392,1.2,'sine',.03);for(const e of G.enemies)if(!e.dead&&!e.boss){knock(e,true);if(G.syn.knell)e.frozen=2}}}
  if(G.hound){const h=G.houndS;if(h.st==='sit'){h.cd-=dt;if(h.cd<=0){const t=G.enemies.filter(e=>!e.dead&&!e.boss&&e.z<.25&&!prot(e)).sort((a,b)=>a.z-b.z)[0];if(t){h.st='run';h.t=0;h.tg=t;h.org=null}else h.cd=.4}}else if(h.st==='run'){h.t+=dt/.25;if(!h.tg.dead&&prot(h.tg)){const n=G.enemies.filter(e=>!e.dead&&!e.boss&&e.z<.25&&!prot(e)).sort((a,b)=>a.z-b.z)[0];if(n){h.org=h.cur;h.tg=n;h.t=0}else{h.st='back';h.t=0;h.from=h.cur}}else if(h.tg.dead){h.st='back';h.t=0;h.from=h.cur}else if(h.t>=1){const c=ectr(h.tg);h.from={x:c.x,y:proj(h.tg).y};burst(c.x,c.y,'#bff5ec',12,c.s);snd(180,.15,'square',.05);hitEnemy(h.tg,true);h.st='back';h.t=0}}else if(h.st==='back'){h.t+=dt/.35;if(h.t>=1){h.st='sit';h.cd=6*(G.syn.pack?.7:1)*(LV('hound')>1?.6:1)}}}
  if(G.reapFx){G.reapFx.t+=dt;if(G.reapFx.t>.35)G.reapFx=null}
- if(G.tut)tutTick(dt);else if(!G.toSpawn&&!G.enemies.length){if(!G.clearT)G.clearT=1.4;else{G.clearT-=dt;if(G.clearT<=0){G.clearT=0;if(G.boss&&!G.greed)G.hearts=Math.min(G.max,G.hearts+1);if(!G.waveHit&&G.wave>=2)deed('perfect');G.lastGold=((G.boss?40:G.elite?25:10)+3*G.map.act+(G.waveHit?0:5))*(G.dbl&&!G.waveHit?2:1);gainGold(G.lastGold);G.lastInt=0;if(G.hoard){G.lastInt=Math.floor(G.gold*(G.hoard>1?.25:.15));if(!G.syn.usury)G.lastInt=Math.min(G.hoard>1?50:30,G.lastInt);G.gold+=G.lastInt}if(!G.tut&&!G.zen)G.sW=(G.sW||0)+(G.boss?40:G.elite?20:5);if(G.elite)G.extraPick=true;if((G.elite||G.boss)&&G.keep==='k_charm'&&!G.greed)G.hearts=Math.min(G.max,G.hearts+(G.keepR>2?2:1));if(G.keep&&!G.daily){META.kb=META.kb||{};META.kb[G.keep]=(META.kb[G.keep]||0)+(G.d.ks||1)}hud();if(G.bossKind==='king'&&G.boss&&!G.endless)victory();else if(G.elite||G.boss)relicOffer(()=>offer());else offer()}}}}
+ if(G.tut)tutTick(dt);else if(!G.toSpawn&&!G.enemies.length){if(!G.clearT)G.clearT=1.4;else{G.clearT-=dt;if(G.clearT<=0){G.clearT=0;if(G.boss&&!G.greed)G.hearts=Math.min(G.max,G.hearts+1);if(!G.waveHit&&G.wave>=2)deed('perfect');G.lastGold=((G.boss?40:G.elite?25:10)+3*G.map.act+(G.waveHit?0:5))*(G.dbl&&!G.waveHit?2:1);gainGold(G.lastGold);G.lastInt=0;if(G.hoard){G.lastInt=Math.floor(G.gold*(G.hoard>1?.25:.15));if(!G.syn.usury)G.lastInt=Math.min(G.hoard>1?50:30,G.lastInt);G.gold+=G.lastInt}p6dWaveEnd();if(!G.tut&&!G.zen)G.sW=(G.sW||0)+(G.boss?40:G.elite?20:5);if(G.elite)G.extraPick=true;if((G.elite||G.boss)&&G.keep==='k_charm'&&!G.greed)G.hearts=Math.min(G.max,G.hearts+(G.keepR>2?2:1));if(G.keep&&!G.daily){META.kb=META.kb||{};META.kb[G.keep]=(META.kb[G.keep]||0)+(G.d.ks||1)}hud();if(G.bossKind==='king'&&G.boss&&!G.endless)victory();else if(G.elite||G.boss)relicOffer(()=>offer());else offer()}}}}
 
 function rr(x,y,w,h,r){cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);else cx.rect(x,y,w,h)}
 function ds(img,x,y,s,a=1,rot=0,flip=false){s*=img.k||1;if(s>=1.6)s=Math.round(s);cx.globalAlpha=a;cx.imageSmoothingEnabled=false;const w=Math.round(img.width*s),h=Math.round(img.height*s);if(rot||flip){cx.save();cx.translate(Math.round(x),Math.round(y));if(flip)cx.scale(-1,1);if(rot)cx.rotate(rot);cx.drawImage(img,-Math.round(w/2),-h,w,h);cx.restore()}else cx.drawImage(img,Math.round(x-w/2),Math.round(y-h),w,h);cx.globalAlpha=1;return Math.round(y-h)}
@@ -2015,7 +2016,7 @@ function hexRGB(h){return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',')}
 // --- the Bone Merchant ---
 const MQ=['"Coin for comfort, traveller."','"Everything here was somebody\'s once."','"The dead don\'t haggle. Neither do I."','"Mind the jars. Some of them bite."'],MQB=['"A fine choice. Its owner won\'t miss it."','"Pleasure doing business."','"Spend it before they take it off your corpse."','"Heh. Come back soon. Or don\'t."'];
 function openShop(){pause4();const R=G.daily?mulberry(hash('shop'+G.daily+G.wave)):Math.random,act=G.map.act;
- const ups=UPS.filter(u=>(!u.lock||(META.owned[u.lock]&&!G.daily))&&(!u.ok||u.ok())).map(u=>[R(),u]).sort((a,b)=>a[0]-b[0]).slice(0,G.seal?4:3).map(x=>x[1]);
+ const ups=UPS.filter(u=>(!u.lock||(META.owned[u.lock]&&!G.daily))&&(!u.ok||u.ok())).map(u=>[R(),u]).sort((a,b)=>a[0]-b[0]).slice(0,(G.seal?4:3)+(G.cart?1:0)).map(x=>x[1]);
  G.wares=[...ups.map(u=>({k:'up',u,p:45+act*10+(R()*3|0)*5})),{k:'heal',n:'Grave-moss draught',d:'Recover a heart.',ic:'heart',p:18+act*4},{k:'max',n:"Saint's heart",d:'Gain a heart, and keep it for the run.',ic:'saint',p:70+act*12},{k:'smite',n:'Charged reliquary',d:'Gain a special attack charge.',ic:'smite',p:28+act*5}];if(G.seal)for(const w of G.wares)w.p=Math.round(w.p*.75);if((G.asc||0)>=2)for(const w of G.wares)w.p=Math.round(w.p*1.25);{const off=(G.keep==='k_ring'?[0,.1,.15,.2][G.keepR]:0)+(tal(1,1)?.15:0);if(off)for(const w of G.wares)w.p=Math.round(w.p*(1-off))}
  $('#shopq').textContent=MQ[R()*MQ.length|0];renderWares();G.scene='shop';show('#shop')}
 function wareOk(w){if(w.sold||G.gold<w.p)return false;if(w.k==='heal')return G.hearts<G.max&&!G.greed;if(w.k==='smite')return G.smites<G.smiteCap;if(w.k==='up')return!w.u.ok||w.u.ok();return true}
@@ -2230,7 +2231,7 @@ $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-tal]');
 // ---- thralls, poison and rampage ----
 function addThrall(lane,z,g){G.thralls=G.thralls||[];G.thralls.push({lane:Math.max(0,Math.min(9,lane)),z:Math.max(.04,z),t:0,ph:Math.random()*6,g});const p=proj({lane,z});burst(p.x,p.y-PX*p.s*6,'#7aff8a',12,p.s)}
 function updThralls(dt){if(!G.thralls||!G.thralls.length)return;for(const t of G.thralls){t.z+=dt*.3;t.ph+=dt;const f=G.enemies.find(e=>!e.dead&&!e.boss&&!prot(e)&&e.lane===t.lane&&Math.abs(e.z-t.z)<.05);
- if(f){const c=ectr(f);burst(c.x,c.y,'#7aff8a',14,c.s);snd(240,.1,'square',.04);hitEnemy(f,true);if((G.hero==='necromancer'&&G.asp===1&&!t.g)||fam('spirit')>1){G.booms.push({x:c.x,y:c.y,s:c.s,t:0,c:'#7aff8a'});for(const o of G.enemies)if(!o.dead&&!o.boss&&!prot(o)&&Math.abs(o.lane-t.lane)===1&&Math.abs(o.z-t.z)<.12)hitEnemy(o,true)}t.done=true}if(t.z>1.05)t.done=true}G.thralls=G.thralls.filter(t=>!t.done)}
+ if(f){const c=ectr(f);burst(c.x,c.y,'#7aff8a',14,c.s);snd(240,.1,'square',.04);G.byThr=1;hitEnemy(f,true);G.byThr=0;if(G.lantern&&!G.lanU&&G.hearts<G.max&&!G.greed){G.lanU=true;G.hearts++;hud();toast('Soul lantern: +1 heart')}if((G.hero==='necromancer'&&G.asp===1&&!t.g)||fam('spirit')>1){G.booms.push({x:c.x,y:c.y,s:c.s,t:0,c:'#7aff8a'});for(const o of G.enemies)if(!o.dead&&!o.boss&&!prot(o)&&Math.abs(o.lane-t.lane)===1&&Math.abs(o.z-t.z)<.12)hitEnemy(o,true)}if(G.twice&&!t.h2)t.h2=1;else t.done=true}if(t.z>1.05)t.done=true}G.thralls=G.thralls.filter(t=>!t.done)}
 function drawThralls(){if(!G.thralls)return;for(const t of G.thralls){const p=proj(t),s=PX*p.s*1.3,im=Math.sin(t.ph*9)>0?SP.drownB:SP.drownA,w=im.width*s*im.k,h=im.height*s*im.k;cx.globalAlpha=.9;cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(p.x,p.y-h/2,0,p.x,p.y-h/2,h);g.addColorStop(0,'rgba(122,255,138,.3)');g.addColorStop(1,'rgba(122,255,138,0)');cx.fillStyle=g;cx.fillRect(p.x-h,p.y-h*1.5,h*2,h*2);cx.globalCompositeOperation='source-over';cx.drawImage(im,Math.round(p.x-w/2),Math.round(p.y-h),Math.round(w),Math.round(h));cx.globalAlpha=1}}
 function heroKill(e,c,near,zap){const H=G.hero,a=G.asp;
  if(H==='knight'&&a===2&&G.wc%10===0&&e.lane>=0){for(const o of G.enemies)if(!o.dead&&!o.boss&&!prot(o)&&o.lane===e.lane)zap(o,'#ff6a4a');G.shake=Math.max(G.shake,.3);snd(90,.3,'sawtooth',.05)}
@@ -2898,7 +2899,7 @@ function tabify(name,first){const b=$('#mbody');let box=b.children.length===1&&b
  box.innerHTML='';for(const el of groups[sel].els)box.appendChild(el);
  const tabs=`<div class="mtabs">${groups.map((g,i)=>`<button class="mtab${i===sel?' on':''}" data-mtab="${i}">${g.n}</button>`).join('')}</div>`;$('#msub').insertAdjacentHTML('beforeend',tabs);
  $('#msub').querySelectorAll('[data-mtab]').forEach(x=>x.addEventListener('click',()=>{MTAB[name]=+x.dataset.mtab;MPG=0;sfx('tap');(name==='Ossuary'?renderShop:renderDeeds)()}))}
-{const _rs=renderShop;renderShop=function(msg){_rs(msg);const b=$('#mbody');const fb=b.querySelector('.upc[data-buy]');if(fb&&(!fb.previousElementSibling||fb.previousElementSibling.tagName!=='H3'))fb.insertAdjacentHTML('beforebegin','<h3>Gifts</h3>');tabify('Ossuary')}}
+{const _rs=renderShop;renderShop=function(msg){_rs(msg);const b=$('#mbody');const fb=b.querySelector('.upc[data-buy]');if(fb&&(!fb.previousElementSibling||fb.previousElementSibling.tagName!=='H3'))fb.insertAdjacentHTML('beforebegin','<h3>Gifts</h3>');b.insertAdjacentHTML('beforeend',poolHTML());tabify('Ossuary')}}
 {const _rd=renderDeeds;renderDeeds=function(){_rd();tabify('Deeds')}}
 
 // 5. Records: headed columns, readable rows, a sparkline scaled to your range, and 50 runs kept.
@@ -3948,6 +3949,100 @@ setInterval(()=>{if(G&&G.zen&&running&&!paused)hud()},2000);
  const _g=gateUI;gateUI=function(){const r=_g.apply(this,arguments);const md=$('#mode');if(!md)return r;md.hidden=false;const eb=md.querySelector('[data-mode=endless]');if(eb)eb.hidden=!feat('endless');const z=META.mode==='zen';if(z)md.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode==='zen'));if(z&&heroOwned(META.hero||'knight'))$('#go').textContent=`Enter zen · pace ${ZEN.pace}`;return r};
  $('#menu .card.home').addEventListener('click',e=>{if(e.target.closest('#go')&&META.mode==='zen'&&heroOwned(META.hero||'knight')){e.stopImmediatePropagation();e.preventDefault();startZen()}},true);try{gateUI()}catch(e){}}
 
+// ===== 6D: pool depth (Dec 15): new blessings bought into the pool, legendaries, banish =====
+const PNEW=[
+ // spirit
+ {id:'vigil2',cat:'spirit',b:'grave',p:200,n:'Restless vigil',d:()=>LV('vigil2')?'Each battle starts with one more thrall.':'Each battle starts with a thrall in a random lane.',ok:()=>LV('vigil2')<2,f:()=>{G.vigil=(G.vigil||0)+1}},
+ {id:'ghoulm',cat:'spirit',b:'hound',p:300,n:"Ghoul's march",d:'Whenever a thrall rises, a second rises beside it.',ok:()=>!G.ghoul,f:()=>G.ghoul=true},
+ {id:'unquiet',cat:'spirit',b:'wail',p:250,n:'Unquiet bones',d:'Thralls strike twice before they fall.',ok:()=>!G.twice,f:()=>G.twice=true},
+ {id:'lantern',cat:'spirit',b:'wisp',p:250,n:'Soul lantern',d:'The first thrall to strike each battle heals a heart.',ok:()=>!G.lantern,f:()=>G.lantern=true},
+ {id:'robbers',cat:'spirit',b:'bell',p:150,n:'Grave robbers',d:'Foes your thralls cut down drop 3 gold.',ok:()=>!G.robbers,f:()=>G.robbers=true},
+ // coin
+ {id:'offert',cat:'coin',b:'seal',p:150,n:'Offertory',d:'After each battle, gain 1 gold for every 5 of your best combo in it (up to 12).',ok:()=>!G.offert,f:()=>G.offert=true},
+ {id:'goldverse',cat:'coin',b:'gild',p:200,n:'Golden verse',d:'Words of 8 letters or more drop 2 more gold.',ok:()=>!G.goldv,f:()=>G.goldv=true},
+ {id:'cart',cat:'coin',b:'hoard',p:200,n:"Peddler's cart",d:'The merchant offers one more blessing.',ok:()=>!G.cart,f:()=>G.cart=true},
+ {id:'ransom',cat:'coin',b:'bribe',p:250,n:'Ransom',d:'Elite and boss battles pay 30 more gold.',ok:()=>!G.ransom,f:()=>G.ransom=true},
+ {id:'cutpurse',cat:'coin',b:'coinstorm',p:150,n:'Cutpurse',d:'Every 25th kill drops a purse of 20 gold.',ok:()=>!G.cutp,f:()=>G.cutp=true},
+ // rhythm
+ {id:'encore',cat:'rhythm',b:'calm',p:250,n:'Encore',d:'A typo halves your combo instead of breaking it.',ok:()=>!G.encore&&!G.calm,f:()=>G.encore=true},
+ {id:'tempo',cat:'rhythm',b:'frost',p:250,n:'Tempo',d:'Foes slow as your combo climbs: 1% for every 2 combo, up to 20%.',ok:()=>!G.tempo,f:()=>G.tempo=true},
+ {id:'downbeat',cat:'rhythm',b:'litany',p:300,n:'Downbeat',d:'The first word you finish each battle cuts down every foe in its lane.',ok:()=>!G.downb,f:()=>G.downb=true},
+ {id:'steady',cat:'rhythm',b:'quick',p:300,n:'Steady hand',d:'After 4 seconds without a typo, your next word also cuts down the nearest foe.',ok:()=>!G.steady,f:()=>G.steady=true},
+ {id:'syncop',cat:'rhythm',b:'echo',p:200,n:'Syncopation',d:'Alternate short words (4 letters or fewer) and long ones (7 or more) for 1 more combo each.',ok:()=>!G.sync,f:()=>G.sync=true},
+ // wrath
+ {id:'searing',cat:'wrath',b:'ember',p:300,n:'Searing script',d:'Words of 8 letters or more set their lane ablaze.',ok:()=>!G.sear,f:()=>G.sear=true}];
+const PLEG=[
+ {id:'lg_danse',fa:['spirit','rhythm'],b:'grave',n:'Danse macabre',d:'At a 20 combo or more, every foe you kill rises as your thrall.',f:()=>G.lgDanse=true},
+ {id:'lg_iron',fa:['ward','coin'],b:'tower',n:'Iron tithe',d:'Every parry pays 8 gold, and every 8th parry heals a heart.',f:()=>G.lgIron=true},
+ {id:'lg_hell',fa:['wrath','rhythm'],b:'ember',n:'Hellfire hymn',d:'At a 30 combo or more, every word you finish sets its lane ablaze.',f:()=>G.lgHell=true},
+ {id:'lg_host',fa:['spirit','coin'],b:'hoard',n:'Gilded host',d:'Every 40 gold you gain raises a thrall.',f:()=>G.lgHost=true},
+ {id:'lg_crown',fa:['ward','wrath'],b:'crest',n:"Martyr's crown",d:'Whenever you lose a heart, every foe near you is struck down.',f:()=>G.lgCrown=true}];
+const LEG_P=400,BAN_P=[200,300,400];
+function legOk(l){return l.fa.every(c=>famN(c)>=2)}
+for(const u of PNEW){u.lock='p_'+u.id;u.ic=UPIC[u.b]||u.b;BCAT[u.id]=u.cat;UPS.push(u)}
+for(const l of PLEG){const u={id:l.id,lock:'p_'+l.id,leg:l,n:l.n,d:l.d+` Legendary: needs 2 ${BCATN[l.fa[0]]} and 2 ${BCATN[l.fa[1]]} blessings.`,ic:UPIC[l.b]||l.b,ok:()=>!G.taken[l.id]&&legOk(l),f:l.f};BCAT[l.id]=l.fa[0];UPS.push(u)}
+// Banish: never offered, in battle rewards or at the merchant. Not in the daily.
+function banned(id){return!!(G&&!G.daily&&(META.ban||[]).includes(id))}
+for(const u of UPS){const o=u.ok;u.ok=o?()=>!banned(u.id)&&o():()=>!banned(u.id)}
+// --- offers: legendaries in reach are favoured and glow ---
+{const _of=offer;offer=function(again){
+ if(G&&!G.tut&&!G.daily&&!again&&!G.mythicNext){const ls=PLEG.filter(l=>META.owned['p_'+l.id]&&!G.taken[l.id]&&legOk(l)&&!banned(l.id));
+  G.legSeen=G.legSeen||{};for(const l of ls)if(!G.legSeen[l.id]){G.legSeen[l.id]=1;toast('Legendary within reach: '+l.n)}
+  if(ls.length&&Math.random()<.45)G.mythicNext=ls[Math.random()*ls.length|0].id}
+ const r=_of.apply(this,arguments);
+ document.querySelectorAll('.tcard[data-u^="lg_"]').forEach(b=>b.classList.add('leg'));return r}}
+// --- merchant: one more blessing ---
+// (openShop slice patched inline)
+// --- battle start ---
+{const _nw=nextWave;nextWave=function(){const r=_nw.apply(this,arguments);if(G){G.dbU=false;G.lanU=false;G.wcBest=0;
+ if(G.vigil&&!G.zen)for(let i=0;i<G.vigil;i++)addThrall(2+(Math.random()*6|0),.05,1)}return r}}
+{const _cu=comboUp;comboUp=function(){const r=_cu.apply(this,arguments);if(G)G.wcBest=Math.max(G.wcBest||0,G.combo);return r}}
+// --- thralls ---
+{const _at=addThrall;addThrall=function(lane,z,g){if(G.thralls&&G.thralls.length>=12)return;_at(lane,z,g);if(G.ghoul&&!G._gm){G._gm=1;_at(lane+(lane>=9?-1:lane<=0?1:Math.random()<.5?-1:1),z,g);G._gm=0}}}
+// --- kills ---
+{const _k=kill;kill=function(e){const was=e.dead;const r=_k.apply(this,arguments);if(was||!G||e.boss||e.minion)return r;
+ if(G.robbers&&G.byThr)gainGold(3,true);
+ if(G.goldv&&e.word&&e.word.length>=8)gainGold(2,true);
+ if(G.cutp&&(G.cpk=(G.cpk||0)+1)>=25){G.cpk=0;gainGold(20);toast('Cutpurse: +20 gold')}
+ if(G.lgDanse&&G.combo>=20&&e.lane>=0)addThrall(e.lane,Math.max(.05,e.z-.05),1);
+ return r}}
+// --- gold ---
+{const _gg=gainGold;gainGold=function(n,q){const r=_gg.apply(this,arguments);if(G&&G.lgHost&&n>0){G.hostAcc=(G.hostAcc||0)+n;while(G.hostAcc>=40){G.hostAcc-=40;addThrall(2+(Math.random()*6|0),.05,1)}}return r}}
+// --- hurt: Martyr's crown ---
+{const _h=hurt;hurt=function(){const h0=G?G.hearts:0;const r=_h.apply(this,arguments);if(G&&G.lgCrown&&G.hearts<h0){let n=0;for(const o of G.enemies.slice())if(!o.dead&&!o.boss&&!prot(o)&&o.z<.4){const c=ectr(o);burst(c.x,c.y,'#f2c55c',12,c.s);hitEnemy(o,true);n++}if(n)toast(`Martyr's crown: ${n} struck down`)}return r}}
+function tempoM(){return G&&G.tempo?1-Math.min(.2,G.combo*.005):1}
+// battle end (called inline from the wave-clear block)
+function p6dWaveEnd(){if(!G||G.tut||G.zen)return;
+ if(G.offert){const g=Math.min(12,Math.floor((G.wcBest||0)/5));if(g)gainGold(g,true)}
+ if(G.ransom&&(G.elite||G.boss))gainGold(30)}
+// word finished (called inline, with zap)
+function p6dWord(e,zap,near){
+ if(G.downb&&!G.dbU&&e.lane>=0){G.dbU=true;let n=0;for(const o of G.enemies.slice())if(o!==e&&!o.dead&&!o.boss&&!prot(o)&&o.lane===e.lane){zap(o,'#a888e0');n++}if(n)toast('Downbeat')}
+ if(G.steady&&!G.dirty&&G.t-(G.typoT??-99)>=4){const o=near(1)[0];if(o){zap(o,'#c8b8ff');G.typoT=G.t}}
+ if(G.sync&&e.word){const L=e.word.length,k=L<=4?1:L>=7?2:0;if(k&&G.lastK&&k!==G.lastK)comboUp();if(k)G.lastK=k}
+ if(e.lane>=0&&((G.sear&&e.word&&e.word.length>=8)||(G.lgHell&&G.combo>=30)))G.fires.push({lane:e.lane,z:e.z,z0:e.z})}
+// parry (called inline)
+function p6dParry(){if(G&&G.lgIron){gainGold(8,true);if((G.ironN=(G.ironN||0)+1)%8===0&&G.hearts<G.max&&!G.greed){G.hearts++;toast('Iron tithe: +1 heart')}}}
+// --- Ossuary: buy blessings into the pool, and banish ---
+function poolHTML(){const own=id=>!!META.owned['p_'+id];
+ const row=(id,n,d,p,leg)=>`<button class="upc${own(id)?' own':''}${leg?' legb':''}" data-pbuy="${id}"><b>${n}</b><span>${d}</span><em>${own(id)?'In your pool':p+' souls'}</em></button>`;
+ const slots=META.banSlots||0,used=(META.ban||[]).length;
+ const avail=UPS.filter(u=>(!u.lock||META.owned[u.lock])).sort((a,b)=>a.n.localeCompare(b.n));
+ return '<h3>Blessings</h3><p class="small" style="margin:0 0 8px">Buy new blessings into your pool. Until then they never appear.</p>'
+  +PNEW.map(u=>row(u.id,`${u.n} <small style="color:${BCATC[u.cat]}">${BCATN[u.cat]}</small>`,typeof u.d==='function'?u.d():u.d,u.p)).join('')
+  +'<h3>Legendaries</h3><p class="small" style="margin:0 0 8px">Rare blessings that only appear once you hold 2 blessings in each of their two families. Their cards glow gold.</p>'
+  +PLEG.map(l=>row(l.id,`${l.n} <small>${BCATN[l.fa[0]]} + ${BCATN[l.fa[1]]}</small>`,l.d,LEG_P,1)).join('')
+  +`<h3>Banish</h3><p class="small" style="margin:0 0 8px">Banished blessings are never offered (except in the daily). ${slots?`${used} of ${slots} slots used. Tap a blessing to banish it, tap again to bring it back.`:'Buy a slot to start.'}</p>`
+  +(slots<3?`<button class="upc" data-bslot="1"><b>Banish slot ${slots+1} of 3</b><span>Remove one more blessing from your pool.</span><em>${BAN_P[slots]} souls</em></button>`:'')
+  +(slots?`<div class="banl">${avail.map(u=>`<button class="banc${banned0(u.id)?' on':''}" data-ban="${u.id}" style="--bc:${BCATC[bcat(u)]||'#888'}">${u.n}</button>`).join('')}</div>`:'')}
+function banned0(id){return(META.ban||[]).includes(id)}
+$('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-pbuy],[data-bslot],[data-ban]');if(!b)return;e.stopPropagation();
+ if(b.dataset.pbuy){const id=b.dataset.pbuy,k='p_'+id;if(META.owned[k])return;const u=PNEW.find(x=>x.id===id),p=u?u.p:LEG_P;if(META.souls<p){renderShop(cantAfford(p));return}META.souls-=p;META.owned[k]=1;saveMeta();metaLabels();snd(880,.2,'triangle',.05);renderShop(`${(u||PLEG.find(x=>x.id===id)).n} is now in your pool.`);return}
+ if(b.dataset.bslot){const n=META.banSlots||0;if(n>=3)return;const p=BAN_P[n];if(META.souls<p){renderShop(cantAfford(p));return}META.souls-=p;META.banSlots=n+1;saveMeta();metaLabels();snd(880,.2,'triangle',.05);renderShop(`Banish slot ${n+1} bought.`);return}
+ if(b.dataset.ban){const id=b.dataset.ban;META.ban=META.ban||[];const i=META.ban.indexOf(id);if(i>=0)META.ban.splice(i,1);else{if(META.ban.length>=(META.banSlots||0)){renderShop('All your banish slots are in use. Tap a banished blessing to free one.');return}META.ban.push(id)}saveMeta();renderShop((i>=0?'Brought back: ':'Banished: ')+UPS.find(u=>u.id===id).n);return}},true);
+
+{const _rs=renderShop;renderShop=function(m){const r=_rs.apply(this,arguments);document.querySelectorAll('#meta .card>.soulp').forEach(p=>{const i=p.querySelector('img');p.textContent=META.souls.toLocaleString();if(i)p.prepend(i)});return r}}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4265,6 +4360,12 @@ body.uis .ov:not(#menu):not(#up) .card{zoom:var(--uis);--vh:calc(var(--vhr,1dvh)
 body.uis #tabbar{zoom:var(--uish)}
 body.uis .hud{zoom:var(--uish)}
 body.uis #smb,body.uis #trb{zoom:var(--uisc)}
-#menu #heron{cursor:pointer}#menu .hinfo{font:inherit;font-size:.55em;vertical-align:middle;background:none;border:1px solid #5a4a30;color:#e8c26a;width:1.6em;height:1.6em;border-radius:50%;padding:0;margin-left:4px;line-height:1}#menu #herod{cursor:pointer}#hinfo .card{text-align:left}#hinfo h2{text-align:center}#hinfo .kick{text-align:center}#hinfo #hid{color:#cdc3a5;font-size:14px;line-height:1.45}#hinfo .hia{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;margin:4px 0;background:rgba(0,0,0,.3);border:1px solid #3a3128}#hinfo .hia b{color:#e8dcc0}#hinfo .hia small{color:#c9b07a;font-size:12px}#hinfo .hia span{grid-column:1/-1;font-size:13px;color:#b4a888;line-height:1.35}#hinfo .big,#hinfo .ghost{width:100%;margin-top:8px}#updpill{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;color:#1a1208;background:linear-gradient(#e8c26a,#a07a3a);border:2px solid #2a1d0c;box-shadow:0 4px 16px rgba(0,0,0,.6);white-space:nowrap}#updpill[hidden]{display:none}textarea,input[type=text],input:not([type]){-webkit-user-select:text!important;user-select:text!important}.zenl{font:700 14px 'BW UI',monospace;color:#b9d8c8;letter-spacing:.04em}#zenset .fit{display:flex;justify-content:space-between}#zenset input{width:100%}</style>
+#menu #heron{cursor:pointer}#menu .hinfo{font:inherit;font-size:.55em;vertical-align:middle;background:none;border:1px solid #5a4a30;color:#e8c26a;width:1.6em;height:1.6em;border-radius:50%;padding:0;margin-left:4px;line-height:1}#menu #herod{cursor:pointer}#hinfo .card{text-align:left}#hinfo h2{text-align:center}#hinfo .kick{text-align:center}#hinfo #hid{color:#cdc3a5;font-size:14px;line-height:1.45}#hinfo .hia{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;margin:4px 0;background:rgba(0,0,0,.3);border:1px solid #3a3128}#hinfo .hia b{color:#e8dcc0}#hinfo .hia small{color:#c9b07a;font-size:12px}#hinfo .hia span{grid-column:1/-1;font-size:13px;color:#b4a888;line-height:1.35}#hinfo .big,#hinfo .ghost{width:100%;margin-top:8px}#updpill{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;color:#1a1208;background:linear-gradient(#e8c26a,#a07a3a);border:2px solid #2a1d0c;box-shadow:0 4px 16px rgba(0,0,0,.6);white-space:nowrap}#updpill[hidden]{display:none}textarea,input[type=text],input:not([type]){-webkit-user-select:text!important;user-select:text!important}.zenl{font:700 14px 'BW UI',monospace;color:#b9d8c8;letter-spacing:.04em}#zenset .fit{display:flex;justify-content:space-between}#zenset input{width:100%}.tcard.leg{filter:drop-shadow(0 0 6px #f2c55c) drop-shadow(0 6px 0 rgba(0,0,0,.6));animation:legg 1.6s ease-in-out infinite}
+@keyframes legg{50%{filter:drop-shadow(0 0 12px #ffd77a) drop-shadow(0 6px 0 rgba(0,0,0,.6))}}
+.upc.legb{border-color:#c8a040}.upc.legb b{color:#f2c55c}
+.banl{display:flex;flex-wrap:wrap;gap:6px;max-height:46vh;overflow:auto;padding:2px}
+.banc{font:inherit;font-size:12px;padding:5px 8px;border:1px solid var(--bc);background:rgba(0,0,0,.35);color:#d8d0bc;border-radius:3px;cursor:pointer}
+.banc.on{background:#3a1414;border-color:#e0605a;color:#e0605a;text-decoration:line-through}
+</style>
 </body>
 </html>
