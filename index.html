@@ -1632,12 +1632,11 @@ function layout(preview){if(window.COVER_EMBED){const full=window.innerHeight,st
  const resized=typing&&full<maxH[wk]*.85;
  if(preview===true||(typing&&!resized)){st.style.flex='none';st.style.height=Math.max(150,full*fitPct/100-hudH)+'px'}else{st.style.flex='';st.style.height=''}return}const vv=window.visualViewport,full=window.innerHeight,vis=vv?vv.height:full,st=$('#stage'),hudH=$('.hud').offsetHeight;
  document.body.style.height=vis+'px';window.scrollTo(0,0);
- if(vv&&IOS){const b=document.body.style;b.position='fixed';b.left='0';b.right='0';b.top=Math.max(0,vv.offsetTop)+'px'}
  const typing=document.activeElement===ti||preview===true,wk=window.innerWidth;maxH[wk]=Math.max(maxH[wk]||0,full,vis);
  // If the browser already made room for the keyboard (page or visible area got shorter), fill what's left; only shrink by the fit setting when the keyboard sits on top of the page.
- if(preview===true||(typing&&vis>maxH[wk]*.85)){st.style.flex='none';st.style.height=Math.max(150,full*fitPct/100-hudH)+'px'}
+ if(preview===true||(!IOS&&typing&&vis>maxH[wk]*.85)){st.style.flex='none';st.style.height=Math.max(150,full*fitPct/100-hudH)+'px'}
  else{st.style.flex='';st.style.height=''}}
-if(window.visualViewport){visualViewport.addEventListener('resize',()=>layout());visualViewport.addEventListener('scroll',()=>{window.scrollTo(0,0);if(IOS)layout()})}
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>layout());visualViewport.addEventListener('scroll',()=>window.scrollTo(0,0))}
 window.addEventListener('resize',()=>layout());if(window.COVER_EMBED){layout();setTimeout(layout,300)}ti.addEventListener('focus',()=>{layout();if(IOS)for(const t of[120,350,700])setTimeout(layout,t)});ti.addEventListener('blur',()=>setTimeout(layout,50));
 function overlayHints(){if(!G||G.over||paused||!running||G.picking)return;drawCoach();if(G.rampT>0)pxVignette(.32+.18*Math.sin(G.t*14),200,40,20);
  if(G.missT>0){const g=cx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.32,W/2,H*.55,Math.max(W,H)*.72);g.addColorStop(0,'rgba(120,0,10,0)');g.addColorStop(1,`rgba(150,12,20,${G.missT/.22*.38})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
