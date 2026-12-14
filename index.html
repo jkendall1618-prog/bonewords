@@ -3892,6 +3892,13 @@ $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-gr]');i
 {const _rg=renderGrim;renderGrim=function(){const r=_rg.apply(this,arguments);const t=$('#own2');if(t&&!$('#ownclr')){t.insertAdjacentHTML('afterend','<button id="ownclr" class="ghost" style="width:100%;margin-top:6px">Clear my words</button>');const b=$('#ownclr');const lab=()=>{const on=!!($('#own').value||'').trim();b.disabled=!on;b.textContent=on?'Clear my words':'No words of your own'};lab();t.addEventListener('input',lab);
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('#own').value='';t.value='';lab();try{gateUI()}catch(_){}toast&&0;b.textContent='Cleared: the grimoire\'s words are back'})}return r}}
 
+// ===== If the browser throws away the game's drawn sprites (it can, in the background or low on memory), redraw by reloading =====
+function spritesLost(){try{const c=SP.skelA;if(!c||!c.getContext)return false;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4)if(d[i])return false;return true}catch(e){return false}}
+function spriteRecover(){let last=0;try{last=+sessionStorage.getItem('bw-redraw')||0}catch(e){}if(Date.now()-last<20000)return;try{sessionStorage.setItem('bw-redraw',Date.now())}catch(e){}try{if(G&&running&&!G.over)saveRun()}catch(e){}location.reload()}
+function spriteCheck(){if(!document.hidden&&spritesLost())spriteRecover()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(spriteCheck,300)});window.addEventListener('pageshow',()=>setTimeout(spriteCheck,300));setInterval(spriteCheck,8000);
+try{SP.skelA.addEventListener('contextlost',()=>setTimeout(spriteRecover,50))}catch(e){}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
