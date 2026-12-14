@@ -4342,6 +4342,104 @@ function gateArt(){const m=$('#menu');if(!m||!m.classList.contains('show'))retur
 addEventListener('resize',()=>setTimeout(gateArt,120));
 try{new ResizeObserver(()=>gateArt()).observe($('#menu .card.home'))}catch(e){}
 
+// ===== Gate, in-world step 2: a candle, a sealed scroll and a book on the ground; a crossroads signpost; an iron fence =====
+function gwArtPx(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const P=(x,y,col)=>{if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x|0,y|0,1,1)};const RR=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,ww|0,hh|0)};return{c,g,P,RR}}
+function outline(c,col){const w=c.width,h=c.height,g=c.getContext('2d'),d=g.getImageData(0,0,w,h).data,a=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>40;g.fillStyle=col;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!a(x,y)&&(a(x-1,y)||a(x+1,y)||a(x,y-1)||a(x,y+1)))g.fillRect(x,y,1,1)}
+function groundShadow(P,cx,cy,rx,ry){for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++)if((x*x)/(rx*rx)+(y*y)/(ry*ry)<=1)P(cx+x,cy+y,'rgba(0,0,0,.45)')}
+// --- difficulty: a candle on an iron dish; taller and paler when gentle, a red stub at the witching hour
+function candleArt(w,h,lvl,asc){const{c,g,P,RR}=gwArtPx(w,h),cx=w>>1,base=h-4;
+ const t=gwArtPx(w,h);// draw the object on its own layer so it can be outlined, then shadow underneath
+ const Q=t.P,QR=t.RR;
+ // dish
+ for(let x=-6;x<=6;x++){Q(cx+x,base,x<-3?'#4a4856':'#2c2a34');Q(cx+x,base+1,'#1e1c24')}for(let x=-5;x<=5;x++)Q(cx+x,base-1,'#3a3844');Q(cx-6,base-1,'#55536a');Q(cx+7,base,'#3a3844');Q(cx+8,base-1,'#3a3844');Q(cx+9,base-2,'#2c2a34');
+ const ht=[15,10,6][lvl],red=lvl===2,C=red?['#5a0e0e','#8a1a18','#b83a30','#d85a48']:['#9a9078','#c8bea0','#e8dfc4','#f8f2e0'],top=base-1-ht;
+ QR(cx-2,top,5,ht,C[1]);QR(cx-2,top,1,ht,C[2]);QR(cx-1,top,1,ht,C[3]);QR(cx+2,top,1,ht,C[0]);
+ // a melted, uneven rim and drips
+ Q(cx-2,top,C[0]);Q(cx+2,top,C[1]);Q(cx-1,top-1,C[2]);Q(cx+1,top-1,C[1]);for(const[dx,l]of[[-2,3+lvl],[2,2],[0,1]])for(let k=0;k<l;k++)Q(cx+dx,top+1+k,C[3]);
+ for(let k=-4;k<=4;k++)if(Math.abs(k)>2)Q(cx+k,base-2,C[1]);Q(cx-3,base-3,C[2]);Q(cx+3,base-3,C[1]);
+ Q(cx,top-2,'#1a1210');
+ if(asc){const s=['.ooo.','o.o.o','ooooo','.o.o.'];s.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='o')Q(cx+5+i,base-5+j,j?'#a89e86':'#cfc6ae');else if(j===1)Q(cx+5+i,base-5+j,'#120e0c')}))}
+ outline(t.c,'#0b0a0e');
+ // flame, unoutlined so it glows
+ const fy=top-3;Q(cx,fy,'#fff4c0');Q(cx,fy-1,'#ffe08a');Q(cx,fy-2,'#ffb84a');Q(cx-1,fy,'#ff9a3a');Q(cx+1,fy,'#ffb84a');Q(cx,fy+1,'#ff8a2a');Q(cx,fy-3,'#ff7a2a');
+ groundShadow(P,cx+1,base+2,9,1);g.drawImage(t.c,0,0);return c}
+// --- the pact: a rolled scroll; sealed in red wax when sworn, ribbon loose when not
+function scrollArt(w,h,sealed){const{c,g,P}=gwArtPx(w,h),t=gwArtPx(w,h),Q=t.P,QR=t.RR,cx=w>>1,cy=h-9,L=Math.min(w-6,30),x0=cx-(L>>1);
+ const pa=sealed?['#7a6644','#b09a70','#d8c8a0','#efe2bc']:['#5e5240','#8a7c60','#a89a7a','#c0b290'];
+ // the roll: a long cylinder lying down, ends curled
+ for(let x=0;x<L;x++){const X=x0+x;QR(X,cy-3,1,7,pa[1]);Q(X,cy-3,pa[2]);Q(X,cy-2,pa[3]);Q(X,cy-1,pa[2]);Q(X,cy+3,pa[0]);if((x*7)%11<2)Q(X,cy+1,pa[0])}
+ for(const[e,dir]of[[x0,-1],[x0+L-1,1]]){for(let y=-3;y<=3;y++)Q(e+dir,cy+y,y===0?pa[0]:pa[1]);Q(e+dir*2,cy-1,pa[1]);Q(e+dir*2,cy,pa[0]);Q(e+dir*2,cy+1,pa[1]);Q(e,cy,'#4a3c28');Q(e+dir,cy,'#3a2e1e')}
+ // ribbon
+ const rb=sealed?['#5a0e0e','#8a1a18','#b8302a']:['#3a1a18','#5a2a26','#7a3a34'];for(let y=-3;y<=3;y++){Q(cx-1,cy+y,rb[2]);Q(cx,cy+y,rb[1]);Q(cx+1,cy+y,rb[0])}
+ if(sealed){// wax seal: a lumpy disc, pressed
+  for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const r=x*x+y*y;if(r<=17)Q(cx+x,cy+y,r<=6?'#a8281e':y<0&&x<0?'#c83a2a':'#8a1a14')}Q(cx-2,cy-2,'#e8604a');Q(cx-1,cy-3,'#d84a3a');Q(cx+3,cy+3,'#5a0c0a');Q(cx+4,cy+1,'#5a0c0a');Q(cx-4,cy+2,'#7a1410');
+  for(const[dx,dy]of[[2,5],[3,6],[-1,5]])Q(cx+dx,cy+dy,'#8a1a14')}
+ else{Q(cx+2,cy+4,rb[1]);Q(cx+3,cy+5,rb[1]);Q(cx+3,cy+6,rb[2]);Q(cx-2,cy+4,rb[0]);Q(cx-3,cy+5,rb[1])}
+ outline(t.c,'#0b0a0e');groundShadow(P,cx,cy+5,L/2+3|0,1);g.drawImage(t.c,0,0);return c}
+// --- the words: a worn tome; lying open with a quill when they're your own
+function bookArt(w,h,open){const{c,g,P}=gwArtPx(w,h),t=gwArtPx(w,h),Q=t.P,QR=t.RR,cx=w>>1,by=h-6;
+ if(!open){const W=24,x0=cx-12,y0=by-11;
+  // a tome lying flat, seen from above and in front: a broad cover, a thin edge of pages, a rounded spine on the left
+  for(let y=0;y<8;y++)for(let x=0;x<W;x++){const sk=Math.round(y*.35);const X=x0+x+sk-2;let col=y===0?'#8a5434':x<3?(x===0?'#3a1e12':'#5a3020'):((x*3+y*5)%9===0?'#5e3420':'#6e3c26');if(y===7)col='#4a2618';Q(X,y0+y,col)}
+  // tooled border and a brass boss on the cover
+  for(let x=5;x<W-2;x++){Q(x0+x-1,y0+1,'#8a5a34');Q(x0+x+1,y0+6,'#4e2a1a')}for(let y=1;y<7;y++){Q(x0+4+Math.round(y*.35)-2,y0+y,'#8a5a34')}
+  Q(x0+13,y0+3,'#e0b860');Q(x0+14,y0+3,'#c8a050');Q(x0+13,y0+4,'#a8803a');Q(x0+14,y0+4,'#8a6a30');
+  // page block underneath, two rows, lined
+  for(let x=1;x<W+1;x++){Q(x0+x,y0+8,'#d8ccb0');Q(x0+x,y0+9,x%2?'#b8ac90':'#cfc3a6')}Q(x0,y0+8,'#3a1e12');Q(x0,y0+9,'#3a1e12');for(let x=0;x<W+2;x++)Q(x0+x,y0+10,'#3a1e12');
+  // clasp on the right and a ribbon marker trailing out
+  Q(x0+W,y0+4,'#c8a050');Q(x0+W+1,y0+5,'#a8803a');Q(x0+W+1,y0+6,'#8a6a30');Q(x0+W,y0+8,'#a8803a');
+  Q(x0+16,y0+11,'#8a1a18');Q(x0+17,y0+12,'#b8302a');Q(x0+17,y0+13,'#8a1a18')}
+ else{const x0=cx-13,W=26;
+  for(let x=0;x<W;x++){const m=Math.abs(x-13)<1;const lift=x<13?Math.round((13-x)/9):Math.round((x-13)/9);QR(x0+x,by-6-lift,1,6+lift,m?'#8a7e62':x<13?'#e6dcbc':'#d8ceae');Q(x0+x,by,'#4a2618')}
+  for(let r=0;r<3;r++)for(let x=2;x<W-2;x++)if(Math.abs(x-13)>1&&(x*5+r*3)%7>1)Q(x0+x,by-5+r*2,'#8a7e66');
+  Q(x0-1,by,'#3a1e12');Q(x0+W,by,'#3a1e12');
+  // quill and inkwell
+  for(let i=0;i<9;i++){Q(cx+6+i,by-7-i,'#f0ece0');if(i>1&&i<8)Q(cx+7+i,by-7-i,'#c8c0b0');if(i>2&&i<7)Q(cx+5+i,by-7-i,'#e0dace')}Q(cx+5,by-6,'#1a1418');
+  QR(cx-17,by-3,3,3,'#1e1c28');Q(cx-17,by-4,'#3a3848');Q(cx-16,by-4,'#2a2836')}
+ outline(t.c,'#0b0a0e');groundShadow(P,cx,by+1,15,1);g.drawImage(t.c,0,0);return c}
+// --- signpost: a weathered post and arrow-shaped planks
+function postArt(w,h){const{c,P,RR}=gwArtPx(w,h),t=gwArtPx(w,h),Q=t.P,QR=t.RR,x0=(w>>1)-2;
+ QR(x0,2,5,h-4,'#4a3220');QR(x0,2,1,h-4,'#6a4a2e');QR(x0+1,2,1,h-4,'#5a3e26');QR(x0+4,2,1,h-4,'#2e1e12');
+ for(let y=5;y<h-4;y+=3)Q(x0+2+(y%2),y,'#3a2616');QR(x0-1,1,7,2,'#5a3e26');Q(x0-1,1,'#7a5634');
+ // iron band and a hanging lantern hook
+ QR(x0,9,5,1,'#2a2a32');Q(x0,9,'#4a4a58');
+ // driven into the ground: a mound at the foot
+ for(let x=-5;x<=9;x++){const y=h-2-(Math.abs(x-2)<4?1:0);Q(x0+x,y,'#17120f');Q(x0+x,y+1,'#0f0c0a')}Q(x0-3,h-4,'#2a3a1e');Q(x0+7,h-4,'#2a3a1e');Q(x0+8,h-5,'#3a4826');
+ outline(t.c,'#0b0a0e');c.getContext('2d').drawImage(t.c,0,0);return c}
+function plankArt(w,h,dir,lit,seed){const{c}=gwArtPx(w,h),t=gwArtPx(w,h),Q=t.P,R=gRng(seed),N=gNoise(seed+3);
+ const W=lit?['#3e2a1a','#6a4628','#8a5e34','#a87444']:['#2e2016','#4a3220','#5e3e26','#6e4a2c'],tip=Math.min(h>>1,7);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const d=dir<0?x-1:w-2-x,half=(h-2)/2,dy=Math.abs(y-.5-h/2+.5);if(d<tip&&dy>half*(d/tip)+.5)continue;
+  let v=1.6+(N(x,y*4,5)-.5)*1.6+(Math.sin(x*.35+y*1.7+N(x,y,9)*4)*.35);if(y===1)v=3;if(y===h-2)v=0;Q(x,y,W[Math.max(0,Math.min(3,Math.round(v)))])}
+ // knots and nails at the post end
+ for(let i=0;i<2;i++){const x=4+(R()*(w-10)|0),y=2+(R()*(h-4)|0);Q(x,y,W[0]);Q(x+1,y,W[1])}
+ const nx=dir<0?w-4:3;Q(nx,3,'#8a8a96');Q(nx,h-4,'#8a8a96');Q(nx+1,3,'#4a4a56');Q(nx+1,h-4,'#4a4a56');
+ outline(t.c,'#0b0a0e');c.getContext('2d').drawImage(t.c,0,0);return c}
+// --- iron fence along the bottom
+function fenceArt(w,h,n){const{c}=gwArtPx(w,h),t=gwArtPx(w,h),Q=t.P,QR=t.RR;const I=['#0e0e14','#1c1c24','#2c2c38','#44445a'],top=6,rail2=h-12;
+ for(let x=0;x<w;x++){Q(x,top,I[2]);Q(x,top+1,I[1]);Q(x,rail2,I[2]);Q(x,rail2+1,I[1])}
+ const gap=(w)/n;
+ for(let x=2;x<w;x+=5){const post=[...Array(n+1)].some((_,i)=>Math.abs(x-i*gap)<3);if(post)continue;QR(x,top-3,1,h-top+3,I[1]);Q(x,top-3,I[3]);Q(x,top-4,I[2]);Q(x-1,top-2,I[1]);Q(x+1,top-2,I[1]);Q(x,top-5,'#6a3a3a')}
+ for(let i=0;i<=n;i++){const x=Math.round(i*gap)-1;QR(x,top-5,3,h-top+5,I[1]);QR(x,top-5,1,h-top+5,I[2]);QR(x-1,top-7,5,2,I[2]);Q(x,top-8,I[3]);Q(x+1,top-8,I[2]);Q(x+1,top-9,'#7a4444');Q(x+2,top-8,I[1])}
+ // little scrolls between rails
+ for(let i=0;i<n;i++){const mx=Math.round((i+.5)*gap);for(const s of[-1,1]){Q(mx+s*9,top+3,I[2]);Q(mx+s*10,top+4,I[2]);Q(mx+s*9,top+5,I[1]);Q(mx+s*8,top+4,I[1])}}
+ c.getContext('2d').drawImage(t.c,0,0);return c}
+// --- wiring
+function gateArt2(){const m=$('#menu');if(!m)return;
+ // settings objects
+ const D=$('#sgDiff'),Pp=$('#sgPact'),Gw=$('#sgGrim');
+ if(D){const lvl={squire:0,knight:1,paladin:2}[diff]??1;setArt(D.querySelector('.sd'),'cd'+lvl+(ascSel?'a':''),(w,h)=>candleArt(w,h,lvl,ascSel>0))}
+ if(Pp){const p=pactCur();setArt(Pp.querySelector('.sd'),'sc'+(p?1:0),(w,h)=>scrollArt(w,h,!!p));const im=Pp.querySelector('.sd img');if(im){im.style.visibility=p?'visible':'hidden'}}
+ if(Gw){const own=!!($('#own').value||'').trim();setArt(Gw.querySelector('.sd'),'bk'+(own?1:0),(w,h)=>bookArt(w,h,own))}
+ // signpost
+ const md=$('#mode');if(md&&!md.hidden){let po=md.querySelector('.post');if(!po){po=document.createElement('i');po.className='post';md.prepend(po)}setArt(po,'post',postArt);
+  const bs=[...md.querySelectorAll('[data-mode]')].filter(b=>!b.hidden);bs.forEach((b,i)=>{const dir=i===0?-1:1,on=b.classList.contains('on');b.classList.toggle('pl',dir<0);b.classList.toggle('pr',dir>0);b.classList.toggle('low',i===2||(i===1&&b.dataset.mode==='zen'&&bs.length===2&&false));setArt(b,'pk'+b.dataset.mode+(on?1:0),(w,h)=>plankArt(w,h,dir,on,i*17+5))})}
+ // fence
+ const tb=$('#tabbar');if(tb&&!tb.hidden){let f=tb.querySelector('.fence');if(!f){f=document.createElement('i');f.className='fence';tb.prepend(f)}setArt(f,'fence',(w,h)=>fenceArt(w,h,5))}}
+{const _ga=gateArt;gateArt=function(){_ga();try{gateArt2()}catch(e){console.error(e)}}}
+{const _g=gateUI;gateUI=function(){const r=_g.apply(this,arguments);requestAnimationFrame(()=>{try{gateArt2()}catch(e){}});return r}}
+{const _sh=show;show=function(id){_sh(id);requestAnimationFrame(()=>{try{gateArt2()}catch(e){}})}}
+$('#own')&&$('#own').addEventListener('input',()=>setTimeout(()=>{try{gateUI()}catch(e){}},50));
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4744,6 +4842,37 @@ body.uis #smb,body.uis #trb{zoom:var(--uisc)}
 #menu .asp:active{transform:translateY(2px)}
 #menu #aspects{align-items:end}
 @media (max-height:720px){#menu .asp{height:60px!important;padding-top:15px!important;line-height:1.15}#menu .asp small{margin-top:0}#menu .gorow #go,#menu #go.big{height:72px;padding-top:24px!important}}
+/* ===== Gate, in-world step 2 ===== */
+/* settings: objects resting on the ground */
+#gsig{gap:4px!important;margin:6px 0 0!important;align-items:flex-end}
+#gsig .sig{background:none!important;box-shadow:none!important;border-radius:0!important;height:auto!important;flex-direction:column!important;gap:2px!important;padding:0!important;max-width:120px}
+#gsig .sig .sd{position:relative;width:86px!important;height:40px!important;background:0 0/100% 100% no-repeat!important;image-rendering:pixelated;display:block!important}
+#gsig .sig .sd img{position:absolute;width:13px!important;height:13px!important;left:50%;top:auto;bottom:16px;margin-left:-6.5px;image-rendering:pixelated;filter:brightness(1.2) drop-shadow(0 0 1px #000)}
+#gsig #sgDiff .sd img,#gsig #sgGrim .sd img{display:none}
+#gsig .sig small{font-size:11px!important;color:#b8ae94!important;text-shadow:0 1px 0 #000,0 0 4px #000;letter-spacing:.03em}
+#gsig .sig.lit small{color:var(--emb)!important}
+#gsig .sig.lit,#gsig .sig{box-shadow:none!important}
+#gsig #sgDiff .sd::after{content:'';position:absolute;left:50%;top:-6px;width:56px;height:46px;margin-left:-28px;background:radial-gradient(circle at 50% 30%,rgba(255,180,80,.32),rgba(255,140,50,.08) 45%,transparent 68%);animation:cflk 1.9s ease-in-out infinite;pointer-events:none;mix-blend-mode:screen}
+#gsig .sig:active .sd{transform:translateY(1px)}
+/* signpost */
+#menu #mode{position:relative;display:block!important;width:100%!important;height:66px;margin:4px auto 0!important;gap:0!important}
+#menu #mode .post{position:absolute;left:50%;top:0;bottom:-6px;width:26px;margin-left:-13px;background:0 0/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
+#menu #mode button{position:absolute!important;top:6px;height:24px;width:124px;background:0 0/100% 100% no-repeat!important;image-rendering:pixelated;box-shadow:none!important;padding:0 8px!important;font-size:11px!important;letter-spacing:.1em;text-transform:uppercase;color:#a8987a!important;text-shadow:0 1px 0 #000;transition:transform .2s}
+#menu #mode button.pl{right:calc(50% + 8px);transform-origin:100% 50%;transform:rotate(-5deg) translateY(2px);padding-left:16px!important}
+#menu #mode button.pr{left:calc(50% + 8px);transform-origin:0 50%;transform:rotate(3deg) translateY(1px);padding-right:16px!important}
+#menu #mode button.low{top:36px;width:96px}
+#menu #mode button.pr.low{transform:rotate(-3deg) translateY(2px)}
+#menu #mode button.on{transform:none!important;color:#f3e2b4!important;text-shadow:0 0 6px rgba(255,190,90,.6),0 1px 0 #000;box-shadow:none!important}
+#menu #mode button.on::after{content:'';position:absolute;inset:-6px;background:radial-gradient(ellipse at 50% 50%,rgba(255,170,70,.18),transparent 70%);pointer-events:none}
+/* iron fence */
+#tabbar .fence{position:absolute;left:0;right:0;top:-10px;bottom:0;z-index:-1;background:0 0/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
+#tabbar{background:linear-gradient(rgba(9,8,12,0),rgba(9,8,12,.55) 50%,rgba(9,8,12,.9))!important;overflow:visible!important}
+#tabbar button{z-index:1}
+#tabbar button.on::before{content:'';position:absolute;left:50%;top:-4px;width:54px;height:44px;margin-left:-27px;background:radial-gradient(circle at 50% 45%,rgba(255,180,80,.30),rgba(255,150,60,.08) 45%,transparent 70%);animation:cflk 2.1s ease-in-out infinite;z-index:-1;pointer-events:none}
+#tabbar img{filter:grayscale(.5) brightness(.7) drop-shadow(0 1px 0 #000)!important}
+#tabbar button.on img{filter:drop-shadow(0 0 4px rgba(255,190,90,.6))!important}
+#tabbar button span,#tabbar button{text-shadow:0 1px 0 #000,0 0 3px #000!important}
+@media (max-height:720px){#gsig .sig .sd{height:32px!important;width:72px!important}#menu #mode{height:56px}#menu #mode button.low{top:30px}}
 </style>
 </body>
 </html>
