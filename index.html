@@ -929,10 +929,10 @@ function nextWave(){if(G.aegis)G.aegisUp=true;G.dblLost=false;if(fam('ward'))G.h
 function used(){const s=new Set(G.enemies.map(e=>e.word[0]));if(G.parry)s.add(G.parry.word[0]);return s}
 const QPARRY='ward hold fend bar duck turn'.split(' ');
 function pickParry(){const u=used(),L=G.quick?QPARRY:PARRY;let w;for(let i=0;i<16;i++){w=L[Math.random()*L.length|0];if(!u.has(w[0]))break}return w}
-const LANES=Array.from({length:10},(_,i)=>-.45+i*.1);
+const NEARZ=0.06;const LANES=Array.from({length:10},(_,i)=>-.45+i*.1);
 function persp(z){return 1/(1+3.5*Math.max(z,-.1))}
 function lat(s){return .3+.7*Math.min(s,1.6)}
-function proj(e){const s=persp(e.z),hz=H*.3,ny=H*.84;return{x:W/2+(e.lane<0?0:LANES[e.lane])*W*lat(s),y:hz+(ny-hz)*s,s}}
+function vz(z){return z>=1.06?z:NEARZ+(z-.12)*(1.06-NEARZ)/.94} function proj(e){const s=persp(vz(e.z)),hz=H*.3,ny=H*.84;return{x:W/2+(e.lane<0?0:LANES[e.lane])*W*lat(s),y:hz+(ny-hz)*s,s}}
 function mkEnemy(sp,lane){const w=G.wave,t=sp.type,kind=sp.kind||null;
  const e={type:t,kind,boss:t==='boss',lane,z:1.06,state:'walk',wt:0,typed:0,ph:Math.random()*6,vuln:true,seen:0,words:sp.words,wi:0,word:sp.words[0],raised:0,ct:0};
  e.speed=(t==='boss'?(kind==='giant'?1/22:1/12):({skel:1/13,bat:1/6.5,ghost:1/10,armor:1/16,necro:1/14,guard:1/17,bomber:1/7,drowned:1/12,mimic:1/13,choir:1/11,imp:1/8})[t])*(1+Math.min(w,20)*.025)*G.slow*(G.weather==='rain'?.93:G.weather==='blood'?1.12:1)*(G.elite&&t!=='boss'?1.1:1);
@@ -1529,7 +1529,7 @@ let WINDP=0;
 function draw(T){if(!W)return;LT.length=0;
  drawBG(T);
  if(G)weatherBack(T);
- const kx=W/2,ky=H*.98,ks=Math.max(2,Math.round(Math.max(2,Math.round(PX*.5))*.7)*2),P=ks/2,ktop=ky-SP.knight.height*ks*SP.knight.k;
+ const kx=W/2,ky=H*.98,ks=Math.max(3,Math.round(Math.max(2,Math.round(PX*.5))*2*0.85)),P=ks/2,ktop=ky-SP.knight.height*ks*SP.knight.k;
  const labels=[];
  cx.save();if(G&&G.shake>0)cx.translate((Math.random()-.5)*G.shake*PX*4,(Math.random()-.5)*G.shake*PX*4);
  if(G){const ens=G.enemies.slice().sort((a,b)=>b.z-a.z);
