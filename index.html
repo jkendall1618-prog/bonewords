@@ -4236,6 +4236,11 @@ function famHit(n){const os=famNear(n);for(const o of os){famBolt(o,FAMPAL[famFo
 // Pact sheet: show each Pact's familiar
 {const _rp=renderPacts;renderPacts=function(m){const r=_rp.apply(this,arguments);document.querySelectorAll('#mbody [data-pact]').forEach(b=>{const id=b.dataset.pact;if(!id)return;const F=FAMF[PFAM[id]],sp=b.querySelector('span');if(sp)sp.insertAdjacentHTML('beforeend',`<br><small class="pst fam">Familiar: a raven that ${FAMF.raven.d}. At mastery I it becomes a ${F.n}, which ${F.d}.</small>`)});return r}}
 
+// ===== Gate, cleaned (Dec 15): settings move out from beside the hero into one row under the hero's description =====
+{const row=document.createElement('div');row.id='gsig';for(const id of['#sgDiff','#sgPact','#sgGrim']){const b=$(id);if(b)row.append(b)}const d=$('#herod');if(d)d.after(row);const sg=$('#sigils');if(sg)sg.style.display='none'}
+{const _g=gateUI;gateUI=function(){const r=_g.apply(this,arguments);const row=$('#gsig');if(row)row.hidden=![...row.children].some(b=>!b.hidden);return r}}
+try{gateUI()}catch(e){}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4561,6 +4566,58 @@ body.uis #smb,body.uis #trb{zoom:var(--uisc)}
 .banc.on{background:#3a1414;border-color:#e0605a;color:#e0605a;text-decoration:line-through}
 .pactc .pst{display:block;margin-top:4px;font-size:11px;color:#a89a7a}
 .pactc .pst.fam{color:#9ad0c0}
+/* ===== Gate, cleaned (Dec 15): one material, moonlit slate with bone-engraved edges ===== */
+:root{--sl1:#24212b;--sl2:#15131a;--bone:#dcd2b8;--boned:rgba(220,210,184,.22);--bonef:rgba(220,210,184,.1);--emb:#e8c26a}
+/* tab bar: no stone, a dark fade with quiet icons */
+#tabbar{background:linear-gradient(rgba(9,8,12,0),rgba(9,8,12,.92) 38%,#09080c)!important;border:0!important;box-shadow:none!important;padding-top:14px!important;align-items:center!important}
+#tabbar::before,#tabbar::after{display:none!important}
+#tabbar button{color:#8d8572!important;text-shadow:none!important;font-size:10px!important;letter-spacing:.06em;text-transform:uppercase;gap:4px!important}
+#tabbar img{width:24px!important;height:24px!important;filter:grayscale(.55) brightness(.75)!important;transition:filter .15s,transform .15s}
+#tabbar button.on{color:var(--bone)!important}
+#tabbar button.on img{filter:none!important;transform:translateY(-1px)}
+#tabbar button.on::after{content:'';position:absolute;bottom:-5px;left:50%;width:16px;height:2px;margin-left:-8px;background:var(--emb);box-shadow:0 0 6px var(--emb)}
+#tabbar #tbGate{transform:none!important}
+#tabbar #tbGate::before{display:none!important}
+#tabbar #tbGate img{width:24px!important;height:24px!important}
+#tabbar .dot{width:6px!important;height:6px!important;top:2px!important;right:30%!important;background:var(--emb)!important;box-shadow:0 0 6px 1px rgba(232,194,106,.8)!important}
+/* hero arrows: bare chevrons at the hero's middle */
+#menu .hero-pick .arrow{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;bottom:auto!important;top:56%;width:40px!important;height:56px!important;font-size:40px!important;color:rgba(220,210,184,.55)!important;text-shadow:0 2px 6px #000}
+#menu .hero-pick .arrow:active{color:var(--bone)!important}
+/* settings row: three engraved plaques */
+#gsig{display:flex;gap:8px;justify-content:center;margin:8px 0 4px}
+#gsig[hidden]{display:none}
+#gsig .sig{flex:1 1 0;max-width:118px;width:auto!important;height:36px;flex-direction:row;gap:7px;padding:0 10px;justify-content:center;background:linear-gradient(var(--sl1),var(--sl2));border-radius:4px;box-shadow:inset 0 0 0 1px var(--boned),0 2px 6px rgba(0,0,0,.5)}
+#gsig .sig .sd{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+#gsig .sig .sd img{width:20px;height:20px}
+#gsig .sig small{font-size:12px;color:#c9bfa4!important;max-width:84px}
+#gsig .sig.lit{box-shadow:inset 0 0 0 1px rgba(232,194,106,.55),0 0 10px rgba(232,194,106,.15),0 2px 6px rgba(0,0,0,.5)}
+#gsig .sig.lit small{color:var(--emb)!important}
+#gsig .sig:active{transform:translateY(1px)}
+/* aspects: small headstone tablets */
+#menu #aspects{gap:8px!important;margin-top:6px!important}
+#menu .asp{padding-top:16px!important;background:linear-gradient(var(--sl1),var(--sl2))!important;border:0!important;border-image:none!important;border-radius:50% 50% 4px 4px/18px 18px 4px 4px!important;box-shadow:inset 0 0 0 1px var(--boned),inset 0 2px 0 rgba(255,255,255,.04),0 3px 8px rgba(0,0,0,.55)!important;filter:none!important;height:52px!important;min-height:0!important;padding:12px 4px 4px!important;font-size:13px!important;color:#cfc5aa!important;text-shadow:none!important}
+#menu .asp small{display:block!important;font-size:10px!important;color:#7f7866!important;letter-spacing:.04em}
+#menu .asp.on{box-shadow:inset 0 0 0 1px rgba(232,194,106,.7),0 0 14px rgba(232,194,106,.18),0 3px 8px rgba(0,0,0,.55)!important;color:var(--bone)!important}
+#menu .asp.on small{color:var(--emb)!important}
+#menu .asp.lock{opacity:.55}
+#menu .asp::before,#menu .asp::after{display:none!important}
+/* mode: plain words with an ember underline */
+#menu #mode{border:0!important;clip-path:none!important;background:none!important;gap:20px!important;margin:10px auto 6px!important;overflow:visible!important}
+#menu #mode button{clip-path:none!important;background:none!important;padding:2px 0 4px!important;font-size:11px!important;letter-spacing:.12em;text-transform:uppercase;color:#7f7866!important}
+#menu #mode button.on{color:var(--bone)!important;box-shadow:inset 0 -2px 0 var(--emb)}
+/* the way in: an arched headstone */
+#menu .gorow #go,#menu #go.big{position:relative;background:linear-gradient(#2c2833,var(--sl2))!important;border:0!important;border-image:none!important;border-radius:999px 999px 6px 6px/34px 34px 6px 6px!important;box-shadow:inset 0 0 0 1px rgba(220,210,184,.3),inset 0 2px 0 rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.65),0 0 30px rgba(168,40,30,.22)!important;color:#efe4c8!important;text-shadow:0 2px 0 #000!important;font-size:18px!important;letter-spacing:.04em;min-height:64px!important;padding:16px 10px 10px!important;filter:none!important;image-rendering:auto}
+#menu #go.big::before{content:'';position:absolute;inset:5px;border-radius:999px 999px 3px 3px/30px 30px 3px 3px;box-shadow:inset 0 0 0 1px var(--bonef);pointer-events:none}
+#menu .asp,#menu #go,#menu #go.big{clip-path:none!important}
+#menu .gorow{margin-top:24px!important;overflow:visible!important}
+#menu #go.big{border-radius:6px!important;overflow:visible!important}
+#menu #go.big::before{inset:5px;border-radius:3px}
+#menu #go.big::after{content:'✝';position:absolute;top:-19px;left:50%;width:132px;height:24px;margin-left:-66px;box-sizing:border-box;padding-top:3px;font-size:12px;line-height:1;color:rgba(220,210,184,.45);text-align:center;background:linear-gradient(#2e2a35,#2c2833);border-radius:66px 66px 0 0/24px 24px 0 0;box-shadow:inset 1px 1px 0 rgba(220,210,184,.3),inset -1px 0 0 rgba(220,210,184,.3)}
+#menu #go.big:active{transform:translateY(1px);box-shadow:inset 0 0 0 1px rgba(220,210,184,.4),0 4px 12px rgba(0,0,0,.65),0 0 30px rgba(168,40,30,.3)!important}
+@media (max-height:720px){#gsig{margin:4px 0 2px}#gsig .sig{height:30px}#gsig .sig .sd img{width:16px;height:16px}#gsig .sig small{font-size:11px}
+ #menu .asp{height:42px!important;padding-top:11px!important;font-size:12px!important}#menu #aspects{margin-top:4px!important}
+ #menu #mode{margin:6px auto 2px!important}#menu .gorow{margin-top:20px!important}#menu .gorow #go,#menu #go.big{min-height:50px!important;padding:12px 10px 8px!important;font-size:16px!important}
+ #menu .hero-d{margin-top:2px!important;margin-bottom:0!important}}
 </style>
 </body>
 </html>
