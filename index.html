@@ -976,7 +976,7 @@ function hitEnemy(e,splash){if(splash&&prot(e))return;const c=ectr(e);if(splash&
  if(!splash){G.atkT=.16;
   if(e.dead){const near=n=>G.enemies.filter(o=>!o.dead&&!o.boss&&o!==e&&!prot(o)&&o.lane>=0).sort((a,b)=>Math.abs(a.lane-e.lane)*.25+Math.abs(a.z-e.z)-Math.abs(b.lane-e.lane)*.25-Math.abs(b.z-e.z)).slice(0,n),zap=(o,col)=>{const oc=ectr(o);G.bolts.push({x:c.x,y:c.y,tg:o,life:.28,col});burst(oc.x,oc.y,col,10,oc.s);hitEnemy(o,true)};
    if(e.lane>=0&&e.word.length>=(G.forge>=3?5:G.forge>=1?6:7)-(hasR('r_whet')?1:0)-(tal(2,0)?1:0)){const ts=near(G.forge>=2?2:1);if(ts.length){G.cleave={x:c.x,y:c.y,s:c.s,t:0};snd(240,.12,'sawtooth',.04);for(const o of ts){if(G.hero==='knight'&&G.forge>=3)G.fires.push({lane:o.lane,z:o.z,z0:o.z});zap(o,'#fff2c0')}}}
-   if(G.chain&&Math.random()<[0,.25,.4,.55][Math.min(3,G.chain)]){const o=near(1)[0];if(o){if(G.syn.firestorm)G.fires.push({lane:o.lane,z:o.z,z0:o.z});zap(o,'#9fe0ff');snd(1400,.08,'square',.03)}}
+   if(G.chain&&Math.random()<[0,.25,.4,.55][Math.min(3,G.chain)]){const o=near(1)[0];if(o){if(G.syn.firestorm)G.fires.push({lane:o.lane,z:o.z,z0:o.z});zap(o,'#9fe0ff');G.bolts[G.bolts.length-1].life=.35;snd(1400,.08,'square',.03);snd(2200,.05,'sawtooth',.025);G.shake=Math.max(G.shake,.08)}}
    if(G.blust&&G.combo>=(G.syn.berserker?9:19))for(let k=0;k<G.blust;k++){const al=G.enemies.filter(o=>!o.dead&&!o.boss&&o!==e&&!prot(o));if(al.length)zap(al[Math.random()*al.length|0],'#ff4d4d')}
    G.wc=(G.wc||0)+1;heroKill(e,c,near,zap);
    if(e.gild){gainGold(G.gild>1?8:5);burst(c.x,c.y,'#f2c55c',16,c.s);sfx('coins',null,3)}
@@ -1476,7 +1476,7 @@ function gearFront(T,kx,ky,P,bob,ks){
  if(G.syn.fireowl&&G.owl&&G.owlS.last){const o=G.owlS.last;for(let i=0;i<6;i++){const f=(T*3+i/6)%1;cx.fillStyle=f<.5?'#ffb43c':'#e5482c';cx.globalAlpha=1-f;cx.fillRect(Math.round(o.x+Math.sin(i*3+T*8)*3*P),Math.round(o.y-f*7*P),P,P)}cx.globalAlpha=1}
  if(G.syn.spirit){const a=T*1.6+Math.PI,x=kx+Math.cos(a)*13*P,y=ky-24*P+Math.sin(a)*3*P;cx.fillStyle='rgba(168,239,228,.35)';cx.fillRect(Math.round(x-2*P),Math.round(y-2*P),4*P,4*P);cx.fillStyle='#e6fffa';cx.fillRect(Math.round(x-P),Math.round(y-P),2*P,2*P)}
  if(G.syn.arcane&&G.aegisUp){cx.strokeStyle=`rgba(190,140,255,${.4+.15*Math.sin(T*4)})`;cx.lineWidth=Math.max(2,P*.5);cx.beginPath();cx.ellipse(kx,ky-13*P,14.5*P,17.5*P,0,0,7);cx.stroke()}
- for(const b of G.bolts){const t=Math.min(1,Math.max(0,1-b.life/(b.l0||(b.l0=b.life)))),c=b.tg.dead?b.end||{x:b.x,y:b.y}:ectr(b.tg);b.end=c;const x=b.x+(c.x-b.x)*t,y=b.y+(c.y-b.y)*t-Math.sin(Math.PI*t)*30;
+ for(const b of G.bolts){if(b.col==='#9fe0ff'){chainBolt(b);continue}const t=Math.min(1,Math.max(0,1-b.life/(b.l0||(b.l0=b.life)))),c=b.tg.dead?b.end||{x:b.x,y:b.y}:ectr(b.tg);b.end=c;const x=b.x+(c.x-b.x)*t,y=b.y+(c.y-b.y)*t-Math.sin(Math.PI*t)*30;
   for(let k=0;k<4;k++){const tt=Math.max(0,t-k*.06),xx=b.x+(c.x-b.x)*tt,yy=b.y+(c.y-b.y)*tt-Math.sin(Math.PI*tt)*30,q=Math.max(2,P*(1.6-k*.3));cx.fillStyle=b.col?hexA(b.col,k?.7-k*.15:1):k?`rgba(255,140,50,${.7-k*.15})`:'#fff0a0';cx.fillRect(Math.round(xx-q/2),Math.round(yy-q/2),q,q)}}}
 function drawAbility(T,kx,ky){
  if(G.meteor)pxMeteor(G.meteor);
@@ -3473,6 +3473,35 @@ function mRing(g,x,y,rx,ry,c,th=1,dash=0){const q=2;g.fillStyle=c;const n=Math.m
 function mEll(g,x,y,rx,ry,c,dither){const q=2,R=Math.max(0,Math.round(ry/q)),X=Math.round(x/q),Y=Math.round(y/q);g.fillStyle=c;for(let r=-R;r<=R;r++){const w=Math.round(rx/q*Math.sqrt(Math.max(0,1-(r/(R+.5))**2)));if(!dither)g.fillRect((X-w)*q,(Y+r)*q,(w*2+1)*q,q);else for(let k=-w;k<=w;k++)if(((k+r)&1)===0)g.fillRect((X+k)*q,(Y+r)*q,q,q)}}
 
 // ---- /pixel pass 2 ----
+// ---- your road (Dec 14) ----
+// ---- your road: everything you carry, viewable mid-run from pause or the map
+document.body.insertAdjacentHTML('beforeend',`<div id="lo" class="ov"><div class="card frame"><p class="kick" id="lok">Mid-run</p><h2>Your road</h2><div id="lod" class="lod"><b>Tap anything to read it</b></div><div id="lob"></div><button id="lox" class="big">Back</button></div></div>`);
+let LO_BACK='#pause';
+{const _ut=upTake;upTake=function(){try{const x=UPSEL[upSel];if(G&&x&&x.curse)(G.curseL=G.curseL||[]).push(x.id)}catch(_){}return _ut.apply(this,arguments)}}
+function loTile(ic,n,d,sub,cls){return`<button class="lot ${cls||''}" data-n="${n.replace(/"/g,'&quot;')}" data-d="${(d||'').replace(/"/g,'&quot;')}"><img alt="" src="${ic}"><span>${n}</span>${sub?`<i>${sub}</i>`:''}</button>`}
+function renderLoadout(){const sec=(t,h)=>h?`<h3>${t}</h3><div class="lotg">${h}</div>`:'';const pip=n=>n>1?'◆'.repeat(Math.min(3,n)):'';
+ const bl=Object.entries(G.taken||{}).filter(([id,n])=>n&&UPS.some(u=>u.id===id)).map(([id,n])=>{const u=UPS.find(q=>q.id===id);const d=typeof u.d==='function'?(()=>{try{return u.d()}catch(_){return''}})():u.d;const fam=bcat(u);return loTile(icUrl(u.ic||UPIC[id]||'smite'),u.n,d,pip(n),'k-'+fam+(u.myth||/^y_/.test(id)?' myth':''))}).join('');
+ const sy=SYN.filter(x=>G.syn&&G.syn[x.id]).map(x=>loTile(icUrl(UPIC[x.need[0]]||x.need[0]||'smite'),x.n,x.d.charAt(0).toUpperCase()+x.d.slice(1)+'.','','syn')).join('');
+ const fam=Object.keys(FAMB).map(f=>{const t=(G.fam||{})[f]||0;return t?loTile(icUrl({ward:'aegis',wrath:'smite',spirit:'wisp',coin:'coin',rhythm:'momentum'}[f]||'smite'),FAMB[f][t-1][0],FAMB[f][t-1][1].charAt(0).toUpperCase()+FAMB[f][t-1][1].slice(1)+'.','◆'.repeat(t===1?3:5),'k-'+f):''}).join('');
+ const rl=Object.keys(G.rel||{}).map(id=>{const r=RELICS.find(q=>q.id===id);return r?loTile(icUrl(r.ic||id),r.n,r.d,'','rel'):''}).join('');
+ const cu=(G.curseL||[]).map(id=>{const c=CURSES.find(q=>q.id===id);return c?loTile(icUrl('curse'),c.n,c.d,'','cur'):''}).join('')+((G.curses||0)>(G.curseL||[]).length?loTile(icUrl('curse'),'Other curses',`${(G.curses||0)-(G.curseL||[]).length} more from shrines and omens.`,'','cur'):'');
+ const k=G.keep&&KEEPS.find(x=>x.id===G.keep),g=G.grim&&GRIM.find(x=>x.id===G.grim);let ca='';
+ if(k)ca+=loTile(icUrl(k.ic),k.n+' '+['','I','II','III'][G.keepR||1],typeof k.d==='function'?k.d(G.keepR||1):k.d,'','');if(g)ca+=loTile(grIc(g.id),g.n,g.d,'','');for(const o of G.oms||[])ca+=loTile(omIc(o.id),o.n,o.d,'+'+Math.round(o.b*100)+'%','cur');for(const id in G.rites||{}){const r=RITES.find(x=>x.id===id);if(r)ca+=loTile(icUrl(RIC[id]||'blood'),r.n,r.d,'','rite')}
+ $('#lok').textContent=`${CLASSES[G.hero].n} · ${G.hearts} of ${G.max} hearts · ${G.gold} gold`;$('#lod').innerHTML='<b>Tap anything to read it</b>';
+ $('#lob').innerHTML=(sec('Blessings',bl)+sec('Family bonuses',fam)+sec('Synergies',sy)+sec('Relics',rl)+sec('Carried',ca)+sec('Curses',cu))||'<p class="small">Nothing yet. Blessings, relics and curses you gather show here.</p>'}
+function openLoadout(from){if(!G)return;LO_BACK=from;renderLoadout();show('#lo')}
+$('#lob').addEventListener('click',e=>{const b=e.target.closest('.lot');if(!b)return;document.querySelectorAll('#lob .lot.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#lod').innerHTML=`<b>${b.dataset.n}</b><span>${b.dataset.d}</span>`});
+$('#lox').addEventListener('click',()=>show(LO_BACK));
+{const r=$('#resume');if(r&&!$('#plo')){r.insertAdjacentHTML('beforebegin','<button id="plo" class="ghost">Your blessings and relics</button>');$('#plo').addEventListener('click',()=>openLoadout('#pause'))}}
+{const pu=document.querySelector('#map .purse');if(pu&&!$('#mlo')){pu.insertAdjacentHTML('beforeend','<button id="mlo" class="mini">Your road</button>');$('#mlo').addEventListener('click',()=>openLoadout('#map'))}}
+// ---- chain lightning you can see: a jagged bolt from the fallen to the next
+{const _hd=draw;}
+function chainBolt(b){const c=b.end||(b.tg.dead?{x:b.x,y:b.y}:ectr(b.tg));const a=Math.max(0,b.life/(b.l0||(b.l0=b.life)));const pts=[[b.x,b.y]];const n=6;for(let i=1;i<n;i++){const t=i/n;pts.push([b.x+(c.x-b.x)*t+(Math.random()-.5)*18,b.y+(c.y-b.y)*t+(Math.random()-.5)*18-Math.sin(Math.PI*t)*14])}pts.push([c.x,c.y]);
+ cx.globalCompositeOperation='lighter';for(let i=0;i<pts.length-1;i++)gLine(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],`rgba(80,130,230,${.7*a})`,3);for(let i=0;i<pts.length-1;i++)gLine(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],`rgba(225,240,255,${a})`,1);
+ const k=2+(Math.random()*3|0);if(pts[k]){let x=pts[k][0],y=pts[k][1];for(let j=0;j<2;j++){const nx=x+(Math.random()-.5)*26,ny=y+(Math.random()-.5)*20;gLine(x,y,nx,ny,`rgba(160,200,255,${.8*a})`,1);x=nx;y=ny}}
+ gEll(c.x,c.y,10*a+4,6*a+3,`rgba(160,210,255,${.35*a})`);cx.globalCompositeOperation='source-over';LT.push([c.x,c.y,90,a,'#9fd0ff'])}
+
+// ---- /your road ----
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -3763,6 +3792,28 @@ input[type=range]::-moz-range-thumb{width:14px;height:22px;border:0;border-radiu
 /* notched corners instead of rounded ones */
 .mtab,.soulp,#mode,#mode button,.ctab,.tsave,.uprr,.ascs .mini,.buyh{border-radius:0!important;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
 .ov .card .stats div,.ware .price,.spark,.relics img{border-radius:0!important}
+
+</style>
+<style>/* your road */
+#lo .card{display:flex;flex-direction:column;max-height:calc(var(--vh,1dvh)*96)}
+#lo h2{margin-bottom:6px!important}
+#lo .kick{margin-bottom:2px!important}
+.lod{min-height:58px;padding:6px 10px;margin:0 0 8px;border:8px solid transparent;border-image:var(--k-slab) 5 fill/8px stretch;text-align:left}
+.lod b{display:block;color:#f0cc72;font-size:15px}
+.lod span{display:block;font-size:12.5px;line-height:1.3;color:#d9cdb2;margin-top:2px}
+#lob{flex:1;min-height:0;overflow-y:auto;text-align:left;padding-right:2px}
+#lob h3{font-size:20px!important;margin:6px 0 4px!important;color:#c9b07a!important}
+.lotg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.lot{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 4px;background:#14110e;border:0;box-shadow:inset 0 0 0 1px #3a322a;color:#d9cdb2;font:inherit;cursor:pointer;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+.lot img{width:34px;height:34px;image-rendering:pixelated}
+.lot span{font-size:10.5px;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lot i{position:absolute;top:2px;right:4px;font-style:normal;font-size:9px;color:#e8c26a}
+.lot.on{box-shadow:inset 0 0 0 2px #e8c26a;background:#221a10}
+.lot.k-ward{box-shadow:inset 0 -3px 0 #7fa6d0,inset 0 0 0 1px #3a322a}.lot.k-wrath{box-shadow:inset 0 -3px 0 #e0605a,inset 0 0 0 1px #3a322a}.lot.k-spirit{box-shadow:inset 0 -3px 0 #5cc8a8,inset 0 0 0 1px #3a322a}.lot.k-coin{box-shadow:inset 0 -3px 0 #e0b048,inset 0 0 0 1px #3a322a}.lot.k-rhythm{box-shadow:inset 0 -3px 0 #a888e0,inset 0 0 0 1px #3a322a}
+.lot.myth{background:linear-gradient(#3a2a10,#14110e)}.lot.cur span{color:#e09090}.lot.syn span{color:#f0cc72}.lot.rite span{color:#ff9a8a}
+#lox{margin-top:8px!important}
+#mlo{margin-left:10px;min-height:28px!important;padding:0 10px!important;font-size:12px!important;vertical-align:middle}
+#plo{min-height:42px;font-size:14px!important}
 
 </style>
 </body>
