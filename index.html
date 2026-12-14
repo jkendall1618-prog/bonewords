@@ -3388,6 +3388,26 @@ function fwLine(){return G&&G.fw?`<p class="fwl">Fastest word: <b>${G.fw.w}</b> 
 {const _se=statExtra;statExtra=function(){return _se()+fwLine()}}
 document.head.insertAdjacentHTML('beforeend','<style>.fwl{margin:6px 0 0!important;font-size:13px;color:#b4a888!important;text-align:center}.fwl b{color:#e8c26a;font-weight:700}</style>');
 
+// ---- screens pass (Dec 14) ----
+// ---- the five places: soul pill, page dots
+function soulPill(){const s=$('#msub');if(!s||SHEET)return;for(const n of[...s.childNodes])if(n.nodeType===3&&/^\s*[\d,]+ souls\s*$/.test(n.textContent)){const v=n.textContent.trim().split(' ')[0];const sp=document.createElement('span');sp.className='soulp';sp.innerHTML=`<img alt="" src="${icUrl('wisp')}">${v}`;n.replaceWith(sp);$('#meta .card').appendChild(sp)}}
+{const _sm=showMPG;showMPG=function(){_sm();const n=MPGS.length,l=$('#mpl');if(!l)return;if(n>1&&!SHEET)l.innerHTML=`<span class="pdots">${Array.from({length:Math.min(n,8)},(_,i)=>`<i class="${i===Math.min(MPG,7)?'on':''}"></i>`).join('')}</span>`}}
+{const _sh=show;show=function(id){document.querySelectorAll('#meta .card>.soulp').forEach(e=>e.remove());_sh(id);if(id==='#meta')requestAnimationFrame(soulPill)}}
+{const _ot=openTab;openTab=function(t){document.querySelectorAll('#meta .card>.soulp').forEach(e=>e.remove());const r=_ot.apply(this,arguments);requestAnimationFrame(soulPill);return r}}
+// ---- pause: toggles side by side, and a way to leave without giving up
+{const p=$('#pause .card');if(p&&!$('#pleave')){const t=document.createElement('div');t.className='ptog';t.append($('#pfs'),$('#vib'));$('#resume').before(t);
+ $('#quit').insertAdjacentHTML('beforebegin','<button id="pleave" class="ghost">Leave for now</button>');const e=document.createElement('div');e.className='pend';e.append($('#pleave'),$('#quit'));$('#resume').after(e);$('#quit').textContent='Give up the run';
+ $('#pleave').addEventListener('click',()=>{if(!G||G.over)return;G.picking=false;saveRun();let k=null;try{k=localStorage.getItem(RUNKEY)}catch(_){}setPause(false);toMenu();try{if(k)localStorage.setItem(RUNKEY,k)}catch(_){}})}}
+// a kept run is offered before a new one starts from the gate
+$('#go').addEventListener('click',e=>{try{if(loadRun()){e.stopImmediatePropagation();offerResume()}}catch(_){}},true);
+// ---- victory: credits fold away
+{const c=$('#win .credits');if(c&&!$('#win details.cred')){c.insertAdjacentHTML('afterend',`<details class="cred"><summary>Credits</summary>${c.innerHTML}</details>`)}}
+// ---- continue: a save slot with the hero and where you left off
+{const _co=$('#contcv');if(_co&&!$('#cont .slot')){const s=document.createElement('div');s.className='slot';_co.before(s);s.append(_co);s.insertAdjacentHTML('beforeend','<div><b id="slotn"></b><span id="slotd"></span></div>');$('#contd').hidden=true}}
+{const fill=()=>{const r=loadRun();if(!r||!$('#slotn'))return;const g=r.g,cl=CLASSES[g.hero]||CLASSES.knight;$('#slotn').textContent=cl.n;$('#slotd').innerHTML=$('#contd').innerHTML.replace(/^<b>[^<]*<\/b>(\s*·\s*)?/,'').replace(/ · /g,'<br>')};
+ const _sh=show;show=function(id){_sh(id);if(id==='#cont')fill()}}
+
+// ---- /screens pass ----
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -3562,6 +3582,108 @@ body.tabbed #mclose{display:none!important}
 #wv{font-family:"Jacquard",serif!important;font-size:21px!important;color:#e6dcc2!important;text-shadow:0 2px 0 #000!important;letter-spacing:.02em;line-height:1}
 
 #wv .wn{font-family:"BW UI",monospace;font-size:15px;font-weight:700;color:#e8c26a;letter-spacing:.04em;vertical-align:1px}
+
+</style>
+<style>/* screens pass */
+/* ---- the five places: tidy headers, banner tabs, slim pager ---- */
+body.tabbed #meta:not(.sheet) .card{position:relative}
+body.tabbed #meta:not(.sheet) #mh{font-size:34px!important;margin:0!important;line-height:1}
+body.tabbed #meta:not(.sheet) #mh::after{width:120px;height:12px;background-size:120px 12px;margin:4px auto 0}
+body.tabbed #meta:not(.sheet) #msub{margin:6px 0 8px!important;font-size:12.5px;line-height:1.4;color:#b4a888}
+.ctabs{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin:0 0 8px!important;padding:2px;background:#0a0908;box-shadow:inset 0 0 0 1px #2e2822}
+.ctab{min-height:34px!important;padding:0 4px!important;border:0!important;border-radius:0!important;background:linear-gradient(#24201c,#161310)!important;color:#9a8e74!important;font-size:12.5px!important;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctab.on{background:linear-gradient(#3a2e1c,#221a10)!important;color:#f0cc72!important;box-shadow:inset 0 2px 0 #e8c26a}
+.ctab.on::after{content:'';position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;background:#e8c26a;transform:rotate(45deg)}
+.mtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px!important;margin:6px 0 0!important;padding-bottom:2px}
+.mtabs::-webkit-scrollbar{display:none}
+.mtab{flex:none;min-height:28px!important;padding:0 10px!important;font-size:12px!important;border-radius:999px!important;border:1px solid #4a3e2e!important;background:#15120f!important;color:#b4a888!important}
+.mtab.on{background:linear-gradient(#e8c26a,#b8862e)!important;color:#1a1208!important;border-color:#e8c26a!important}
+.soulp{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;border-radius:999px;background:#0e0c14;box-shadow:inset 0 0 0 1px #4a3a6a;color:#c9aef0;font-size:12px;font-weight:700;z-index:2}
+.soulp img{width:16px;height:16px;image-rendering:pixelated}
+body.tabbed #meta:not(.sheet) #mpg{margin:6px 0 0!important;gap:10px!important}
+body.tabbed #meta:not(.sheet) #mpg .mini{min-width:0!important;width:52px!important;min-height:34px!important;height:34px;padding:0!important;font-size:18px!important;border-width:8px!important;border-image-width:8px!important}
+body.tabbed #meta:not(.sheet) #mpl{font-size:0}
+#mpl .pdots{display:inline-flex;gap:6px;vertical-align:middle}
+#mpl .pdots i{width:6px;height:6px;background:#3a3228;transform:rotate(45deg)}
+#mpl .pdots i.on{background:#e8c26a;box-shadow:0 0 6px rgba(232,194,106,.6)}
+/* compact rows everywhere in the pages */
+body.tabbed #meta #mbody .upc{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;column-gap:10px;border-width:8px;border-image:var(--k-slab) 5 fill/8px stretch;padding:1px 4px!important;margin:0 0 4px!important;min-height:0;opacity:1;position:relative;width:100%}
+body.tabbed #meta #mbody .upc:not(:has(img)):not(:has(.oic)){grid-template-columns:minmax(0,1fr)}
+body.tabbed #meta #mbody .upc>img{width:40px;height:40px;padding:3px;box-sizing:border-box}
+body.tabbed #meta #mbody .upc b{display:block;font-size:15px;line-height:1.2;padding:0!important}
+body.tabbed #meta #mbody .upc span{display:block;font-size:12.5px;line-height:1.3;margin-top:1px}
+body.tabbed #meta #mbody .upc em{position:static!important;display:block;font-size:11.5px;line-height:1.2;margin-top:2px}
+body.tabbed #meta #mbody .upc.own b{color:#f0cc72}
+body.tabbed #meta #mbody .upc.no{opacity:.6}
+.talrow{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 4px}
+.talrow .upc{margin:0!important;height:100%}
+/* contracts */
+.ct{padding:6px 8px!important;gap:10px!important;border:8px solid transparent!important;border-image:var(--k-slab) 5 fill/8px stretch!important;background:none!important;border-radius:0!important}
+.ct b{font-size:14px!important;line-height:1.25}
+.ct span{font-size:12px!important;color:#c9b07a!important;margin-top:1px}
+.ctb{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;color:#b4a888!important;padding:0!important;min-height:26px!important;margin:4px 12px 0 0!important;text-decoration:underline;text-underline-offset:3px;font-size:12px!important}
+.ctb[data-ctp]{color:#f0cc72!important}
+/* bestiary */
+.beast{padding:0 4px!important;border-width:8px!important;border-image-width:8px!important;gap:10px!important}
+.beast img{width:44px!important;height:44px!important;padding:2px!important}
+.beast b{font-size:15px}.beast span{font-size:12px!important}.beast .lore{font-size:11.5px!important}
+/* ---- relic offer: reliquary tiles ---- */
+#relc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#relc .relic{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:4px;margin:0!important;padding:8px 4px!important;min-height:0;height:100%}
+#relc .relic img{width:56px;height:56px;padding:6px;background:radial-gradient(circle,#3a2e1c 0,#0a0908 70%)!important;box-shadow:inset 0 0 0 2px #6a5430,0 0 14px rgba(232,194,106,.25)!important;border-radius:50%!important}
+#relc .relic b{font-size:15px;color:#f0cc72}
+#relc .relic span{font-size:12.5px;line-height:1.3}
+#relc .relic:only-of-type,#relc .relic:nth-last-child(2):nth-child(odd){grid-column:1/-1}
+#relc [data-r=""]{grid-column:1/-1;margin:2px 0 0!important;min-height:44px}
+/* ---- pause ---- */
+#pause .card{display:grid;gap:8px}
+#pause h2{margin-bottom:4px!important}
+#pause .fit{display:flex;justify-content:space-between;font-size:13px;color:#d9cdb2}
+#pause input[type=range]{accent-color:#e8c26a;width:100%}
+#pause .vols{display:grid;gap:6px;padding:8px 10px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px #2e2822}
+#pause .vols label{display:grid;grid-template-columns:64px 1fr;align-items:center;font-size:13px;color:#b4a888}
+#pause .ptog{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pause .ptog button{margin:0!important;min-height:42px;font-size:13px!important}
+#pause #resume{margin-top:4px!important}
+#pause #pleave,#pause #quit{min-height:42px;font-size:14px!important}
+#pause .pend{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pause .pend button{margin:0!important}
+#pause #quit{color:#e08070!important}
+/* ---- death: readable engraving ---- */
+.grave .stats b{color:#17130f!important;text-shadow:0 1px 0 #a89c86,0 -1px 0 rgba(0,0,0,.8)!important}
+.grave .stats span{color:#1e1a16!important;text-shadow:0 1px 0 #8a8070!important;font-weight:700}
+.grave .e1,.grave #otw{color:#17130f!important;text-shadow:0 1px 0 #9a8e78!important}
+.spark{display:block;width:100%;height:48px;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.15));box-shadow:inset 0 0 0 1px #2e2822}
+/* ---- victory ---- */
+#win .stats div{box-shadow:inset 0 0 0 1px #6a5430,inset 0 0 0 3px #0a0908!important;background:linear-gradient(rgba(60,44,20,.35),rgba(0,0,0,.4))!important}
+#win .stats b{color:#f0cc72!important}
+#win .credits{display:none}
+#win details.cred{margin:4px 0 8px;font-size:11px;color:#8a8070;text-align:center}
+#win details.cred summary{cursor:pointer;color:#b4a888;font-size:12px;list-style:none}
+#win details.cred span{display:block;margin-top:2px}
+/* ---- continue: a save slot ---- */
+#cont .slot{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;margin:4px 0 12px;padding:8px;border:8px solid transparent;border-image:var(--k-slab) 5 fill/8px stretch;text-align:left}
+#cont .slot canvas{width:64px!important;height:auto!important;image-rendering:pixelated;margin:0!important}
+#cont .slot b{display:block;font-family:"Jacquard",serif;font-weight:400;font-size:26px;color:#e6dcc2;line-height:1}
+#cont .slot span{display:block;font-size:13px;color:#b4a888;margin-top:4px}
+#cont .slot .sh{color:#e05a4a}
+#relc .relic span,#relc .relic div{display:block;line-height:1.3!important}
+#relc .relic>div{min-width:0}
+.mtab{padding:0 8px!important;font-size:11.5px!important}
+.grave .stats b{color:#d9c690!important;text-shadow:0 -1px 0 #000,0 2px 0 #000,0 0 8px rgba(0,0,0,.8)!important}
+.grave .stats span{color:#b8ac90!important;text-shadow:0 -1px 0 #000,0 1px 0 #000!important;font-weight:700}
+.grave .e1,.grave #otw{color:#cfc4ac!important;text-shadow:0 -1px 0 #000,0 1px 0 #000!important}
+.grave #ot{color:#e6dcc2!important;text-shadow:0 -1px 0 #000,0 2px 0 #000,0 0 10px rgba(0,0,0,.8)!important}
+/* ---- Bone Merchant: one clean column, price on the right ---- */
+#wares{display:block!important}
+#wares .ware{display:grid!important;grid-template-columns:34px minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center!important;column-gap:8px!important;margin:0 0 4px!important;padding:0 4px!important;border-width:8px!important;border-image-width:8px!important;width:100%}
+#wares .ware>img{grid-row:auto!important;width:34px!important;height:34px!important;padding:3px!important}
+#wares .ware>div b{font-size:14px!important}
+#wares .ware>div span{font-size:12px!important;-webkit-line-clamp:2!important;line-height:1.25!important}
+#wares .ware>div em{font-size:11px;display:block;color:#9ab0a6}
+#wares .ware .price{grid-column:auto!important;text-align:right!important;font-size:15px!important;display:block!important;white-space:nowrap;margin:0!important}
+#wares .ware .price img{display:inline-block!important;vertical-align:-2px;width:14px!important;height:14px!important;margin-right:3px!important}
+#wares .ware .price small{display:block!important;margin:0!important;font-size:10px!important;color:#8a8070}
 
 </style>
 </body>
