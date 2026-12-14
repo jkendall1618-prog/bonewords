@@ -40,6 +40,8 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true); // runs, unlocks, settings
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setSupportZoom(false);
+        // The game sizes its own text. Android's font-size setting would otherwise blow every label up and break the layout.
+        s.setTextZoom(100);
         if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false);
         else if (Build.VERSION.SDK_INT >= 29) s.setForceDark(WebSettings.FORCE_DARK_OFF);
         web.addJavascriptInterface(new Haptics(this), "BWNative");
