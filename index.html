@@ -1147,7 +1147,7 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(!
 $('#upgo').addEventListener('click',()=>upTake());
 
 function dayKey(){return 'bonewords-daily-'+today()}
-function gameOver(){G.over=true;sfx('die');clearRun();if(G.endless){G.endPrev=META.endBest||0;META.endBest=Math.max(META.endBest||0,G.wave);saveMeta()}G.lock=null;musStop();{const{wpm,acc}=stats();G.souls=Math.round((Math.floor(G.score/150)+G.wave*4)*(G.greed?2:1)*(tal(4,0)?1.5:1)*(G.d.souls||1)*omenMul());META.souls+=G.souls;META.runs.unshift({d:today(),w:G.wave,s:G.score,wpm,acc,m:(G.daily?'daily':DIFFN[G.dk||diff]+(G.eased?' (eased)':''))+' '+CLASSES[G.hero].n.toLowerCase(),v2:1});META.runs=META.runs.slice(0,50);saveMeta();if(wpm>=60&&G.wave>=5)deed('fast')}if(G.daily){let db=0;try{db=+localStorage.getItem(dayKey())||0;if(G.score>db)localStorage.setItem(dayKey(),G.score)}catch(e){}G.dailyBest=Math.max(db,G.score);G.newBest=G.score>db}else{G.newBest=G.score>best;if(G.score>best){best=G.score;try{localStorage.setItem('bonewords-best',best)}catch(e){}}}ti.blur();setTimeout(showOver,900)}
+function gameOver(){G.over=true;sfx('die');clearRun();if(G.endless){G.endPrev=META.endBest||0;META.endBest=Math.max(META.endBest||0,G.wave);saveMeta()}G.lock=null;musStop();{const{wpm,acc}=stats();G.mxp=Math.floor(G.score/150)+G.wave*4;G.souls=Math.round((G.sW||0)*(1+.15*(G.asc||0))*(G.greed?2:1)*(tal(4,0)?1.5:1)*(G.d.souls||1)*omenMul());META.souls+=G.souls;META.runs.unshift({d:today(),w:G.wave,s:G.score,wpm,acc,m:(G.daily?'daily':DIFFN[G.dk||diff]+(G.eased?' (eased)':''))+' '+CLASSES[G.hero].n.toLowerCase(),v2:1});META.runs=META.runs.slice(0,50);saveMeta();if(wpm>=60&&G.wave>=5)deed('fast')}if(G.daily){let db=0;try{db=+localStorage.getItem(dayKey())||0;if(G.score>db)localStorage.setItem(dayKey(),G.score)}catch(e){}G.dailyBest=Math.max(db,G.score);G.newBest=G.score>db}else{G.newBest=G.score>best;if(G.score>best){best=G.score;try{localStorage.setItem('bonewords-best',best)}catch(e){}}}ti.blur();setTimeout(showOver,900)}
 function stats(){const m=G.t/60;return{wpm:m>0?Math.round(G.chars/5/m):0,acc:G.keys?Math.round(100*G.chars/G.keys):100}}
 function showOver(){if(!G)return;setTimeout(()=>{const x=$('#oextra');if(x)x.innerHTML=statExtra();if(G&&G.endless){const o=$('#otw');if(o)o.textContent+=G.wave>(G.endPrev||0)?' · a new endless best':` · endless best: wave ${META.endBest}`}},0);const{wpm,acc}=stats();const ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth','twenty-first','twenty-second','twenty-third','twenty-fourth','twenty-fifth'];
  $('#ot').textContent='the '+CLASSES[G.hero].n;$('#otw').textContent=(G.daily?'on the daily run, ':'')+`on the ${ORD[G.wave-1]||'wave '+G.wave} wave of the dead`;
@@ -1196,7 +1196,7 @@ function update(dt){
  if(G.bell){G.bellT-=dt;if(G.bellFx>0)G.bellFx-=dt;if(G.bellT<=0){G.bellT=LV('bell')>1?10:15;G.bellFx=.8;G.shake=Math.max(G.shake,.2);snd(196,1.6,'triangle',.07);snd(392,1.2,'sine',.03);for(const e of G.enemies)if(!e.dead&&!e.boss){knock(e,true);if(G.syn.knell)e.frozen=2}}}
  if(G.hound){const h=G.houndS;if(h.st==='sit'){h.cd-=dt;if(h.cd<=0){const t=G.enemies.filter(e=>!e.dead&&!e.boss&&e.z<.25&&!prot(e)).sort((a,b)=>a.z-b.z)[0];if(t){h.st='run';h.t=0;h.tg=t;h.org=null}else h.cd=.4}}else if(h.st==='run'){h.t+=dt/.25;if(!h.tg.dead&&prot(h.tg)){const n=G.enemies.filter(e=>!e.dead&&!e.boss&&e.z<.25&&!prot(e)).sort((a,b)=>a.z-b.z)[0];if(n){h.org=h.cur;h.tg=n;h.t=0}else{h.st='back';h.t=0;h.from=h.cur}}else if(h.tg.dead){h.st='back';h.t=0;h.from=h.cur}else if(h.t>=1){const c=ectr(h.tg);h.from={x:c.x,y:proj(h.tg).y};burst(c.x,c.y,'#bff5ec',12,c.s);snd(180,.15,'square',.05);hitEnemy(h.tg,true);h.st='back';h.t=0}}else if(h.st==='back'){h.t+=dt/.35;if(h.t>=1){h.st='sit';h.cd=6*(G.syn.pack?.7:1)*(LV('hound')>1?.6:1)}}}
  if(G.reapFx){G.reapFx.t+=dt;if(G.reapFx.t>.35)G.reapFx=null}
- if(G.tut)tutTick(dt);else if(!G.toSpawn&&!G.enemies.length){if(!G.clearT)G.clearT=1.4;else{G.clearT-=dt;if(G.clearT<=0){G.clearT=0;if(G.boss&&!G.greed)G.hearts=Math.min(G.max,G.hearts+1);if(!G.waveHit&&G.wave>=2)deed('perfect');G.lastGold=((G.boss?40:G.elite?25:10)+3*G.map.act+(G.waveHit?0:5))*(G.dbl&&!G.waveHit?2:1);gainGold(G.lastGold);G.lastInt=0;if(G.hoard){G.lastInt=Math.floor(G.gold*(G.hoard>1?.25:.15));if(!G.syn.usury)G.lastInt=Math.min(G.hoard>1?50:30,G.lastInt);G.gold+=G.lastInt}if(G.elite)G.extraPick=true;if((G.elite||G.boss)&&G.keep==='k_charm'&&!G.greed)G.hearts=Math.min(G.max,G.hearts+(G.keepR>2?2:1));if(G.keep&&!G.daily){META.kb=META.kb||{};META.kb[G.keep]=(META.kb[G.keep]||0)+(G.d.ks||1)}hud();if(G.bossKind==='king'&&G.boss&&!G.endless)victory();else if(G.elite||G.boss)relicOffer(()=>offer());else offer()}}}}
+ if(G.tut)tutTick(dt);else if(!G.toSpawn&&!G.enemies.length){if(!G.clearT)G.clearT=1.4;else{G.clearT-=dt;if(G.clearT<=0){G.clearT=0;if(G.boss&&!G.greed)G.hearts=Math.min(G.max,G.hearts+1);if(!G.waveHit&&G.wave>=2)deed('perfect');G.lastGold=((G.boss?40:G.elite?25:10)+3*G.map.act+(G.waveHit?0:5))*(G.dbl&&!G.waveHit?2:1);gainGold(G.lastGold);G.lastInt=0;if(G.hoard){G.lastInt=Math.floor(G.gold*(G.hoard>1?.25:.15));if(!G.syn.usury)G.lastInt=Math.min(G.hoard>1?50:30,G.lastInt);G.gold+=G.lastInt}if(!G.tut&&!G.zen)G.sW=(G.sW||0)+(G.boss?40:G.elite?20:5);if(G.elite)G.extraPick=true;if((G.elite||G.boss)&&G.keep==='k_charm'&&!G.greed)G.hearts=Math.min(G.max,G.hearts+(G.keepR>2?2:1));if(G.keep&&!G.daily){META.kb=META.kb||{};META.kb[G.keep]=(META.kb[G.keep]||0)+(G.d.ks||1)}hud();if(G.bossKind==='king'&&G.boss&&!G.endless)victory();else if(G.elite||G.boss)relicOffer(()=>offer());else offer()}}}}
 
 function rr(x,y,w,h,r){cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);else cx.rect(x,y,w,h)}
 function ds(img,x,y,s,a=1,rot=0,flip=false){s*=img.k||1;if(s>=1.6)s=Math.round(s);cx.globalAlpha=a;cx.imageSmoothingEnabled=false;const w=Math.round(img.width*s),h=Math.round(img.height*s);if(rot||flip){cx.save();cx.translate(Math.round(x),Math.round(y));if(flip)cx.scale(-1,1);if(rot)cx.rotate(rot);cx.drawImage(img,-Math.round(w/2),-h,w,h);cx.restore()}else cx.drawImage(img,Math.round(x-w/2),Math.round(y-h),w,h);cx.globalAlpha=1;return Math.round(y-h)}
@@ -2076,7 +2076,7 @@ function applyKeepTal(){const k=G.keep,r=G.keepR;if(k==='k_dirt'){const n=r>2?2:
 function applyAsc(){const a=G.asc||0;if(a>=1)G.slow*=1.08;if(a>=3){const cs=CURSES.filter(c=>c.id!=='pact'&&(!c.ok||c.ok()));if(cs.length){const c=cs[G.rng()*cs.length|0];c.f();G.curses++;G.ascCurse=c.n}}if(a>=4){G.max=Math.max(1,G.max-1);G.hearts=Math.min(G.hearts,G.max)}}
 // ---- the end of the road ----
 function victory(){G.over=true;sfx('win');G.picking=true;clearRun();musStop();const{wpm,acc}=stats();
- G.souls=Math.round((Math.floor(G.score/150)+G.wave*4)*(G.greed?2:1)*(tal(4,0)?1.5:1)*(G.d.souls||1)*omenMul())+Math.round((150+(G.asc||0)*50)*(G.d.souls||1));META.souls+=G.souls;META.wins=(META.wins||0)+1;const nu=!G.daily&&(G.asc||0)<8&&(G.asc||0)+1>(META.ascMax||0);if(!G.daily)META.ascMax=Math.max(META.ascMax||0,Math.min(8,(G.asc||0)+1));
+ G.mxp=Math.floor(G.score/150)+G.wave*4;G.souls=Math.round((G.sW||0)*(1+.15*(G.asc||0))*(G.greed?2:1)*(tal(4,0)?1.5:1)*(G.d.souls||1)*omenMul())+Math.round(100*(1+.15*(G.asc||0))*(G.d.souls||1));G.mxp+=150;META.souls+=G.souls;META.wins=(META.wins||0)+1;const nu=!G.daily&&(G.asc||0)<8&&(G.asc||0)+1>(META.ascMax||0);if(!G.daily)META.ascMax=Math.max(META.ascMax||0,Math.min(8,(G.asc||0)+1));
  META.runs.unshift({d:today(),w:G.wave,s:G.score,wpm,acc,m:(G.daily?'daily':DIFFN[G.dk||diff]+(G.eased?' (eased)':''))+' '+CLASSES[G.hero].n.toLowerCase()+' · victory'+(G.asc?' A'+G.asc:''),win:1,v2:1});META.runs=META.runs.slice(0,50);deed('kingslayer');if(G.d===DIFF.paladin&&!G.daily)deed('witching');saveMeta();buzz([60,40,60,40,180]);
  $('#wt').textContent=G.asc?'Dawn breaks · Ascension '+G.asc:'Dawn breaks';$('#wst').innerHTML=statTiles();$('#wextra').innerHTML=statExtra();
  $('#wsouls').textContent=`+${G.souls.toLocaleString()} souls · ${META.souls.toLocaleString()} in the Ossuary`+(nu?` · Ascension ${META.ascMax} unlocked`:'');
@@ -2124,7 +2124,7 @@ function renderHelp(){$('#mh').textContent='How to play';$('#msub').innerHTML='H
  ['Your hero','Finishing a word of 7+ letters cleaves the nearest foe too. Clean words build your combo, and your combo charges your special attack: tap its button or press Enter. Each hero has three aspects that change how they fight.'],
  ['The road','Each act is a road to its boss. Battles give gold and a blessing; elites give two and a relic. Campfires heal, sharpen or forge your weapon. Shrines are gambles. The Bone Merchant sells blessings for gold.'],
  ['Foes','Bats are quick. Ghosts only show their words in flickers. Armoured skeletons need two words. Shieldbearers ward the foes around them. Bomb-bats jumble words. Each act brings its own kind of dead, and the Bone King waits at the end.'],
- ['Between runs','Souls from every run buy heroes, aspects, talents and gifts in the Ossuary. Carry a keepsake into each run. Beat the Bone King to unlock harder Ascensions.'],
+ ['Between runs','Every battle you win earns souls: 5 for a fight, 20 for an elite, 40 for a boss, 100 more for beating the Bone King, and 15% more per Ascension. Souls buy heroes, aspects, talents and gifts in the Ossuary. Carry a keepsake into each run. Beat the Bone King to unlock harder Ascensions.'],
  ['Difficulty','Dusk is gentler but pays 0.6× souls and 0.75× score. Witching hour is brutal, pays 1.6× souls and 1.5× score, and ranks your keepsake up twice as fast.']
  ].map(([h,t])=>`<div><h3>${h}</h3><p>${t}</p></div>`).join('')+'</div>';show('#meta')}
 $('#bHelp').addEventListener('click',renderHelp);
@@ -2168,7 +2168,7 @@ function onKillSpecial(e){
  if(e.pair){const o=G.enemies.find(x=>!x.dead&&x.pair===e.pair&&x!==e);if(o&&!prot(o)){o.word=o.words[o.wi]=LONGW[Math.random()*LONGW.length|0];o.typed=0;o.sing=1.2;snd(988,.5,'sine',.03);snd(1318,.6,'sine',.025)}else if(!o){const q=G.queue.find(x=>x.pair===e.pair);if(q)q.words=[LONGW[Math.random()*LONGW.length|0]]}}}
 
 // ===== Heroes, aspects, keepsakes and talents =====
-var HERO_P={necromancer:150,plague:150,berserker:150},ASP_P=[0,100,200];
+var HERO_P={necromancer:300,plague:300,berserker:300},ASP_P=[0,100,200];
 var ASPECTS={
  knight:[['Crusader','Smite strikes every foe on the field.'],['Templar','Smite strikes only the 5 nearest foes, but heals a heart.'],['Oathbreaker','No extra heart. Every 10th word you finish kills every foe in its lane.']],
  wizard:[['Pyromancer','Meteor obliterates the thickest crowd.'],['Frost mage','Meteor becomes Blizzard: every foe freezes for 4 seconds and short words shatter.'],['Hexer','Long words hex the 2 nearest foes instead of bursting. A hexed foe explodes when it dies.']],
@@ -2218,11 +2218,11 @@ $('#bKeep').addEventListener('click',renderKeeps);
 $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const id=b.dataset.k;if(id){const k=KEEPS.find(x=>x.id===id);if(!k.u())return}META.keep=id||null;saveMeta();keepLabel();renderKeeps()});
 // ---- talents: pick one of each pair, for good ----
 const TALENTS=[
- {p:80,o:[['Vigour','Start every run with one more heart.'],['Readiness','Start every battle with a special attack charge.']]},
- {p:120,o:[['Avarice','Earn 25% more gold.'],['Thrift','The Bone Merchant charges 15% less.']]},
- {p:160,o:[['Swiftblade','Cleave triggers on words one letter shorter.'],['Parry master','20% more time to parry.']]},
- {p:200,o:[['Deathless','Once per run, a killing blow leaves you on one heart instead.'],['Fortune','Every blessing choice shows one more card.']]},
- {p:250,o:[['Bounty','Earn 50% more souls.'],['Pilgrim','Start every run with a random blessing.']]}];
+ {p:120,o:[['Vigour','Start every run with one more heart.'],['Readiness','Start every battle with a special attack charge.']]},
+ {p:180,o:[['Avarice','Earn 25% more gold.'],['Thrift','The Bone Merchant charges 15% less.']]},
+ {p:240,o:[['Swiftblade','Cleave triggers on words one letter shorter.'],['Parry master','20% more time to parry.']]},
+ {p:300,o:[['Deathless','Once per run, a killing blow leaves you on one heart instead.'],['Fortune','Every blessing choice shows one more card.']]},
+ {p:375,o:[['Bounty','Earn 50% more souls.'],['Pilgrim','Start every run with a random blessing.']]}];
 function tal(i,k){return!!(G&&!G.daily&&G.tal&&G.tal[i]===k)}
 function talentHTML(){const own=META.talOwn||[],sel=META.tal||[];return'<h3>Talents</h3><p class="small" style="margin:0 0 8px">Unlock a pair, then choose which half you carry. You can switch any time.</p>'+TALENTS.map((t,i)=>own[i]?`<div class="talrow">${t.o.map(([n,d],k)=>`<button class="upc tal${(sel[i]||0)===k?' own':''}" data-tal="${i}" data-tk="${k}"><div><b>${n}</b><span>${d}</span><em>${(sel[i]||0)===k?'Chosen':'Choose'}</em></div></button>`).join('')}</div>`:`<button class="upc tal" data-tal="${i}" data-tk="-1"><div><b>${t.o[0][0]} or ${t.o[1][0]}</b><span>${t.o[0][1]} Or: ${t.o[1][1]}</span><em>Unlock · ${t.p} souls</em></div></button>`).join('')}
 $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-tal]');if(!b)return;const i=+b.dataset.tal,k=+b.dataset.tk;META.talOwn=META.talOwn||[];META.tal=META.tal||[];
@@ -2467,7 +2467,7 @@ $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-ctr],[d
  const i=+b.dataset.ctr,s=META.ct.s;if(META.ct.rr===today()||s[i].done)return;s[i]=ctMake(s.filter((_,j)=>j!==i).map(c=>c.t));s[i].at=META.ct.s.reduce((a,c)=>c.at<a?c.at:a,today());META.ct.rr=today();saveMeta();snd(660,.15,'triangle',.04);renderContracts()});
 
 // ---- Soul sinks: relic ranks in the Reliquary, keepsake ranks bought outright ----
-const RR_P=[0,0,120,240],KR_P=[0,0,150,300];
+const RR_P=[0,0,80,160],KR_P=[0,0,150,300];
 function relRank(id){return(META.rr||{})[id]||1}
 function relTemper(id){const r=relRank(id);if(r<2||!G)return;const hh=r-1,gg=30*(r-1);G.hearts=Math.min(G.max,G.hearts+hh);G.gold+=gg;toast(`Tempered relic: +${hh} heart${hh>1?'s':''}, +${gg} gold`)}
 function reliquaryHTML(){return'<h3>Reliquary</h3><p class="small" style="margin:0 0 8px">Temper a relic and it brings a gift whenever you claim it. Rank II: heal a heart and take 30 gold. Rank III: 2 hearts and 60 gold.</p><div class="rq">'+
@@ -2494,7 +2494,7 @@ function runSummary(){const out=[],ms=[...(G.mUps||[]),...(G.mGain?[G.mGain]:[])
  const cd=G.ctDoneL||[];if(cd.length)out.push(cd.length>1?`${cd.length} contracts done · +${cd.reduce((a,c)=>a+c.rw,0)} souls`:`Contract done: ${ctText(cd[0])}`);
  const{want,can}=nextBuy();if(want)out.push(`Next: ${want[1]}, ${(want[0]-META.souls).toLocaleString()} more souls`);else if(can)out.push(`${can} thing${can>1?'s':''} to buy in the Ossuary`);
  return out.map(t=>`<span>${t}</span>`).join('')}
-function endRunMastery(){if(!G||G.mGain||G.tut)return;G.mGain=addMastery(G.hero,G.souls||0);saveMeta()}
+function endRunMastery(){if(!G||G.mGain||G.tut)return;G.mGain=addMastery(G.hero,G.mxp||G.souls||0);saveMeta()}
 {const _so=showOver;showOver=function(){endRunMastery();_so();let el=$('#prgo');if(!el){$('#soulsl2').insertAdjacentHTML('afterend','<div id="prgo" class="prgo"></div>');el=$('#prgo')}el.innerHTML=runSummary()}}
 {const _v=victory;victory=function(){prEv('win');_v();endRunMastery()}}
 // Signature relic: offered beside the usual relics at the first elite battle.
@@ -2512,7 +2512,7 @@ function prMenu(){const h=META.hero||'knight',own=heroOwned(h),l=mLvl(h),x=mXP(h
 {const _rh=renderHeroes;renderHeroes=function(){_rh();prMenu()}}
 {const _ml=metaLabels;metaLabels=function(){_ml();try{prMenu()}catch(e){}}}
 function renderMastery(){const h=META.hero||'knight',n=CLASSES[h].n,l=mLvl(h),x=mXP(h),nxt=l<10?MLV[l+1]:0;$('#mh').textContent=n+' mastery';
- $('#msub').textContent=l<10?`Level ${l} · ${x.toLocaleString()} of ${nxt.toLocaleString()} for level ${l+1}. Every soul you earn as the ${n} counts.`:`Level 10 · ${x.toLocaleString()} mastery. The order bows to you.`;
+ $('#msub').textContent=l<10?`Level ${l} · ${x.toLocaleString()} of ${nxt.toLocaleString()} for level ${l+1}. Every run as the ${n} counts, more for a higher score.`:`Level 10 · ${x.toLocaleString()} mastery. The order bows to you.`;
  let html='<div class="deeds mstl">'+Object.keys(MUNL).map(Number).map(i=>`<div class="${l>=i?'done':''}"><b>${l>=i?'✓ ':''}Mastery ${i}: ${MUNL[i][0]}</b><span>${mUnlTxt(i,h)}</span></div>`).join('')+'</div>';
  if(l>=2)html+=`<button class="ghost mcol" data-mcol="1">${mColOn(h)?'Wear the usual colours':'Wear the mastery colour'}</button>`;
  if(l>=3){META.hach=META.hach||{};html+='<h3>Hero deeds</h3><div class="deeds">'+HDEEDS.map(([k,t,d])=>{const ok=META.hach[h+'_'+k];return`<div class="${ok?'done':''}"><b>${ok?'✓ ':''}${n}'s ${t.toLowerCase()}</b><span>${d.replace('{h}',n)} · 50 souls</span></div>`}).join('')+'</div>'}
@@ -2523,7 +2523,7 @@ $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-mcol]')
 // Deeds page: hero deeds for every hero past mastery 3.
 {const _rd=renderDeeds;renderDeeds=function(){_rd();const hs=Object.keys(CLASSES).filter(h=>heroOwned(h)&&mLvl(h)>=3);META.hach=META.hach||{};
  $('#mbody').insertAdjacentHTML('beforeend','<h3>Hero deeds</h3>'+(hs.length?'<div class="deeds">'+hs.flatMap(h=>HDEEDS.map(([k,t,d])=>{const ok=META.hach[h+'_'+k];return`<div class="${ok?'done':''}"><b>${ok?'✓ ':''}${CLASSES[h].n}'s ${t.toLowerCase()}</b><span>${d.replace('{h}',CLASSES[h].n)}</span></div>`})).join('')+'</div>':'<p class="small">Reach mastery 3 with a hero to open their three hero deeds.</p>'))}}
-TOUR.splice(1,0,['#herom','Mastery','Every soul you earn as a hero raises their mastery. Tap the bar to see what each level unlocks.'],['#bCt','Contracts','Three goals at a time, and a new one every day. Each pays souls and mastery.']);
+TOUR.splice(1,0,['#herom','Mastery','Every run raises that hero’s mastery, more for a higher score. Tap the bar to see what each level unlocks.'],['#bCt','Contracts','Three goals at a time, and a new one every day. Each pays souls and mastery.']);
 ctRefresh();renderHeroes();metaLabels();
 function heroFit(){const hp=$('#menu .hero-pick');if(hp&&hp.clientHeight)hp.classList.toggle('tight',hp.clientHeight<112)}
 try{new ResizeObserver(heroFit).observe($('#menu .hero-pick'))}catch(e){}
@@ -2770,7 +2770,7 @@ function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='
  $('#mbody').innerHTML='<div class="deeds">'+[
  ['A new gate','Five places along the bottom: the Ossuary, the Crypt, the Gate, the Chronicle and the Guide. Prepare a run with the four seals under your hero, and choose the road or Endless above the Enter button.'],
  ['Grimoires','Choose the tongue the dead speak, from short peasant words to Grave Latin. Tap "Grimoire" beside Difficulty.'],
- ['Mastery','Every soul you earn as a hero raises their mastery, up to level 10. Tap the bar under the hero\'s name.'],
+ ['Mastery','Every run raises that hero’s mastery, more for a higher score, up to level 10. Tap the bar under the hero\'s name.'],
  ['Contracts','Three goals at a time, a new one each day. Tap the top line of the menu.'],
  ['Omens','Make a run harder for more souls. Tap "Omens" beside Difficulty.'],
  ['Offerings and the Reliquary','New things to spend souls on, in the Ossuary: one-run boons, relic ranks and keepsake ranks.'],
@@ -2880,7 +2880,7 @@ renderHelp=function(){$('#mh').textContent='How to play';$('#msub').innerHTML='H
  ['The road','Each act is a road to its boss. Battles give gold and a blessing; elites give two and a relic. Campfires heal, sharpen or forge. Shrines are gambles. The Bone Merchant sells blessings for gold. The Bloodletter takes hearts for rites that bend the rules of the run. Every third blessing choice offers a curse: a bargain, not just a punishment.'],
  ['Foes','Every act brings its own dead, from carrion crows in the graveyard to cinder fiends in hell. Read the Bestiary: slay 10 of a kind to learn its ways, and 25 for its lore. Bosses come in a new order every run, and the Bone King waits at the end.'],
  ['Before a run','Pick a hero and an aspect, a keepsake (top left of the hero), a grimoire (the tomes left of the title) and any omens (the raven on the right). Harder grimoires and omens pay more souls. Dusk pays 0.6× souls, Witching hour 1.6×.'],
- ['Between runs','Souls buy heroes, aspects, talents, offerings, relic ranks and keepsake ranks in the Ossuary. Every soul you earn as a hero raises their mastery. Contracts (the top line) give three goals at a time, a new one each day. Deeds pay souls, and gold deeds earn titles.'],
+ ['Between runs','Souls buy heroes, aspects, talents, offerings, relic ranks and keepsake ranks in the Ossuary. Every run raises that hero’s mastery, more for a higher score. Contracts (the top line) give three goals at a time, a new one each day. Deeds pay souls, and gold deeds earn titles.'],
  ['Endless','Wave after wave, faster each time, with a boss every fifth wave. Every tenth wave restores a heart, and reaching a milestone for the first time pays souls.']
  ].map(([h,t])=>`<div><h3>${h}</h3><p>${t}</p></div>`).join('')+'</div>';show('#meta')};
 $('#bHelp').addEventListener('click',()=>renderHelp());
@@ -2964,7 +2964,7 @@ const FEAT={ossuary:()=>(META.runsN||0)>=1,records:()=>(META.runsN||0)>=1,heroes
 if(META.gateAll===undefined){META.gateAll=(META.runs||[]).length>0?1:0;META.gateSeen=META.gateAll?Object.keys(FEAT):[];saveMeta()}
 function feat(f){return META.gateAll||!FEAT[f]||FEAT[f]()}
 const FEATN={ossuary:['#tbOss','The Ossuary','Spend the souls of your runs here.'],records:['#tbChr','Records','The Chronicle keeps your runs.'],heroes:['#menu .hero-stage','More heroes','Swipe or use the arrows to meet the others.'],aspects:['#aspects','Aspects','Each hero fights three ways. Unlock and choose them here.'],keepsake:['#sgKeep','Keepsakes','Carry one into every run. They grow the more battles they see.'],bestiary:['#tbChr','The Bestiary','Learn the dead in the Chronicle.'],
- mastery:['#herom','Mastery','Every soul you earn as a hero raises their mastery.'],contracts:['#tbChr','Contracts','Three goals at a time in the Chronicle, a new one every day.'],deeds:['#tbChr','Deeds','Feats that pay souls, in the Chronicle.'],endless:['#mode','Endless','Wave after wave until you fall.'],difficulty:['#sgDiff','Difficulty','Dusk is gentler; Witching hour pays more.'],
+ mastery:['#herom','Mastery','Every run raises that hero’s mastery, more for a higher score.'],contracts:['#tbChr','Contracts','Three goals at a time in the Chronicle, a new one every day.'],deeds:['#tbChr','Deeds','Feats that pay souls, in the Chronicle.'],endless:['#mode','Endless','Wave after wave until you fall.'],difficulty:['#sgDiff','Difficulty','Dusk is gentler; Witching hour pays more.'],
  grimoire:['#sgGrim','Grimoires','Choose the tongue the dead speak.'],omens:['#sgOmen','Omens','Make a run harder for more souls.'],ascension:['#sgDiff','Ascension','The Bone King falls, and the road grows harder.']};
 
 // ---- The tab bar: five places ----
@@ -3045,7 +3045,7 @@ function gateGrow(){if(G||TI>=0)return;const seen=new Set(META.gateSeen||[]),nw=
 {const _cd=card;card=function(u,curse){let h=_cd(u,curse);if(!curse&&(META.runsN||0)<2&&!META.gateAll)h=h.replace(/<i class="syl"[\s\S]*?<\/i>/,'').replace('tcard syc','tcard');return h}}
 
 // ---- The tour now walks the new gate ----
-TOUR.splice(0,TOUR.length,['#menu .hero-stage','Your hero','Swipe or use the arrows to change hero.'],['#herom','Mastery','Every soul you earn as a hero raises their mastery. Tap the bar to see what it unlocks.'],['#aspects','Aspects','Each hero fights three ways. The line above explains the one you carry.'],
+TOUR.splice(0,TOUR.length,['#menu .hero-stage','Your hero','Swipe or use the arrows to change hero.'],['#herom','Mastery','Every run raises that hero’s mastery, more for a higher score. Tap the bar to see what it unlocks.'],['#aspects','Aspects','Each hero fights three ways. The line above explains the one you carry.'],
  ['#sigils','Preparations','Four seals: difficulty, keepsake, grimoire and omens. Tap one to change it. Red wax means risk.'],['#mode','The road or Endless','Walk the five acts, or fight wave after wave.'],['#go','Enter','When you are ready, enter the graveyard.'],['#tabbar','The five places','The Ossuary to spend souls, the Crypt for heroes and keepsakes, the Gate, the Chronicle for contracts, deeds and records, and the Guide.']);
 gateUI();
 
