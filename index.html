@@ -1025,7 +1025,7 @@ function doSmite(){if(!G||G.over||paused||G.picking||!running||!G.smites)return;
  if(G.hero==='rogue'){const ts=G.enemies.filter(e=>!e.dead&&!prot(e)).sort((a,b)=>(a.boss-b.boss)||a.z-b.z).slice(0,3+G.forge);G.blink={t:0,ts:ts.map(e=>({e,c:ectr(e),done:false}))};G.slowT=5;snd(220,1.2,'sine',.06);snd(110,1.4,'sine',.05);toast('Shadowstep');hud();return}
  if(G.hero==='archer'){const vs=G.enemies.filter(e=>!e.dead&&!prot(e)&&(e.z>.45-G.forge*.1||e.boss));G.volley={t:0,pts:vs.map(e=>ectr(e))};snd(900,.3,'square',.03);setTimeout(()=>{if(!G)return;for(const o of vs)if(!o.dead){hitEnemy(o,true);if(G.asp===1)gainGold(3)}G.shake=.25;hud()},420);hud();return}if(G.enemies.filter(e=>!e.dead).length>=8)deed('smite8');G.smiteFx={t:0,pts:G.enemies.filter(e=>!e.dead&&!prot(e)).map(e=>ectr(e))};G.shake=.45;for(const p of G.smiteFx.pts)burst(p.x,p.y,'#ffe08a',16,p.s);snd(1200,.3,'triangle',.06);snd(300,.4,'sawtooth',.04);buzz(40);for(const o of G.enemies.filter(e=>!e.dead))hitEnemy(o,true);G.lock=null;hud()}
 
-function missed(){G.wordMiss=true;G.dirty=true;if(G.brim&&(!G.brimT||G.t-G.brimT>.5)){const o=G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o.lane>=0).sort((a,b)=>a.z-b.z)[0];if(o){G.brimT=G.t;const oc=ectr(o);G.bolts.push({x:W/2,y:H*.8,tg:o,life:.25,col:'#ff7a3a'});burst(oc.x,oc.y,'#ff7a3a',10,oc.s);hitEnemy(o,true)}}if(G.hero==='plague'&&G.asp!==2&&G.buf&&G.cands.length){const t=G.cands.find(x=>x!==G.parry&&!x.boss&&!x.pois);if(t){t.pois=3;const c=ectr(t);burst(c.x,c.y,'#9adf5a',10,c.s)}}if(G.buf&&G.cands.length){const ch=G.cands[0].word[G.buf.length];if(ch&&ch!==' '){G.missL=G.missL||{};G.missL[ch]=(G.missL[ch]||0)+1}}if(hasR('r_feather')&&!G.feaU&&G.combo>0){G.feaU=true;toast('The raven feather spares your combo')}else if(!G.calm)G.combo=G.encore?Math.floor(G.combo/2):0;G.typoT=G.t;pactTypo();G.missT=.22;sndKnock();hud()}
+function missed(){G.wordMiss=true;G.dirty=true;if(G.brim&&(!G.brimT||G.t-G.brimT>.5)){const o=G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o.lane>=0).sort((a,b)=>a.z-b.z)[0];if(o){G.brimT=G.t;const oc=ectr(o);G.bolts.push({x:W/2,y:H*.8,tg:o,life:.25,col:'#ff7a3a'});burst(oc.x,oc.y,'#ff7a3a',10,oc.s);hitEnemy(o,true)}}if(G.hero==='plague'&&G.asp!==2&&G.buf&&G.cands.length){const t=G.cands.find(x=>x!==G.parry&&!x.boss&&!x.pois);if(t){t.pois=3;const c=ectr(t);burst(c.x,c.y,'#9adf5a',10,c.s)}}if(G.buf&&G.cands.length){const ch=G.cands[0].word[G.buf.length];if(ch&&ch!==' '){G.missL=G.missL||{};G.missL[ch]=(G.missL[ch]||0)+1}}if(hasR('r_feather')&&!G.feaU&&G.combo>0){G.feaU=true;toast('The raven feather spares your combo')}else if(!G.calm)G.combo=G.encore?Math.floor(G.combo/2):0;G.typoT=G.t;pactTypo();vowTypo();G.missT=.22;sndKnock();hud()}
 // Typing narrows down every word that fits what you've typed so far, so two words that start the same
 // both stay live until a letter tells them apart. Nearest one wins a tie on completion.
 function targets(){const t=G.enemies.filter(e=>!e.dead&&e.vuln&&!e.ward);if(G.parry)t.unshift(G.parry);return t}
@@ -2770,6 +2770,7 @@ const WNV='p23e';if(!(META.runs||[]).length)META.wn=WNV;
 function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='Bonewords has grown. Here is where to find it all.';
  $('#mbody').innerHTML='<div class="deeds">'+[
  ['A new gate','Five places along the bottom: the Ossuary, the Crypt, the Gate, the Chronicle and the Guide. Prepare a run with the four seals under your hero, and choose the road or Endless above the Enter button.'],
+ ['Vows','Before a battle you may swear a vow: no damage, few typos, a quick win, no special attack, or an unbroken combo. Each vow kept is a mark. When the act\'s boss falls, every mark pays 25 gold and 10 souls, and 3 marks earn an extra blessing.'],
  ['Pacts','Before a run, tap the square beside your hero to swear a Pact. Each one changes the rules and the words. Play it its way to fill its mastery meter: three stages unlock during the run.'],
  ['Mastery','Every run raises that hero’s mastery, more for a higher score, up to level 10. Tap the bar under the hero\'s name.'],
  ['Contracts','Three goals at a time, a new one each day. Tap the top line of the menu.'],
@@ -4012,7 +4013,7 @@ for(const u of UPS){const o=u.ok;u.ok=o?()=>!banned(u.id)&&o():()=>!banned(u.id)
 {const _h=hurt;hurt=function(){const h0=G?G.hearts:0;const r=_h.apply(this,arguments);if(G&&G.lgCrown&&G.hearts<h0){let n=0;for(const o of G.enemies.slice())if(!o.dead&&!o.boss&&!prot(o)&&o.z<.4){const c=ectr(o);burst(c.x,c.y,'#f2c55c',12,c.s);hitEnemy(o,true);n++}if(n)toast(`Martyr's crown: ${n} struck down`)}return r}}
 function tempoM(){return G&&G.tempo?1-Math.min(.2,G.combo*.005):1}
 // battle end (called inline from the wave-clear block)
-function p6dWaveEnd(){if(!G||G.tut||G.zen)return;pactWaveEnd();
+function p6dWaveEnd(){if(!G||G.tut||G.zen)return;pactWaveEnd();vowWaveEnd();vowPayout();
  if(G.offert){const g=Math.min(12,Math.floor((G.wcBest||0)/5));if(g)gainGold(g,true)}
  if(G.ransom&&(G.elite||G.boss))gainGold(30)}
 // word finished (called inline, with zap)
@@ -4123,6 +4124,38 @@ function pactWaveEnd(){const p=G.pact;if(!p)return;
  $('#sigils').hidden=![...$('#sigils').children].some(b=>!b.hidden);return r}}
 {const _rg=renderGrim;renderGrim=function(){const r=_rg.apply(this,arguments);$('#mh').textContent='Your words';$('#msub').textContent='Paste your own text and foes will carry its words in order. Otherwise your Pact chooses the words.';document.querySelectorAll('#mbody [data-gr]').forEach(b=>b.remove());return r}}
 {const _rp=renderPacts;renderPacts=function(m){const r=_rp.apply(this,arguments);try{gateUI()}catch(e){}return r}}
+
+// ===== 6E step 2: Vows (Dec 15). Before a battle, swear one of two vows. Each kept vow is a mark; marks pay out when the act's boss falls. =====
+const VOWS=[
+ {id:'flawless',n:'Flawless',d:'Take no damage this battle.'},
+ {id:'clean',n:'Clean hands',d:'Make no more than 3 typos this battle.'},
+ {id:'swift',n:'Swift',d:'Win this battle quickly.',dd:()=>`Win within ${G.vLim} seconds.`},
+ {id:'restraint',n:'Restraint',d:'Never use your special attack this battle.'},
+ {id:'unbroken',n:'Unbroken',d:'Never let your combo fall this battle.'}];
+document.body.insertAdjacentHTML('beforeend',`<div id="vowo" class="ov"><div class="card frame"><p class="kick">Before the battle</p><h2>Swear a vow?</h2><p class="small" id="vowp"></p><div id="vowc"></div><button class="ghost" id="vowno" style="width:100%;margin-top:8px">No vow</button></div></div>`);
+function vowsOn(){return G&&!G.daily&&!G.tut&&!G.zen&&!G.endless&&(META.runsN||0)>=1}
+{const _en=enterNode;enterNode=function(r,i){const n=G&&G.map&&G.map.rows[r]&&G.map.rows[r][i];
+ if(!n||!vowsOn()||!['fight','elite','boss'].includes(n.t)||$('#vowo').classList.contains('show')||n.vowed)return _en.apply(this,arguments);
+ const pool=VOWS.filter(v=>!(v.id==='restraint'&&G.hero==='rogue'&&G.asp===2)).map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]);
+ G.vowAsk={r,i};const mk=G.vowMarks||0;
+ $('#vowp').textContent=`Keep a vow and earn a mark. When this act's boss falls, every mark pays 25 gold and 10 souls, and 3 marks earn an extra blessing.${mk?` You hold ${mk} mark${mk>1?'s':''}.`:''}`;
+ $('#vowc').innerHTML=pool.map(v=>`<button class="upc" data-vow="${v.id}"><div><b>${v.n}</b><span>${v.id==='swift'?'Win this battle quickly: the faster, the surer.':v.d}</span></div></button>`).join('');
+ show('#vowo')}}
+function vowGo(id){const a=G.vowAsk;if(!a)return;const nd=G.map.rows[a.r][a.i];if(nd)nd.vowed=true;G.vow=id||null;G.vowB=false;enterNode(a.r,a.i);G.vowAsk=null;if(id)toast('Vow: '+VOWS.find(v=>v.id===id).n+(id==='swift'?` · win within ${G.vLim}s`:''))}
+$('#vowc').addEventListener('click',e=>{const b=e.target.closest('[data-vow]');if(b){sfx('tap');vowGo(b.dataset.vow)}});
+$('#vowno').addEventListener('click',()=>{sfx('tap');vowGo(null)});
+// battle start: set the stakes
+{const _nw=nextWave;nextWave=function(){const r=_nw.apply(this,arguments);if(G&&G.vow){G.vT0=G.t;G.vTy=0;G.vB=false;G.vLim=Math.round(20+(G.toSpawn||10)*2.2);G.vSm=G.smites;G.vCo=G.combo}return r}}
+function vowBreak(){if(!G.vow||G.vB)return;G.vB=true;toast(`Vow broken: ${VOWS.find(v=>v.id===G.vow).n}`);snd(140,.3,'sawtooth',.04)}
+function vowTypo(){if(G.vow==='clean'&&++G.vTy>3)vowBreak()}
+{const _h=hurt;hurt=function(){const h0=G?G.hearts:0;const r=_h.apply(this,arguments);if(G&&G.vow==='flawless'&&G.hearts<h0)vowBreak();return r}}
+{const _u=update;update=function(dt){const r=_u.apply(this,arguments);if(G&&G.vow&&!G.vB&&!G.picking){
+ if(G.vow==='restraint'){if(G.smites<G.vSm)vowBreak();G.vSm=G.smites}
+ if(G.vow==='unbroken'){if(G.combo<G.vCo)vowBreak();G.vCo=G.combo}
+ if(G.vow==='swift'&&G.t-G.vT0>G.vLim)vowBreak()}return r}}
+function vowWaveEnd(){if(!G.vow)return;const v=VOWS.find(x=>x.id===G.vow);if(!G.vB){G.vowMarks=(G.vowMarks||0)+1;toast(`Vow kept: ${v.n}. ${G.vowMarks} mark${G.vowMarks>1?'s':''}`);sfx('deed')}G.vow=null;
+}
+function vowPayout(){const m=G.vowMarks||0;if(!G.boss||!m)return;gainGold(25*m);G.sW=(G.sW||0)+10*m;if(m>=3)G.extraPick=true;G.vowMarks=0;G.big=`${m} vow mark${m>1?'s':''} redeemed`;G.bigT=1.6;toast(`Vows: +${25*m} gold, +${10*m} souls${m>=3?', and an extra blessing':''}`)}
 
 }
 </script>
