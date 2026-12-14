@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.bonewords'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.bonewords'
+        minSdk 24
+        targetSdk 35
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName '1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    signingConfigs {
+        // A fixed, committed key so every new build installs over the last one and keeps saves.
+        shared {
+            storeFile rootProject.file('keys/bonewords.keystore')
+            storePassword 'bonewords'
+            keyAlias 'bonewords'
+            keyPassword 'bonewords'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.shared
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

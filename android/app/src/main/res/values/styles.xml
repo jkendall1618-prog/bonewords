@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Bone" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">#070605</item>
+        <item name="android:navigationBarColor">#070605</item>
+        <item name="android:colorBackground">#070605</item>
+    </style>
+</resources>
