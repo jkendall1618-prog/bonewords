@@ -20,7 +20,7 @@
 #kpop{position:absolute;pointer-events:none;transform:translate(-50%,-110%);min-width:44px;padding:4px 8px;text-align:center;font:700 30px "BW UI",ui-monospace,monospace;color:#1a1208;background:linear-gradient(#e8d8a8,#b89a5a);border:2px solid #2a1d0c;opacity:0}
 #kpop.on{animation:kpop .32s ease-out}@keyframes kpop{0%{opacity:1}60%{opacity:1}100%{opacity:0}}
 #okbset .ghost,#okbMore .ghost{width:100%;margin:3px 0}
-/* /game keyboard */#win .wact{position:sticky;bottom:-16px;margin:10px -16px -16px;padding:10px 16px 16px;background:linear-gradient(rgba(20,17,15,0),#141110 22%);z-index:2}#win .wact button{width:100%}</style>
+/* /game keyboard */#win .wact{position:sticky;bottom:-16px;margin:10px -16px -16px;padding:10px 16px 16px;background:linear-gradient(rgba(20,17,15,0),#141110 22%);z-index:2}#win .wact button{width:100%}#xfer textarea{width:100%;min-height:74px;margin:6px 0;font:12px ui-monospace,monospace;background:#0d0b0a;color:#cdc3a5;border:1px solid #3a3128;padding:6px;box-sizing:border-box;-webkit-user-select:text;user-select:text}#xfer .big,#xfer .ghost{width:100%;margin:4px 0}.gdset{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.gdset .mini{flex:1 1 140px}</style>
 <style>
 /* VOICE: moody, playful, a little grim — a night out with a sword.
    IDEA: a handheld arcade cartridge: screen on top, chunky keys below.
@@ -3712,8 +3712,7 @@ requestAnimationFrame(okbTick);
  $('#okbYes').addEventListener('click',done(true));$('#okbNo').addEventListener('click',done(false))}
 function okbAsk(){OKB.asked=true;if(G)G.picking=true;try{ti.blur()}catch(e){}show('#okbask')}
 // and a switch on the main menu
-{const b=document.createElement('button');b.id='okbHome';b.className='ghost';b.style.cssText='width:100%;margin:6px 0 2px';const foot=$('#menu .homefoot');foot.insertBefore(b,foot.firstChild);
- b.addEventListener('click',e=>{e.preventDefault();OKB.on=!OKB.on;OKB.asked=true;okbSave();okbBuild();okbLabels()})}
+
 function okbLabels(){const h=$('#okbHome');if(h)h.textContent='Game keyboard: '+(OKB.on?'on':'off');if(okbPauseLab)okbPauseLab()}
 okbLabels();
 
@@ -3730,6 +3729,34 @@ function curDk(){if(G&&G.dk)return G.dk;for(const k of DORD)if(G&&G.d&&G.d.spd==
  b.addEventListener('click',e=>{e.preventDefault();if(!G)return;const k=curDk(),i=DORD.indexOf(k);if(i<=0)return;if(!arm){arm=true;lab();return}arm=false;
   const nk=DORD[i-1],o=G.d,n=DIFF[nk],dh=n.hearts-o.hearts;G.d=n;G.dk=nk;G.eased=true;if(dh>0){G.max+=dh;G.hearts=Math.min(G.max,G.hearts+dh)}for(const en of G.enemies)if(en.wind)en.wind*=n.wind/o.wind;hud();lab();toast(`Difficulty lowered to ${DIFFN[nk]}`);try{saveRun()}catch(_){}});
  {const _sp=setPause;setPause=function(v){arm=false;const r=_sp(v);lab();return r}}}
+
+// ===== Move my progress: carry a save between the browser and the app with a code =====
+const XSKIP=/^bonewords-(fit|okb|vib|mute)$/;
+function xKeys(){const k=[];for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith('bonewords')&&!XSKIP.test(n))k.push(n)}return k}
+async function xPack(){const o={};for(const k of xKeys())o[k]=localStorage.getItem(k);const raw=new TextEncoder().encode(JSON.stringify(o));let bytes=raw,tag='BW1:';
+ if(window.CompressionStream){try{bytes=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());tag='BW1z:'}catch(e){bytes=raw;tag='BW1:'}}
+ let b='';for(let i=0;i<bytes.length;i+=8192)b+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return tag+btoa(b)}
+async function xUnpack(code){code=(code||'').replace(/\s+/g,'');const z=code.startsWith('BW1z:'),p=code.startsWith('BW1:');if(!z&&!p)throw new Error('That doesn\'t look like a Bonewords code.');
+ const bin=atob(code.slice(z?5:4)),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ let txt;if(z){if(!window.DecompressionStream)throw new Error('This browser can\'t open that code. Try updating it.');txt=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}else txt=new TextDecoder().decode(bytes);
+ const o=JSON.parse(txt);if(!o||typeof o!=='object'||!o['bonewords-meta'])throw new Error('That code has no Bonewords progress in it.');return o}
+{const d=document.createElement('div');d.id='xfer';d.className='ov';d.innerHTML=`<div class="card frame"><h2>Move my progress</h2>
+<p class="quote">Play in the browser and the app? Copy a code on one, paste it into the other.</p>
+<p class="kick" style="margin:12px 0 4px">Send from here</p><button id="xmk" class="big">Make my code</button>
+<textarea id="xout" readonly hidden></textarea><button id="xcp" class="ghost" hidden>Copy code</button><p class="small" id="xmsg1"></p>
+<p class="kick" style="margin:14px 0 4px">Receive here</p><textarea id="xin" placeholder="Paste a code here"></textarea><button id="xld" class="ghost">Load this progress</button><p class="small" id="xmsg2"></p>
+<button id="xback" class="ghost" style="margin-top:10px">Back</button></div>`;document.body.appendChild(d);
+ let arm=false;
+ $('#xmk').addEventListener('click',async()=>{try{if(G&&running&&typeof saveRun==='function')saveRun()}catch(e){}const c=await xPack(),t=$('#xout');t.value=c;t.hidden=false;$('#xcp').hidden=false;$('#xmsg1').textContent=`Your code is ready (${Math.ceil(c.length/1000)}k characters). Copy it, send it to yourself, then paste it into the other version.`;t.focus();t.select()});
+ $('#xcp').addEventListener('click',async()=>{const t=$('#xout');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{t.focus();t.select();ok=document.execCommand('copy')}catch(_){}}$('#xmsg1').textContent=ok?'Copied. Paste it into the other version.':'Couldn\'t copy by itself: press and hold the code, then choose Select all and Copy.'});
+ $('#xld').addEventListener('click',async()=>{const m=$('#xmsg2');let o;try{o=await xUnpack($('#xin').value)}catch(e){m.textContent=e.message||'That code didn\'t work.';arm=false;return}
+  if(!arm){arm=true;let n=0;try{n=JSON.parse(o['bonewords-meta']).souls||0}catch(e){}m.textContent=`This replaces the progress on this device (${n} souls in that save). Tap again to load it.`;$('#xld').textContent='Yes, replace my progress';return}
+  for(const k of xKeys())localStorage.removeItem(k);for(const[k,v]of Object.entries(o))if(k.startsWith('bonewords')&&!XSKIP.test(k)&&typeof v==='string')localStorage.setItem(k,v);m.textContent='Loaded. Restarting…';setTimeout(()=>location.reload(),600)});
+ $('#xback').addEventListener('click',()=>{arm=false;$('#xld').textContent='Load this progress';$('#xmsg2').textContent='';openTab('gd')})}
+function openXfer(){$('#xout').hidden=true;$('#xcp').hidden=true;$('#xmsg1').textContent='';$('#xin').value='';show('#xfer')}
+// the Guide tab carries the device settings: game keyboard and moving progress
+{const _rh=renderHelp;renderHelp=function(){_rh.apply(this,arguments);const m=$('#msub');if(!m)return;m.insertAdjacentHTML('beforeend','<div class="gdset"><button id="okbHome" class="mini"></button><button id="xferb" class="mini">Move my progress</button></div>');okbLabels();
+ $('#okbHome').addEventListener('click',e=>{e.preventDefault();OKB.on=!OKB.on;OKB.asked=true;okbSave();okbBuild();okbLabels()});$('#xferb').addEventListener('click',openXfer)}}
 
 }
 </script>
