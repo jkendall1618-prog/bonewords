@@ -605,7 +605,7 @@ body.tutor #up #upk,body.tutor #up #uph,body.tutor #up #upp{visibility:hidden}
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),cx=cv.getContext('2d');
 let W=0,H=0,PX=5;
-function resize(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);PX=Math.max(2,Math.round(Math.min(H/62,W/60)))}
+function resize(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);PX=Math.max(2,Math.round(Math.min(H/62,W/60)));if(W&&H)try{draw(performance.now()/1000)}catch(e){}}
 const ro=new ResizeObserver(resize);ro.observe(cv.parentElement);
 
 const PAL={"o":"#100c18","A":"#eef0f6","a":"#b9bccb","d":"#7c7f96","D":"#4a4c60","R":"#e0525a","r":"#a8323b","x":"#6e1f29","G":"#f2c55c","g":"#b8862e","S":"#ffffff","s":"#aeb8c8","b":"#6b4528","W":"#f4ecd6","w":"#d6cbb0","u":"#a89a7d","e":"#ff4d4d","E":"#ffb3a3","k":"#1c1624","P":"#8a72b8","p":"#5a4785","M":"#b9a6e0","H":"#e6fffa","h":"#a6eadf","j":"#5fb5ad","V":"#6a4592","v":"#46296a","y":"#2a173f","N":"#c6ffcd","n":"#3fd65a","B":"#8a5a32","O":"#a07a52","c":"#5e4530","Y":"#ffd65c","Z":"#7b4bb8","z":"#4a2a78"};
@@ -1600,7 +1600,7 @@ function draw(T){if(!W)return;LT.length=0;
  overlayHints()}
 
 // phone keyboard: a hidden input catches typing; a space sentinel lets backspace fire on an empty box
-const ti=$('#ti'),BASE=' ';let prev=BASE,composing=false;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const ti=$('#ti'),BASE=' ';if(IOS){ti.type='text';ti.setAttribute('autocomplete','off');ti.setAttribute('inputmode','text')}let prev=BASE,composing=false;
 function resetTI(){ti.value=BASE;prev=BASE;try{ti.setSelectionRange(1,1)}catch(e){}}
 function focusTI(){try{ti.focus({preventScroll:true})}catch(e){ti.focus()}resetTI()}
 function feed(){const v=ti.value.toLowerCase();
@@ -1632,15 +1632,16 @@ function layout(preview){if(window.COVER_EMBED){const full=window.innerHeight,st
  const resized=typing&&full<maxH[wk]*.85;
  if(preview===true||(typing&&!resized)){st.style.flex='none';st.style.height=Math.max(150,full*fitPct/100-hudH)+'px'}else{st.style.flex='';st.style.height=''}return}const vv=window.visualViewport,full=window.innerHeight,vis=vv?vv.height:full,st=$('#stage'),hudH=$('.hud').offsetHeight;
  document.body.style.height=vis+'px';window.scrollTo(0,0);
+ if(vv&&IOS){const b=document.body.style;b.position='fixed';b.left='0';b.right='0';b.top=Math.max(0,vv.offsetTop)+'px'}
  const typing=document.activeElement===ti||preview===true,wk=window.innerWidth;maxH[wk]=Math.max(maxH[wk]||0,full,vis);
  // If the browser already made room for the keyboard (page or visible area got shorter), fill what's left; only shrink by the fit setting when the keyboard sits on top of the page.
  if(preview===true||(typing&&vis>maxH[wk]*.85)){st.style.flex='none';st.style.height=Math.max(150,full*fitPct/100-hudH)+'px'}
  else{st.style.flex='';st.style.height=''}}
-if(window.visualViewport){visualViewport.addEventListener('resize',()=>layout());visualViewport.addEventListener('scroll',()=>window.scrollTo(0,0))}
-window.addEventListener('resize',()=>layout());if(window.COVER_EMBED){layout();setTimeout(layout,300)}ti.addEventListener('focus',()=>layout());ti.addEventListener('blur',()=>setTimeout(layout,50));
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>layout());visualViewport.addEventListener('scroll',()=>{window.scrollTo(0,0);if(IOS)layout()})}
+window.addEventListener('resize',()=>layout());if(window.COVER_EMBED){layout();setTimeout(layout,300)}ti.addEventListener('focus',()=>{layout();if(IOS)for(const t of[120,350,700])setTimeout(layout,t)});ti.addEventListener('blur',()=>setTimeout(layout,50));
 function overlayHints(){if(!G||G.over||paused||!running||G.picking)return;drawCoach();if(G.rampT>0)pxVignette(.32+.18*Math.sin(G.t*14),200,40,20);
  if(G.missT>0){const g=cx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.32,W/2,H*.55,Math.max(W,H)*.72);g.addColorStop(0,'rgba(120,0,10,0)');g.addColorStop(1,`rgba(150,12,20,${G.missT/.22*.38})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
- if(document.activeElement!==ti){const fs=Math.max(15,Math.min(20,W*.045));cx.font=`600 ${fs}px "BW UI",monospace`;cx.textAlign='center';cx.textBaseline='middle';const t='Tap here to bring up your keyboard',w=cx.measureText(t).width+28;slate(W/2-w/2,H*.5-fs,w,fs*2,'#d6a95a');cx.fillStyle='#d6a95a';cx.fillText(t,W/2,H*.5+1);cx.textAlign='left'}}
+ if(document.activeElement!==ti&&!(IOS&&window.visualViewport&&visualViewport.height<window.innerHeight*.8)){const fs=Math.max(15,Math.min(20,W*.045));cx.font=`600 ${fs}px "BW UI",monospace`;cx.textAlign='center';cx.textBaseline='middle';const t='Tap here to bring up your keyboard',w=cx.measureText(t).width+28;slate(W/2-w/2,H*.5-fs,w,fs*2,'#d6a95a');cx.fillStyle='#d6a95a';cx.fillText(t,W/2,H*.5+1);cx.textAlign='left'}}
 
 function show(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('show','#'+o.id===id))}
 function setPause(p){paused=p;sfx('pause');show(p?'#pause':'');if(p){ti.blur();musStop()}else{focusTI();musStart()}}
