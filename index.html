@@ -4491,6 +4491,8 @@ tutEnd=function(skip){if(G){G.tut=null;G.th=null;G.tslow=1}document.body.classLi
 // first launch goes straight in
 $('#tnew').addEventListener('click',e=>{if(!META.tut&&!META.tutAsked&&!loadRun()){e.stopImmediatePropagation();unlock();clearRun();startTut()}},true);
 
+{const _h=hud;hud=function(){const r=_h.apply(this,arguments);if(G)document.body.classList.toggle('hman',(G.max||0)>10);return r}}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4943,6 +4945,26 @@ body.tutsm #smb{animation:smglow .7s ease-in-out infinite alternate;z-index:5}
 @keyframes smglow{from{box-shadow:0 0 0 2px #e8c26a,0 0 10px 2px rgba(232,194,106,.5);transform:scale(1)}to{box-shadow:0 0 0 3px #ffe08a,0 0 22px 6px rgba(255,200,100,.7);transform:scale(1.08)}}
 #tutline{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);box-sizing:border-box;background:rgba(20,12,8,.94);border:2px solid #e8c26a;border-radius:6px;padding:8px 14px;color:#fff3d6;font-weight:700;text-align:center;pointer-events:none;white-space:nowrap}
 #tutline[hidden]{display:none}
+/* ===== Battle HUD, rebuilt (Dec 15): two calm rows, nothing overlapping. Hearts and controls on top; wave, gold and score below. ===== */
+.hud{display:grid!important;grid-template-columns:1fr auto auto auto;grid-template-areas:"h h m p" "w g s s";align-items:center;column-gap:10px!important;row-gap:2px;padding:6px 10px 7px 12px!important;
+ background:linear-gradient(#0b0a10,#09080c)!important;border:0!important;box-shadow:inset 0 -1px 0 rgba(220,210,184,.14),0 6px 10px rgba(0,0,0,.55)!important;position:relative;z-index:3;font-size:14px!important}
+.hud::before,.hud::after{display:none!important}
+.hud>*{border:0!important;box-shadow:none!important;background:none!important;margin:0!important;min-width:0}
+#hearts{grid-area:h;display:flex!important;flex-wrap:wrap;gap:2px 3px!important;align-items:center;min-height:22px}
+#hearts svg{width:17px!important;height:15px!important;filter:drop-shadow(0 1px 0 #000)}
+#hearts svg.off{fill:#2c2830!important}
+body.hman #hearts svg{width:13px!important;height:12px!important}
+#wv{grid-area:w;justify-self:start;text-align:left!important;font-size:17px!important;line-height:1.1!important;color:#e6dcc2!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wv .wn{font-size:13px!important}
+#gd{grid-area:g;justify-self:end;display:flex;align-items:center;gap:0;font-size:15px!important;color:#e8c26a!important;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 #000}
+#gd i.coin{width:14px;height:14px;margin-right:4px}
+.hud .sc{grid-area:s;justify-self:end;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;color:#efe4c8;font-size:15px!important;text-shadow:0 1px 0 #000;white-space:nowrap}
+#cb{margin:0!important;min-width:0;padding:0 6px;border-radius:9px;font-size:12px!important;line-height:18px;color:#1a1206!important;background:linear-gradient(#ffd47a,#e0a440)!important;box-shadow:0 0 8px rgba(255,180,80,.45)!important;font-weight:800}
+#cb:empty{display:none}
+#mute{grid-area:m}#pz{grid-area:p}
+#mute,#pz{min-width:34px!important;min-height:30px!important;padding:2px 4px!important;opacity:.8}
+#mute:active,#pz:active{opacity:1;transform:translateY(1px)}
+@media (max-width:360px){.hud{column-gap:7px!important}#wv{font-size:15px!important}#gd,.hud .sc{font-size:14px!important}}
 </style>
 </body>
 </html>
