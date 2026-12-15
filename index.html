@@ -4967,6 +4967,28 @@ function renderPassages(){$('#mh').textContent='Passages';const C=META.chron||{}
  out+=grp('What waited ahead',Object.entries(PFR.ahead).flatMap(([k,r])=>r.map((t,i)=>frag(t,'a.'+k+'.'+i))));
  $('#mbody').innerHTML=out||'<p class="small">No pages yet. The monk writes of the roads you survive.</p>'}
 
+// ===== The bone door (Dec 15): a secret for testing. Tap the title on the menu five times quickly. Choose a keeper; the run starts at that keeper with them on their last word, so you can beat them and see what follows. =====
+{let taps=[];const D=document.createElement('div');D.id='bdoor';D.className='ov';
+ D.innerHTML=`<div class="card bdoor"><p class="kick">The bone door</p><h2>Where to?</h2><p class="small">A test run. The keeper waits on their last word. Nothing you win or lose here is kept, but it does replace a saved run.</p><div class="bdl">${['The first keeper','The second keeper','The third keeper','The fourth keeper'].map((n,i)=>`<button class="upc" data-bd="${i}"><div><b>${n}</b><span>Then the Passage to ${PSG_LANDS[i+1]}</span></div></button>`).join('')}<button class="upc" data-bd="4"><div><b>The Bone King</b><span>Then the Benediction</span></div></button></div><button class="ghost" data-bd="x">Close</button></div>`;
+ document.body.appendChild(D);
+ $('#menu h1').addEventListener('click',()=>{const t=performance.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=5){taps=[];sfx('bell');show('#bdoor')}});
+ D.addEventListener('click',ev=>{const b=ev.target.closest('[data-bd]');if(!b)return;if(b.dataset.bd==='x'){show('#menu');return}
+  const a=+b.dataset.bd;bdStart();for(let n=0;n<a;n++)genMap(n+1);G.map.act=a;const m=G.map,r=BR();m.pos={r,i:0};m.path.push({r,i:0});G.node=m.rows[r][0];G.scene=null;G.wave=a*5+4;G.elite=false;G.picking=false;show('');sfx('boss');nextWave();hud();focusTI();musStart()})}
+// a test run leaves no mark: no souls, deeds, run history or best score. Chronicle pages and Passage ghosts are kept.
+// While a test run is on, only the snapshot taken at the door (plus those two) is ever written to storage.
+let BDSNAP=null,BDGO=0;
+function bdView(){const o=JSON.parse(JSON.stringify(BDSNAP.meta));if(META.chron)o.chron=META.chron;if(META.psgBest)o.psgBest=META.psgBest;return o}
+{const _sm=saveMeta;saveMeta=function(){if(BDSNAP){try{localStorage.setItem('bonewords-meta',JSON.stringify(bdView()))}catch(e){}return}return _sm.apply(this,arguments)}}
+function bdRestore(){if(!BDSNAP)return;const o=bdView(),b=BDSNAP.best;for(const k of Object.keys(META))delete META[k];Object.assign(META,o);BDSNAP=null;try{if(b==null)localStorage.removeItem('bonewords-best');else localStorage.setItem('bonewords-best',b);best=+b||0}catch(e){}saveMeta()}
+function bdStart(){bdRestore();let b=null;try{b=localStorage.getItem('bonewords-best')}catch(e){}BDSNAP={meta:JSON.parse(JSON.stringify(META)),best:b};BDGO=1;try{start(false)}finally{BDGO=0}G.bdoor=1}
+{const _s=start;start=function(){if(!BDGO)bdRestore();return _s.apply(this,arguments)}}
+{const _m=toMenu;toMenu=function(){const r=_m.apply(this,arguments);bdRestore();return r}}
+{const _v=victory;victory=function(){const r=_v.apply(this,arguments);if(G&&G.over)bdRestore();return r}}
+{const _o=gameOver;gameOver=function(){const r=_o.apply(this,arguments);bdRestore();return r}}
+{const _k=kill;kill=function(e,...a){const r=_k.call(this,e,...a);if(G&&G.bdoor&&e&&e.boss&&!G.enemies.some(o=>o.boss&&!o.dead)){G.toSpawn=0;G.queue.length=0;for(const o of G.enemies.slice())if(!o.dead)_k(o)}return r}}
+{const _mk=mkEnemy;mkEnemy=function(sp,lane){const e=_mk(sp,lane);if(G&&G.bdoor&&e&&e.boss){e.hp=1;e.maxhp=Math.max(e.maxhp||1,1);e.z=Math.min(e.z,.8)}return e}}
+{const _t=targets;targets=function(){if(G&&G.bdoor)for(const e of G.enemies)if(e.boss&&!e.dead&&e.z<.85&&e.state!=='rise'){e.ward=0;e.vuln=true}return _t()}}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -5492,6 +5514,8 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 .psgev .pef small{display:block;margin-top:4px;font-family:Georgia,serif;font-style:italic;font-size:12px;line-height:1.35;color:#b8ac94}
 #psgghost{background:rgba(168,200,255,.55);box-shadow:0 0 6px rgba(168,200,255,.7)}
 .psgres .psgnote{font-family:Georgia,serif;font-style:italic;color:#ddd2b8;line-height:1.5;margin:8px 0 0}
+.bdoor .bdl{display:grid;gap:8px;margin:12px 0}
+.bdoor h2{margin:2px 0 4px}
 </style>
 </body>
 </html>
