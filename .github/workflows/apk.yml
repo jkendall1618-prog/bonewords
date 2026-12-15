@@ -45,7 +45,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Bonewords
+          name: Bonesword
           path: Bonewords.apk
 
       - name: Publish the download
@@ -57,7 +57,7 @@ jobs:
           sleep 10
           for i in 1 2 3; do
             gh release create android Bonewords.apk --target "${{ github.sha }}" \
-              --title "Bonewords for Android (build ${{ github.run_number }})" \
+              --title "Bonesword for Android (build ${{ github.run_number }})" \
               --notes "Download Bonewords.apk on your Android phone, open it, and allow installs from your browser if asked. New builds install over the old one and keep your progress." --latest && break
             sleep 10
           done
