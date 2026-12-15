@@ -4509,6 +4509,51 @@ function reword(e,k){const T=LEXT[k];if(!T)return false;const n=(e.word||'').len
  let w;for(let i=0;i<14;i++){w=L[Math.random()*L.length|0];if(!u.has(w[0])&&w!==e.word)break}if(!w)return false;e.word=w;if(e.words)e.words[e.wi||0]=w;e.typed=0;return true}
 {const _u=update;update=function(dt){const r=_u.apply(this,arguments);if(G&&G.enemies&&!(G.custom&&G.custom.length)&&!G.tut){let ch=false;for(const e of G.enemies){if(e.dead||e.boss||e.of||!e.word)continue;const k=stKey(e);if(k!==e._st){e._st=k;if(k&&!e.typed&&G.lock!==e&&reword(e,k))ch=true}}if(ch)syncBuf()}return r}}
 
+// ===== Blessing voices (Dec 15): every proc, fire, thrall, heal, ward, freeze and charge now sounds, in the game's own voice:
+// the act's bell metal, pitches snapped to the music's key, the shared sfx bus and its reverb. One listener, a per-voice gap, and a budget. =====
+const PV={gap:{wrath:70,rhythm:80,coin:110,spirit:100,steel:70,fire:130,thrall:160,heal:320,ward:320,freeze:240,charge:420},win:[],deg:0};
+function pvOK(k){if(muted||!BWA.ready||document.hidden)return false;const n=AC.currentTime*1000;if(PV[k]!=null&&n-PV[k]<PV.gap[k])return false;
+ while(PV.win.length&&n-PV.win[0]>500)PV.win.shift();if(PV.win.length>=(AUDIO_LITE?3:6))return false;PV.win.push(n);PV[k]=n;return true}
+function pvOut(p){return p?sPan(Math.max(-.8,Math.min(.8,p)),BWA.sfx):BWA.sfx}
+const PVS={
+ // Wrath: a short brand-crack, falling into a low ember thump
+ wrath(p){const t=aNow(),o=pvOut(p);nzB(t,.07,.11,o,'bandpass',2600,1.4,800);iThump(t+.01,.06,o,74);for(let k=0;k<2;k++)nzB(t+.03+Math.random()*.06,.012,.05,o,'highpass',4200+Math.random()*2000)},
+ // Rhythm: a small bell from the act's metal, each one a step further up the music's scale
+ rhythm(p){const t=aNow(),r=sRoot(),D=[0,2,4,7,9,12,14,16];const m=sFold(r+12+D[PV.deg++%D.length],67,86);sBell(t,m,.026,.9,1)},
+ // Coin: a single thin coin, quieter than the purse you pick up after battle
+ coin(p){const t=aNow(),o=pvOut(p);metal(t,1450+Math.random()*350,.034,o,.12);nzB(t,.008,.07,o,'bandpass',2400,3)},
+ // Spirit: a breath through the reeds with a faint tone in it
+ spirit(p){const t=aNow(),o=pvOut(p),r=sRoot();nzB(t,.42,.22,o,'bandpass',460,2.2,1500);tone(t+.04,mtof(sFold(r+7,62,74)),.4,.045,o,'sine',null,.12)},
+ // Blade and bone: a steel whisper with a faint ring
+ steel(p){const t=aNow(),o=pvOut(p);nzB(t,.09,.095,o,'highpass',3000,.8,7000);metal(t+.015,880+Math.random()*80,.01,o,.22)},
+ // Fire catches: a soft whoomp, then a few crackles
+ fire(p){const t=aNow(),o=pvOut(p);nzB(t,.38,.085,o,'lowpass',220,1,1500);iThump(t,.075,o,58);for(let k=0;k<4;k++)nzB(t+.08+Math.random()*.32,.01,.05+Math.random()*.04,o,'bandpass',1800+Math.random()*2400,3)},
+ // A thrall rises: three bone clicks and a low groan in key
+ thrall(p){const t=aNow(),o=pvOut(p),r=sRoot();for(let k=0;k<3;k++)nzB(t+k*.04,.02,.095,o,'bandpass',1900+k*260,4);growl(t+.05,mtof(r-24),.45,.038,o,380,mtof(r-26))},
+ heal(){SFX.heal()},
+ // A ward forms: a bright ting from the act's metal
+ ward(){const t=aNow(),r=sRoot();sBell(t,sFold(r+19,74,88),.026,1.3,1);nzB(t,.012,.05,BWA.sfx,'bandpass',4200,3)},
+ // A freeze: a scatter of high glints and a cold hiss
+ freeze(p){const t=aNow(),o=pvOut(p),r=sRoot();[0,3,7,12].forEach((d,k)=>tone(t+k*.045+Math.random()*.015,mtof(sFold(r+24+d,84,98)),.2,.014,o,'sine',null,.002));nzB(t,.3,.05,o,'highpass',6000,.7,9000)},
+ charge(){SFX.ready()}};
+function pvPlay(k,p){if(!pvOK(k))return;try{PVS[k](p)}catch(e){}}
+// existing heal and charge cues also count, so nothing doubles up
+{const _h=SFX.heal,_r=SFX.ready;SFX.heal=function(){if(AC)PV.heal=AC.currentTime*1000;return _h.apply(this,arguments)};SFX.ready=function(){if(AC)PV.charge=AC.currentTime*1000;return _r.apply(this,arguments)}}
+// which family a bolt belongs to, by its colour
+function pvFam(col){const m=/^#?([0-9a-f]{6})/i.exec(col||'');if(!m)return'steel';const n=parseInt(m[1],16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;if(s<.22)return'steel';
+ let h=0;const d=mx-mn;if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h=(h*60+360)%360;return h<38||h>330?'wrath':h<62?'coin':h<200?'spirit':'rhythm'}
+const pvLane=e=>e&&e.lane>=0?(e.lane-4.5)/6:0;
+// one listener: looks only at what's new this frame
+{const _u=update;update=function(dt){const r=_u.apply(this,arguments);if(!G||muted||!BWA.ready)return r;
+ for(const b of G.bolts||[])if(!b._s){b._s=1;pvPlay(pvFam(b.col),pvLane(b.tg))}
+ for(const f of G.fires||[])if(!f._s){f._s=1;pvPlay('fire',(f.lane-4.5)/6)}
+ for(const t of G.thralls||[])if(!t._s){t._s=1;pvPlay('thrall',(t.lane-4.5)/6)}
+ if(G._ph!=null&&G.hearts>G._ph&&!G.over)pvPlay('heal');G._ph=G.hearts;
+ if(G.hw&&!G._pw)pvPlay('ward');G._pw=!!G.hw;
+ if(G._ps!=null&&(G.smites||0)>G._ps)pvPlay('charge');G._ps=G.smites||0;
+ for(const e of G.enemies)if(!e.dead){const fz=e.frozen||0;if(fz>(e._fz||0)+.4)pvPlay('freeze',pvLane(e));e._fz=fz}
+ return r}}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
