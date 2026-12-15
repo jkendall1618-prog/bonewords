@@ -2781,6 +2781,7 @@ function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='
  $('#mbody').innerHTML='<div class="deeds">'+[
  ['A new gate','Five places along the bottom: the Ossuary, the Crypt, the Gate, the Chronicle and the Guide. Prepare a run with the four seals under your hero, and choose the road or Endless above the Enter button.'],
  ['Familiars','Every Pact brings a familiar. It starts as a raven that strikes now and then. At the Pact\'s first mastery stage it becomes the Pact\'s own creature, and at the third it blazes and acts faster.'],
+ ['The Passage','After each keeper falls you flee along the road to the next land, and the dead of the land behind give chase. Type the words to run; every typo is a stumble. Outrun them for a boon. If they catch you, you lose a heart and carry a curse. Every road you survive adds pages to the Chronicle.'],
  ['Vows','Before a battle you may swear a vow: no damage, few typos, a quick win, no special attack, or an unbroken combo. Each vow kept is a mark. When the act\'s boss falls, every mark pays 25 gold and 10 souls, and 3 marks earn an extra blessing.'],
  ['Pacts','Before a run, tap the square beside your hero to swear a Pact. Each one changes the rules and the words. Play it its way to fill its mastery meter: three stages unlock during the run.'],
  ['Mastery','Every run raises that hero’s mastery, more for a higher score, up to level 10. Tap the bar under the hero\'s name.'],
@@ -3711,7 +3712,7 @@ let okbVis=false;
 function okbPress(k,el){unlock();if(k==='bk')release();else type(k);if(OKB.pop&&k!=='bk'&&k!==' '){const p=$('#kpop'),r=el.getBoundingClientRect(),o=okbEl.getBoundingClientRect();p.textContent=k;p.style.left=(r.left-o.left+r.width/2)+'px';p.style.top=(r.top-o.top)+'px';p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}el.classList.add('dn');setTimeout(()=>el.classList.remove('dn'),90)}
 okbEl.addEventListener('pointerdown',e=>{e.preventDefault();const el=e.target.closest('.k');if(!el)return;okbPress(el.dataset.k,el)});
 okbEl.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-function okbTick(){if(IOS&&!OKB.asked&&G&&running&&!G.over&&!G.picking&&!paused)okbAsk();const v=okbOn()&&!!G&&running&&!G.over;if(v!==okbVis){okbVis=v;okbEl.hidden=!v;document.body.classList.toggle('okb-on',v);if(v&&document.activeElement===ti)ti.blur();layout()}requestAnimationFrame(okbTick)}
+function okbTick(){if(IOS&&!OKB.asked&&G&&running&&!G.over&&!G.picking&&!paused)okbAsk();const v=okbOn()&&!!G&&(running||psgOn())&&!G.over;if(v!==okbVis){okbVis=v;okbEl.hidden=!v;document.body.classList.toggle('okb-on',v);if(v&&document.activeElement===ti)ti.blur();layout()}requestAnimationFrame(okbTick)}
 requestAnimationFrame(okbTick);
 {const _f=focusTI;focusTI=function(){if(okbOn()&&G&&running)return;return _f()}}
 {const _l=layout;layout=function(p){const r=_l(p);if(okbVis){const st=$('#stage');st.style.flex='1 1 auto';st.style.height='auto';st.style.minHeight='0'}return r}}
@@ -4554,6 +4555,165 @@ const pvLane=e=>e&&e.lane>=0?(e.lane-4.5)/6:0;
  for(const e of G.enemies)if(!e.dead){const fz=e.frozen||0;if(fz>(e._fz||0)+.4)pvPlay('freeze',pvLane(e));e._fz=fz}
  return r}}
 
+// ===== The Passage, lore (Dec 15): the monk's account of each road. Three fragments make a passage: the keeper behind you, the road, what waits ahead. =====
+const PSG_LANDS=['the graveyard','the bog','the catacombs','the cathedral','hell'];
+const PFR={
+ behind:{
+  lich:["Seven jars, and one of them was empty. The abbot never said which.",
+        "He kept his soul where God would not look. Behind you, the shelves are bare.",
+        "The abbot's robes lie folded, as if he meant to wear them again."],
+  banshee:["Her wailing stops at last. In the quiet you hear what she was keening: one word, over and over, meant for a bell.",
+        "She did not fight to win. She fought to be heard. Somewhere below, a bell is listening.",
+        "Before she faded she spoke the true name of the king. The wind took the first half of it."],
+  dragon:["Its bones lie where they fell, as they did once before. They have had practice.",
+        "The fire goes out of the old bones slowly, like a hearth no one remembers lighting.",
+        "It flew for a king once, in the first crusade. It never asked which one."],
+  giant:["The door stands open now. Neither of you remembers who it was meant to keep.",
+        "The giant sits down at last, and the halls seem smaller without it.",
+        "It dug these halls for the saints. The saints were moved. It was not told."]},
+ road:[
+  ["Here the graves give way to water. The pilgrims came this way singing, and the reeds still hum the tune.",
+   "The bishop stopped paying the ringers, they say, and so the bell went quiet. The bog does not care whose fault it was.",
+   "No one stopped the bell. It forgot its one word, as old things do. The path forgets itself in the mud."],
+  ["The water drains into the hill and so do you, down steps worn smooth by a thousand bare feet.",
+   "Leeches cling to the lintel stone. The monks said they drew out sin. They drew out everything.",
+   "Under the bog the old road surfaces, paved with names. Most of them are worn away."],
+  ["The stair climbs out of the bones and into candlelight. Someone has kept the candles lit. Someone is still here.",
+   "Saints watch from their niches with their eyes scratched out. They saw something they should not have.",
+   "Up through the floor of the nave. The choir is singing. The choir has always been singing."],
+  ["The rope still hangs in the tower. It is frayed at the height of an old man's hands.",
+   "The stairs beneath the bell were cut for a procession. Only one man ever walked them.",
+   "Down past the crypt, past the roots of the world. It grows warm. It grows patient."]],
+ ahead:{
+  lich:["Ahead, glass clinks on glass. Someone is counting jars.",
+        "A smell of old incense, and older bargains.",
+        "The abbot is expecting you. He has kept a place on the shelf."],
+  banshee:["A woman's voice, far off. She does not weep for you.",
+        "Ahead, a wail rises and stops, as if waiting for an answer.",
+        "Someone below is grieving early."],
+  dragon:["The air ahead is warm, and smells of tallow and old fire.",
+        "Bones scrape on stone ahead, a great tail dragged in its sleep.",
+        "Something ahead is breathing, though it has no lungs."],
+  giant:["Ahead, a door, and before it a shape too large for any door.",
+        "The ground ahead shakes once, then waits.",
+        "Someone ahead is keeping a door. They have kept it a long time."],
+  king:["Below the bell, a throne. Below the throne, a promise.",
+        "Every road ends here. Every subject comes home.",
+        "A crown, and beneath it a smile that has not moved in a thousand years."]}};
+// the monk's notes in the margin, kept in the Chronicle
+const PNOTE={
+ 'b.lich.0':'I knew him. He was kind to me, once.',
+ 'b.banshee.0':'One word. I hear it in my sleep.',
+ 'b.banshee.2':'I have written the second half many times. I burn the page each morning.',
+ 'b.dragon.2':'Which king. Always ask which king.',
+ 'b.giant.2':'No one tells the faithful anything.',
+ 'r.0.1':'The bishop is long dead. It is easy to blame the dead.',
+ 'r.0.2':'Old things forget. I am an old thing.',
+ 'r.1.1':'Brother Anselm kept leeches. He died pale and very holy.',
+ 'r.2.0':'I light them for no one. Habit.',
+ 'r.2.1':'The rope was heavy. Forgive me. No. Not yet.',
+ 'r.3.0':'I have not been up the tower. Why would I go up the tower.',
+ 'a.king.0':'A week. He was good for a week. I have not managed so long.'};
+
+// ===== The Passage, the chase (Dec 15): between acts the hero flees along the road to the next land. Type the monk's words to run; a typo is a stumble; the dead of the land behind never stop. =====
+let PSG=null;
+function psgOn(){return!!(PSG&&!PSG.done)}
+const PLAND=[
+ {sky:['#15122a','#3a2738'],gr:'#1b1712',gr2:'#2a231a',sil:'#0b0a10',far:'#191526'},
+ {sky:['#0f1d1a','#2b3a2c'],gr:'#18201a',gr2:'#24301f',sil:'#08100b',far:'#142219'},
+ {sky:['#0d0a09','#2a1f17'],gr:'#221a13',gr2:'#30251b',sil:'#0a0807',far:'#3a2b1f'},
+ {sky:['#12101c','#2e2240'],gr:'#1d1a22',gr2:'#2a2531',sil:'#0a0910',far:'#0e0c16'},
+ {sky:['#240705','#6a1a0c'],gr:'#2a0e08',gr2:'#3e150b',sil:'#140403',far:'#3a0d07'}];
+const PHORDE=[['skel','bat','skel','crow'],['drowned','skel','leech','drowned'],['armor','skel','gargoyle','necro'],['choir','ghost','penitent','armor'],['imp','imp','skel','ghost']];
+function psgHex(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function psgPick(arr,key){const i=Math.random()*arr.length|0;return[arr[i],key+'.'+i]}
+function startPassage(act,done){
+ const ord=G.bossOrd||KINDS,beh=G.lastKeeper&&PFR.behind[G.lastKeeper]?G.lastKeeper:ord[act]||'lich',ah=act>=3?'king':(ord[act+1]||'giant');
+ const f=[psgPick(PFR.behind[beh]||PFR.behind.lich,'b.'+beh),psgPick(PFR.road[act],'r.'+act),psgPick(PFR.ahead[ah],'a.'+ah)];
+ const text=f.map(x=>x[0]).join(' ').replace(/\s+/g,' '),idx=[];for(let i=0;i<text.length;i++)if(/[a-z ]/i.test(text[i]))idx.push(i);
+ const rate=2.6*((G.d&&G.d.spd)||.92)*(1+.06*act);
+ PSG={act,done:false,text,idx,ids:f.map(x=>x[1]),k:0,h:-24,rate,t:0,go:1.6,typos:0,stumble:0,fin:null,cb:done,step:0,beh,ah,last:performance.now()};
+ G.picking=true;psgBuild();show('#psg');sfx('fight');try{ti.focus()}catch(e){}requestAnimationFrame(psgFrame)}
+function psgBuild(){const P=PSG;$('#psgfrom').textContent=`From ${PSG_LANDS[P.act]} to ${PSG_LANDS[P.act+1]}`;
+ $('#psgtxt').innerHTML=[...P.text].map((c,i)=>`<span data-i="${i}">${c===' '?' ':c.replace(/[<>&]/g,'')}</span>`).join('');
+ P.spans=[...$('#psgtxt').children];$('#psgres').hidden=true;$('#psgres').innerHTML='';psgCursor();psgCanvas()}
+function psgCanvas(){const c=$('#psgcv'),w=200,h=96;c.width=w;c.height=h;PSG.g=c.getContext('2d');PSG.g.imageSmoothingEnabled=false}
+function psgCursor(){const P=PSG;for(let n=0;n<P.k&&n<P.idx.length;n++){const s=P.spans[P.idx[n]];if(!s.classList.contains('ok'))s.classList.add('ok')}
+ // punctuation before the cursor counts as passed
+ const ci=P.k<P.idx.length?P.idx[P.k]:P.text.length;for(let i=0;i<ci;i++)P.spans[i].classList.add('ok');P.spans.forEach(s=>s.classList.remove('cur'));if(P.k<P.idx.length){const s=P.spans[ci];s.classList.add('cur');const box=$('#psgtxt'),lh=parseFloat(getComputedStyle(box).lineHeight)||26;const top=s.offsetTop-box.offsetTop;if(top-box.scrollTop>lh*1.2||top<box.scrollTop)box.scrollTop=Math.max(0,top-lh)}}
+function psgKey(ch){const P=PSG;if(!P||P.done||P.fin)return;ch=(ch||'').toLowerCase();if(!/^[a-z ]$/.test(ch))return;const want=P.text[P.idx[P.k]].toLowerCase();
+ if(ch===want){P.k++;P.step++;if(P.step%4===0)sfx('step');if(P.k>=P.idx.length)psgEnd('escaped');else psgCursor()}
+ else{if(ch===' '&&want!==' ')return;P.typos++;P.h+=2;P.stumble=.28;const s=P.spans[P.idx[P.k]];s.classList.remove('bad');void s.offsetWidth;s.classList.add('bad');snd(150,.06,'square',.03);buzz&&buzz(15)}}
+function psgFrame(now){const P=PSG;if(!P||P.done)return;let dt=Math.min(.05,(now-P.last)/1000);P.last=now;if(document.hidden||paused)dt=0;
+ if(!P.fin){P.t+=dt;if(P.go>0)P.go-=dt;else P.h+=P.rate*dt;if(P.stumble>0)P.stumble-=dt;if(P.h>=P.k&&P.k<P.idx.length)psgEnd('caught')}
+ psgDraw(now/1000);psgStrip();requestAnimationFrame(psgFrame)}
+function psgStrip(){const P=PSG,L=P.idx.length,hp=Math.max(0,P.h)/L,kp=P.k/L;$('#psghero').style.left=(kp*100)+'%';$('#psghorde').style.left=(Math.min(kp,hp)*100)+'%';$('#psgfill').style.width=(Math.max(0,P.h)/L*100)+'%'}
+// --- drawing: two lands blending as you run, the hero, the horde
+function psgLand(g,li,off,a,T){if(a<=0)return;g.globalAlpha=a;const L=PLAND[li],W=200;
+ const far=(x0,step,fn)=>{for(let x=-((off*.35)%step)-step;x<W+step;x+=step){const n=Math.floor((x+off*.35)/step);fn(x,n)}};
+ const near=(x0,step,fn)=>{for(let x=-((off*.75)%step)-step;x<W+step;x+=step){const n=Math.floor((x+off*.75)/step);fn(x,n)}};
+ const r=n=>((Math.sin(n*12.9898)*43758.5453)%1+1)%1;
+ g.fillStyle=L.far;
+ if(li===0){far(0,34,(x,n)=>{const h=10+r(n)*10;g.fillRect(x,70-h,3,h);g.fillRect(x-3,70-h+3,9,2)});g.fillStyle=L.sil;near(0,26,(x,n)=>{const h=7+r(n+7)*6;g.fillRect(x,76-h,8,h);g.fillRect(x+1,76-h-1,6,1)})}
+ if(li===1){far(0,22,(x,n)=>{const h=14+r(n)*14;g.fillRect(x,72-h,2,h);g.fillRect(x+2,72-h+4,5,1);g.fillRect(x-3,72-h+8,4,1)});g.fillStyle=L.sil;near(0,6,(x,n)=>{const h=4+r(n+3)*9;g.fillRect(x,77-h,1,h)})}
+ if(li===2){far(0,40,(x,n)=>{g.fillRect(x,30,6,44);g.fillRect(x+34,30,6,44);g.fillRect(x,26,40,6);g.fillStyle=L.sil;g.fillRect(x+12,44,3,2);g.fillRect(x+22,52,3,2);g.fillStyle=L.far});g.fillStyle=L.sil;near(0,30,(x,n)=>{if(r(n)<.5){g.fillRect(x,72,5,4);g.fillRect(x+1,71,3,1)}});far(0,40,(x,n)=>{const fl=.7+.3*Math.sin(T*9+n);g.fillStyle=`rgba(255,170,70,${.18*fl})`;g.fillRect(x+15,34,10,10);g.fillStyle='#ffb84a';g.fillRect(x+19,37,2,2);g.fillStyle='#2a1a10';g.fillRect(x+19,39,2,4)})}
+ if(li===3){far(0,46,(x,n)=>{g.fillRect(x+16,18,10,56);g.fillRect(x+19,10,4,8);g.fillRect(x+20,6,2,4);const gl=['#c0506a','#5070c8','#c8a050'][((n%3)+3)%3];g.fillStyle=gl;g.fillRect(x+19,30,4,8);g.fillStyle='rgba(255,220,180,.08)';g.fillRect(x+15,26,12,16);g.fillStyle=L.far});g.fillStyle=L.sil;near(0,24,(x,n)=>{g.fillRect(x,64,4,12);g.fillRect(x+1,62,2,2)})}
+ if(li===4){far(0,18,(x,n)=>{const h=12+r(n)*22;for(let k=0;k<h;k++)g.fillRect(x+Math.round(k*.12),74-k,Math.max(1,5-k*5/h),1)});g.fillStyle=L.sil;near(0,9,(x,n)=>{const h=3+r(n)*6;g.fillRect(x,77-h,3,h)});for(let i=0;i<10;i++){const x=(r(i)*W+T*14*(1+r(i+5)))%W,y=70-((T*18+r(i+9)*70)%70);g.fillStyle=i%2?'#ff9a3a':'#ffd06a';g.fillRect(x,y,1,1)}}
+ g.globalAlpha=1}
+function psgDraw(T){const P=PSG,g=P.g,W=200,H=96,L=P.idx.length,f=Math.max(0,Math.min(1,(P.k/L-.2)/.6)),e=f*f*(3-2*f),A=PLAND[P.act],B=PLAND[P.act+1],off=P.k*3.2+T*3;
+ const sky=g.createLinearGradient(0,0,0,76);sky.addColorStop(0,psgHex(A.sky[0],B.sky[0],e));sky.addColorStop(1,psgHex(A.sky[1],B.sky[1],e));g.fillStyle=sky;g.fillRect(0,0,W,H);
+ if(P.act===0&&e<1){g.globalAlpha=1-e;g.fillStyle='#d8c8b0';g.fillRect(150,12,10,10);g.fillRect(149,13,12,8);g.globalAlpha=1}
+ psgLand(g,P.act,off,1-e,T);psgLand(g,P.act+1,off,e,T);
+ g.fillStyle=psgHex(A.gr,B.gr,e);g.fillRect(0,76,W,20);g.fillStyle=psgHex(A.gr2,B.gr2,e);for(let x=-(off%12);x<W;x+=12)g.fillRect(x,76,6,1);for(let x=-(off*1.4%17);x<W;x+=17)g.fillRect(x,82+(x|0)%5,2,1);
+ // the horde, and the dark it brings
+ const hx=124-(P.k-Math.max(P.h,-30))*2.3,fog=g.createLinearGradient(0,0,Math.max(10,hx+16),0);fog.addColorStop(0,'rgba(20,0,4,.92)');fog.addColorStop(1,'rgba(20,0,4,0)');g.fillStyle=fog;g.fillRect(0,0,Math.max(10,hx+16),H);
+ const hk=PHORDE[P.act];for(let i=0;i<6;i++){const im=beastSpr(hk[i%hk.length]);if(!im)continue;const x=hx-i*9-(i%2)*4,bob=Math.abs(Math.sin(T*9+i*1.7))*2,s=18/Math.max(im.height,1),w=im.width*s,h2=im.height*s;g.drawImage(im,Math.round(x-w/2),Math.round(77-h2-bob-(i%3)),Math.round(w),Math.round(h2))}
+ // the hero, running
+ const hi=SP.knight||heroSprite(META.hero||'knight');if(hi){const s=24/hi.height,w=hi.width*s,h2=hi.height*s,run=P.fin==='caught'?0:Math.abs(Math.sin(T*11))*2.2,sh=P.stumble>0?(Math.random()-.5)*3:0;g.save();g.translate(130+sh,77);if(P.fin!=='caught')g.rotate(.06);g.drawImage(hi,Math.round(-w/2),Math.round(-h2-run),Math.round(w),Math.round(h2));if(P.stumble>0&&hi.red){g.globalAlpha=.35;g.drawImage(hi.red,Math.round(-w/2),Math.round(-h2-run),Math.round(w),Math.round(h2));g.globalAlpha=1}g.restore();if(!P.fin&&Math.floor(T*11)%2===0){g.fillStyle='rgba(200,190,170,.35)';g.fillRect(120-((T*30)%8),75,2,1)}}
+ if(P.go>0&&!P.fin){g.fillStyle=`rgba(255,240,210,${Math.min(1,P.go)})`;g.font='bold 9px "BW UI",monospace';g.textAlign='center';g.fillText(P.go>.6?'They are coming':'Run',100,40);g.textAlign='left'}
+ const vg=g.createRadialGradient(100,50,30,100,50,120);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vg;g.fillRect(0,0,W,H)}
+
+// ===== The Passage: outcomes, the hook between acts, input, and the Chronicle =====
+const PBOON=[
+ {n:'One more heart',d:'Gain a heart, and keep it.',ok:()=>G.max<10,f:()=>{G.max++;G.hearts++}},
+ {n:'Mended',d:'Restore every heart.',ok:()=>G.hearts<G.max,f:()=>{G.hearts=G.max}},
+ {n:'A charge',d:'Gain a special attack charge.',ok:()=>G.smites<G.smiteCap,f:()=>{G.smites++}},
+ {n:'Their souls',d:'40 more souls when this run ends.',f:()=>{G.sW=(G.sW||0)+40}},
+ {n:'Coin from the dead',d:'Take 60 gold.',f:()=>{gainGold(60)}}];
+function psgEnd(how){const P=PSG;if(P.fin)return;const margin=P.k-P.h,clean=how==='escaped'&&P.typos<=4&&margin>=14;P.fin=how==='caught'?'caught':clean?'clean':'scraped';
+ // record what the monk wrote, for the Chronicle
+ META.chron=META.chron||{};let fresh=0;for(const id of P.ids){if(!META.chron[id]){META.chron[id]=Date.now();fresh++}}saveMeta();
+ const R=$('#psgres');let h='';const tail=fresh?`<p class="psgnew">${fresh===1?'A new page':'New pages'} in the Chronicle.</p>`:'';
+ if(P.fin==='clean'){sfx('clear');const pool=PBOON.filter(b=>!b.ok||b.ok()).sort(()=>Math.random()-.5).slice(0,2);P.pool=pool;
+  h=`<h2>You outran them.</h2><p class="small">${P.typos?P.typos+' stumble'+(P.typos>1?'s':''):'Not a single stumble'}. Choose a boon for the road.</p><div class="psgb">${pool.map((b,i)=>`<button class="upc" data-pb="${i}"><div><b>${b.n}</b><span>${b.d}</span></div></button>`).join('')}</div>${tail}`}
+ else if(P.fin==='scraped'){sfx('coins');gainGold(20,true);h=`<h2>You made it, barely.</h2><p class="small">The dead dropped a little gold in the chase: +20 gold.</p>${tail}<button class="big" data-pgo="1">Walk on</button>`}
+ else{sfx('hurt');setTimeout(()=>sfx('curse'),350);G.hearts=Math.max(1,G.hearts-1);const cs=CURSES.filter(c=>c.id!=='pact'&&(!c.ok||c.ok()));let cl='';if(cs.length){const c=cs[Math.random()*cs.length|0];c.f();G.curses=(G.curses||0)+1;if(G.curses>=3)deed('cursed');cl=`<p class="psgcurse"><b>${c.n}.</b> ${c.d}</p>`}
+  h=`<h2>They caught you.</h2><p class="small">You lose a heart, and something follows you out.</p>${cl}${tail}<button class="big" data-pgo="1">Walk on</button>`}
+ R.innerHTML=h;R.hidden=false;hud()}
+function psgClose(){const P=PSG;if(!P)return;P.done=true;PSG=null;G.picking=false;show('');P.cb&&P.cb()}
+$('#psgres')&&0;
+document.body.insertAdjacentHTML('beforeend',`<div id="psg" class="ov"><div class="psgw"><p class="kick" id="psgfrom"></p><div class="psgcvw"><canvas id="psgcv"></canvas></div><div class="psgstrip"><i id="psgfill"></i><b id="psghorde"></b><b id="psghero"></b></div><div id="psgtxt" class="psgtxt"></div><p class="psghint">Type the words to run. Punctuation is skipped.</p><div id="psgres" class="psgres" hidden></div></div></div>`);
+$('#psg').addEventListener('click',e=>{const b=e.target.closest('[data-pb],[data-pgo]');if(!b){if(PSG&&!PSG.fin)try{ti.focus()}catch(x){}return}
+ if(b.dataset.pb!=null){const u=PSG.pool[+b.dataset.pb];u.f();hud();sfx('pick');toast(u.n)}psgClose()});
+// typing: every route into type() goes to the passage while it runs
+{const _t=type;type=function(ch){if(psgOn()){psgKey(ch);return}return _t.apply(this,arguments)}}
+document.addEventListener('keydown',e=>{if(!psgOn()||e.target===ti)return;const k=e.key.toLowerCase();if(/^[a-z ]$/.test(k)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();psgKey(k)}},true);
+// the keeper you just felled
+{const _pe=prEv;prEv=function(k,v){if(k==='boss'&&G&&v&&PFR.behind[v])G.lastKeeper=v;return _pe.apply(this,arguments)}}
+// between acts: after each keeper, before the next land
+{const _an=afterNode;afterNode=function(){const m=G&&G.map;if(G&&!G.endless&&!G.daily&&!G.tut&&!G.zen&&m&&m.pos&&m.pos.r===BR()&&m.act<=3&&!(G.psgDone&&G.psgDone[m.act])){G.psgDone=G.psgDone||{};G.psgDone[m.act]=1;const self=this,args=arguments;G.scene=null;startPassage(m.act,()=>_an.apply(self,args));return}return _an.apply(this,arguments)}}
+// the Chronicle keeps every passage found, with the monk's notes in the margin
+FEAT.passages=()=>Object.keys(META.chron||{}).length>0;
+TABS.chr.splice(3,0,['Passages',()=>renderPassages(),'passages']);
+function renderPassages(){$('#mh').textContent='Passages';const C=META.chron||{},n=Object.keys(C).length;$('#msub').textContent=`What the monk wrote of the roads. ${n} of 39 pages found.`;
+ const frag=(t,id)=>C[id]?`<div class="pfr"><p>${t}</p>${PNOTE[id]?`<small>${PNOTE[id]}</small>`:''}</div>`:'';
+ const grp=(title,list)=>{const b=list.join('');return b?`<h3>${title}</h3>${b}`:''};
+ let out='';
+ out+=grp('The roads',PFR.road.flatMap((r,a)=>r.map((t,i)=>frag(t,'r.'+a+'.'+i))));
+ out+=grp('What was left behind',Object.entries(PFR.behind).flatMap(([k,r])=>r.map((t,i)=>frag(t,'b.'+k+'.'+i))));
+ out+=grp('What waited ahead',Object.entries(PFR.ahead).flatMap(([k,r])=>r.map((t,i)=>frag(t,'a.'+k+'.'+i))));
+ $('#mbody').innerHTML=out||'<p class="small">No pages yet. The monk writes of the roads you survive.</p>'}
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -5026,6 +5186,34 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 #mute,#pz{min-width:34px!important;min-height:30px!important;padding:2px 4px!important;opacity:.8}
 #mute:active,#pz:active{opacity:1;transform:translateY(1px)}
 @media (max-width:360px){.hud{column-gap:7px!important}#wv{font-size:15px!important}#gd,.hud .sc{font-size:14px!important}}
+/* ===== The Passage ===== */
+#psg{background:#050407;place-items:stretch;padding:0}
+#psg .psgw{display:flex;flex-direction:column;gap:8px;width:100%;max-width:560px;margin:0 auto;height:100%;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 12px;box-sizing:border-box}
+#psg .kick{margin:0;text-align:center;color:#9a907a;letter-spacing:.08em}
+#psg .psgcvw{flex:none;width:100%;aspect-ratio:200/96;max-height:40vh;margin:0 auto;display:grid;place-items:center;overflow:hidden;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(220,210,184,.12)}
+#psgcv{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#psg .psgstrip{position:relative;height:6px;border-radius:3px;background:#1a1716;flex:none;margin:2px 6px}
+#psgfill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#3a0a0c,#a0261c)}
+#psghero,#psghorde{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%}
+#psghero{background:#efe4c8;box-shadow:0 0 6px rgba(239,228,200,.8)}
+#psghorde{background:#e0453a;box-shadow:0 0 6px rgba(224,69,58,.8)}
+.psgtxt{flex:none;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:21px;line-height:31px;height:124px;overflow:hidden;color:#5d564c;padding:2px 4px;letter-spacing:.01em;scroll-behavior:smooth}
+.psgtxt span.ok{color:#e8dcc0}
+.psgtxt span.cur{color:#fff6dc;box-shadow:inset 0 -2px 0 #e8c26a;text-shadow:0 0 8px rgba(232,194,106,.6)}
+.psgtxt span.bad{animation:psgbad .3s}
+@keyframes psgbad{0%,100%{color:#fff6dc}40%{color:#ff5a4a;transform:translateY(1px)}}
+#psg .psghint{margin:0;text-align:center;color:#6f685c;font-size:12px}
+.psgres{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:536px;margin:0 auto;padding:16px;border-radius:6px;background:linear-gradient(#1c1922,#121016);box-shadow:inset 0 0 0 1px rgba(220,210,184,.2),0 10px 30px rgba(0,0,0,.7);text-align:center;z-index:2}
+.psgres h2{font-family:"Jacquard",serif;font-size:30px;margin:0 0 4px;color:#efe4c8}
+.psgres .psgb{display:grid;gap:8px;margin-top:10px}
+.psgres .psgcurse{color:#e8857a;margin:8px 0 0}
+.psgres .psgnew{color:#c9aef0;font-size:13px;margin:8px 0 0}
+.psgres .big{margin-top:12px;width:100%}
+#mbody .pfr{margin:0 0 14px;padding-left:10px;border-left:2px solid rgba(220,210,184,.15)}
+#mbody .pfr p{margin:0;font-family:Georgia,serif;font-style:italic;color:#ddd2b8;line-height:1.5}
+#mbody .pfr small{display:block;margin-top:4px;color:#9a8466;font-style:italic;transform:rotate(-.6deg);transform-origin:left}
+#mbody .pfr small::before{content:'— '}
+.psgres .big{background:linear-gradient(#2c2833,#15131a)!important;border:0!important;border-image:none!important;box-shadow:inset 0 0 0 1px rgba(220,210,184,.3),0 4px 12px rgba(0,0,0,.6)!important;color:#e6bf62!important;text-shadow:0 1px 0 #000!important;filter:none!important}
 </style>
 </body>
 </html>
