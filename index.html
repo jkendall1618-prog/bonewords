@@ -4438,6 +4438,59 @@ function gateArt2(){const m=$('#menu');if(!m)return;
 {const _sh=show;show=function(id){_sh(id);requestAnimationFrame(()=>{try{gateArt2()}catch(e){}})}}
 $('#own')&&$('#own').addEventListener('input',()=>setTimeout(()=>{try{gateUI()}catch(e){}},50));
 
+// ===== Tutorial, "The first night" (Dec 15): five quick beats inside your first real run. Short hints next to the thing they're about; time slows when a new move is needed; every success answers at once. =====
+function tutHint(text,anchor,e){G.th={text,anchor,e,t0:performance.now()}}
+function tutPraise(w){G.big=w;G.bigT=.85;sfx('deed')}
+function tutSpawnN(list,slow){return list.map(([w,l,z])=>tutSpawn('skel',l,z,w,slow))}
+tutGo=function(n){const T=G.tut;T.s=n;T.t=0;T.done=0;G.tslow=1;$('#tutt').innerHTML='';
+ if(n===0){const e=tutSpawn('skel',4,.62,'grave',.32);tutHint('Type its word','enemy',e)}
+ if(n===1){tutSpawnN([['bone',2,.78],['ash',4,.86],['dusk',6,.82]],.42);tutHint('Three at once. Any order.','top')}
+ if(n===2){G.waveParried=false;const e=tutSpawn('skel',4,.2,'wrath',.9);e.tlock=true;T.pe=e;tutHint('It’s coming…','enemy',e)}
+ if(n===3){G.smites=Math.max(1,G.smites||0);T.sm=G.smites;T.used=0;hud();tutSpawnN([['rot',1,.6],['fang',3,.64],['dirge',5,.58],['moan',7,.66],['bile',8,.62]],.45);tutHint('A horde. Your special is ready…','top')}
+ if(n===4){G.th=null;document.body.classList.add('tutor');G.lastGold=10;T.offered=1;let tl=$('#tutline');if(!tl){document.body.insertAdjacentHTML('beforeend','<div id="tutline"></div>');tl=$('#tutline')}tl.textContent='Pick a blessing. It lasts all run.';tl.hidden=false;offer()}};
+tutTick=function(dt){const T=G.tut;if(!T)return;G.toSpawn=0;G.queue=[];if(G.hearts<G.max){G.hearts=G.max;hud()}T.t+=dt;const alive=G.enemies.some(e=>!e.dead);
+ if(T.s<0){G.enemies.length=0;G.bannerT=0;if(T.t>.5)tutGo(0);return}
+ // strike: hint follows the word, and cheers you on once you start
+ if(T.s===0){if(G.buf&&G.th&&G.th.text!=='Keep going')G.th.text='Keep going';if(!alive){if(!T.done){T.done=1;T.t=0;G.th=null;tutPraise('Struck!')}else if(T.t>.75)tutGo(1)}}
+ else if(T.s===1){if(G.th&&G.enemies.filter(e=>!e.dead).length<3)G.th=null;if(!alive){if(!T.done){T.done=1;T.t=0;tutPraise('Clean!')}else if(T.t>.7)tutGo(2)}}
+ // parry: when the blow winds up, time nearly stops until you type the red word
+ else if(T.s===2){const e=T.pe;
+  if(G.parry&&!G.waveParried){G.tslow=.1;if(!G.th||G.th.anchor!=='parry')tutHint('Block! Type the red word','parry')}
+  if(G.waveParried&&!T.pd){T.pd=1;G.tslow=1;e.tlock=false;tutPraise('Blocked!');setTimeout(()=>{if(G&&G.tut&&!e.dead)tutHint('Now strike it','enemy',e)},450)}
+  if(!alive){if(!T.done){T.done=1;T.t=0;G.th=null}else if(T.t>.6)tutGo(3)}
+  // if it somehow died unparried, bring another straight in
+  if(e.dead&&!T.pd&&T.t>.3){T.s=-2;tutGo(2)}}
+ // special: once they close in, time slows and the button glows
+ else if(T.s===3){if(!T.used&&T.t>.9){G.tslow=.12;document.body.classList.add('tutsm');if(!G.th||G.th.anchor!=='smite')tutHint(matchMedia('(pointer:fine)').matches?'Unleash it! Press Enter':'Unleash it! Tap here','smite')}
+  if((G.smites||0)<T.sm&&!T.used){T.used=1;G.tslow=1;document.body.classList.remove('tutsm');G.th=null;tutPraise('Devastating!');setTimeout(()=>{if(G&&G.tut&&G.enemies.some(e=>!e.dead))tutHint('Finish them','top')},500)}
+  if(!alive){if(!T.used){G.smites=Math.max(1,G.smites);tutSpawnN([['rot',2,.66],['fang',4,.7],['moan',6,.64]],.45)}else if(!T.done){T.done=1;T.t=0;G.th=null}else if(T.t>.7)tutGo(4)}}};
+// time slows for a new move
+{const _u=update;update=function(dt){return _u.call(this,G&&G.tut&&G.tslow?dt*G.tslow:dt)}}
+// the hint: a small bubble that points at what it's about
+{const _dc=drawCoach;drawCoach=function(){_dc();const h=G&&G.tut&&G.th;if(!h)return;
+ if(G.tslow<1){const g=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,0,4,.6)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ const age=(performance.now()-h.t0)/1000,a=Math.min(1,age*6),bob=Math.sin(age*5)*2;
+ let ax=W/2,ay=H*.16,dir=0;
+ const lb=o=>TLR.get(o);
+ if(h.anchor==='enemy'&&h.e){const r=!h.e.dead&&lb(h.e);if(r){ax=r.x+r.w/2;ay=r.y;dir=1}else return}
+ if(h.anchor==='parry'&&G.parry){const r=lb(G.parry);if(r){ax=r.x+r.w/2;ay=r.y;dir=1}}
+ if(h.anchor==='smite'){const b=$('#smb'),c=$('#cv');if(b&&!b.hidden){const rb=b.getBoundingClientRect(),rc=c.getBoundingClientRect(),k=W/rc.width;ax=(rb.left+rb.width/2-rc.left)*k;ay=(rb.top-rc.top)*k;dir=1}}
+ const fs=Math.max(15,Math.min(19,W*.045));cx.font=`700 ${fs}px "BW UI",monospace`;const tw=cx.measureText(h.text).width,bw=tw+26,bh=fs+16;
+ let bx=Math.max(8,Math.min(W-bw-8,ax-bw/2)),by=dir?ay-bh-14+bob:ay+bob;
+ cx.globalAlpha=a;cx.fillStyle='rgba(20,12,8,.94)';rr(bx,by,bw,bh,6);cx.fill();cx.lineWidth=2;cx.strokeStyle='#e8c26a';cx.stroke();
+ if(dir){const px=Math.max(bx+12,Math.min(bx+bw-12,ax));cx.fillStyle='#e8c26a';cx.beginPath();cx.moveTo(px-7,by+bh);cx.lineTo(px+7,by+bh);cx.lineTo(px,by+bh+9);cx.closePath();cx.fill()}
+ cx.fillStyle='#fff3d6';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(h.text,bx+bw/2,by+bh/2+1);cx.textAlign='left';cx.globalAlpha=1}}
+// hide the locked foe's word until you've parried, so the red word is the only thing to type
+const TLR=new Map();
+{const _lb=label;label=function(L,placed){if(G&&G.tut&&L.o&&L.o.tlock&&!G.waveParried)return{x:-999,y:-999,w:0,h:0};const r=_lb(L,placed);if(G&&G.tut&&L.o&&r)TLR.set(L.o,{x:r.x,y:r.y,w:r.w,h:r.h});return r}}
+// the end: no certificate, no tour. You're simply on the road.
+{const _to=toast;toast=function(m){if(G&&G.tut)return;return _to.apply(this,arguments)}}
+tutEnd=function(skip){if(G){G.tut=null;G.th=null;G.tslow=1}document.body.classList.remove('tutor','tutsm');$('#tutb').hidden=true;if($('#tutline'))$('#tutline').hidden=true;META.tut=1;META.tutAsked=1;saveMeta();if(skip){toMenu();return}
+ afterNode();setTimeout(()=>{if(G&&!G.over)toast('Choose your path. The rest you’ll learn on the road.')},500)};
+{const _st=startTut;startTut=function(){_st();G.bannerT=0;G.banner='';G.sub='';G.th=null;G.tslow=1;$('#tutt').innerHTML='';$('#tutb').hidden=false}}
+// first launch goes straight in
+$('#tnew').addEventListener('click',e=>{if(!META.tut&&!META.tutAsked&&!loadRun()){e.stopImmediatePropagation();unlock();clearRun();startTut()}},true);
+
 }
 </script>
 <style>/* progression: mastery, contracts, soul sinks */
@@ -4881,6 +4934,15 @@ body.uis #smb,body.uis #trb{zoom:var(--uisc)}
 #tabbar button.on::after{bottom:-4px!important;width:4px!important;height:4px!important;margin-left:-2px!important;border-radius:50%;background:#ffcf7a!important;box-shadow:0 0 6px 2px rgba(255,170,70,.6)!important}
 #tabbar button{color:#8d8470!important}
 #tabbar button.on{color:#efe2c0!important}
+/* tutorial: a slim bar with only a skip link during battle; a short line on the blessing screen */
+#tutb{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;left:auto!important;right:8px!important;top:calc(var(--hudh,44px) + 6px)!important;width:auto!important;max-width:none!important;pointer-events:none;justify-content:flex-end}
+#tutb p:empty{display:none}
+#tutb p{position:fixed;left:16px;right:16px;top:14px;text-align:center;white-space:normal!important;background:rgba(20,12,8,.94);border:2px solid #e8c26a;border-radius:6px;padding:8px 14px;color:#fff3d6;font-weight:700;z-index:30;pointer-events:none}
+#tutb .mini{pointer-events:auto;background:rgba(0,0,0,.45)!important;border:1px solid rgba(220,210,184,.25)!important;color:#b8ae94!important;font-size:11px!important;padding:3px 9px!important;border-radius:4px;box-shadow:none!important}
+body.tutsm #smb{animation:smglow .7s ease-in-out infinite alternate;z-index:5}
+@keyframes smglow{from{box-shadow:0 0 0 2px #e8c26a,0 0 10px 2px rgba(232,194,106,.5);transform:scale(1)}to{box-shadow:0 0 0 3px #ffe08a,0 0 22px 6px rgba(255,200,100,.7);transform:scale(1.08)}}
+#tutline{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);box-sizing:border-box;background:rgba(20,12,8,.94);border:2px solid #e8c26a;border-radius:6px;padding:8px 14px;color:#fff3d6;font-weight:700;text-align:center;pointer-events:none;white-space:nowrap}
+#tutline[hidden]{display:none}
 </style>
 </body>
 </html>
