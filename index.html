@@ -4568,7 +4568,7 @@ function sdFinish(c,ol='#0a080c'){const g=c.getContext('2d'),W=c.width,H=c.heigh
  const oc=[parseInt(ol.slice(1,3),16),parseInt(ol.slice(3,5),16),parseInt(ol.slice(5,7),16)];for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(a(x,y))continue;if(a(x-1,y)||a(x+1,y)||a(x,y-1)||a(x,y+1)){const i=(y*W+x)*4;out[i]=oc[0];out[i+1]=oc[1];out[i+2]=oc[2];out[i+3]=255}}
  d.data.set(out);g.putImageData(d,0,0);return c}
 // the run: hip, two legs half a cycle apart, arms swinging against them
-function sdPose(f,amp=1,lean=2,hipY=27){const ph=f/6*Math.PI*2,leg=p=>{const a=.62*amp*Math.cos(p),sw=Math.sin(p)>0,k=sw?1.05*amp:.18;const hx=13,hy=hipY,kx=hx+Math.sin(a)*7,ky=hy+Math.cos(a)*7,sa=a-k,fx=kx+Math.sin(sa)*7.5,fy=ky+Math.cos(sa)*7.5;return{hx,hy,kx,ky,fx,fy:Math.min(fy,SIDE_H-3)}};
+function sdPose(f,amp=1,lean=2,hipY=27){if(SD_STILL)amp=0;const ph=f/6*Math.PI*2,leg=p=>{const a=.62*amp*Math.cos(p),sw=Math.sin(p)>0,k=sw?1.05*amp:.18;const hx=13,hy=hipY,kx=hx+Math.sin(a)*7,ky=hy+Math.cos(a)*7,sa=a-k,fx=kx+Math.sin(sa)*7.5,fy=ky+Math.cos(sa)*7.5;return{hx,hy,kx,ky,fx,fy:Math.min(fy,SIDE_H-3)}};
  const bob=Math.abs(Math.sin(ph))*-1.2*amp;const A=leg(ph),B=leg(ph+Math.PI),sh={x:13+lean,y:hipY-10+bob},arm=p=>{const a=-.7*amp*Math.cos(p),ex=sh.x+Math.sin(a)*5,ey=sh.y+Math.cos(a)*5,b=a+(.9),hx=ex+Math.sin(b)*4.5,hy=ey+Math.cos(b)*4.5;return{ex,ey,hx,hy}};
  for(const L of[A,B]){L.hy+=bob;L.ky+=bob*.5}return{A,B,sh,bob,head:{x:sh.x+2,y:sh.y-5},armF:arm(ph+Math.PI),armB:arm(ph),hip:{x:13,y:hipY+bob}}}
 function sdLeg(g,L,c1,c2,boot){sdLine(g,L.hx,L.hy,L.kx,L.ky,c1,3);sdLine(g,L.kx,L.ky,L.fx,L.fy,c2||c1,2);if(boot)sdRect(g,L.fx-1,L.fy-1,4,2,boot)}
@@ -4638,13 +4638,13 @@ function sdFlyer(kind,f){const c=sideCanvas(),g=c.getContext('2d');const up=f%2=
  const b='#4a2e24',d='#2e1a14';sdRect(g,12,y,8,5,b);sdRect(g,19,y-1,4,4,b);sdRect(g,20,y-3,1,2,b);sdRect(g,22,y-3,1,2,b);sdRect(g,21,y,1,1,'#ff4a3a');
  if(up)sdPoly(g,[[13,y],[6,y-9],[10,y-7],[14,y-10],[18,y]],d);else sdPoly(g,[[13,y+4],[5,y+11],[10,y+8],[14,y+12],[18,y+4]],d);return sdFinish(c)}
 function sideRim(im){if(im.rim)return im.rim;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffd9a0';g.fillRect(0,0,c.width,c.height);return im.rim=c}
-function sideSpr(id,f){const k=id+f;if(SIDEC[k])return SIDEC[k];let c;
+let SD_STILL=0;function sideSpr(id,f){const k=id+f;if(SIDEC[k])return SIDEC[k];let c;SD_STILL=f==='s';if(SD_STILL)f=0;
  if(id==='bat'||id==='crow')c=sdFlyer(id,f);
  else{c=sideCanvas();const g=c.getContext('2d'),hero=!!SDH[id],float=id==='ghost'||id==='choir',hunch=id==='drowned'||id==='penitent'||id==='gargoyle';
   const P=float?sdPose(f,.25,3,25+Math.round(Math.sin(f/6*Math.PI*2)*1.5)):sdPose(f,id==='drowned'?.65:id==='imp'?1.1:1,hunch?4:2,id==='imp'?31:27);
   if(id==='imp'){const hop=Math.abs(Math.sin(f/6*Math.PI*2))*3;for(const o of[P.A,P.B]){o.hy-=hop;o.ky-=hop;o.fy-=hop}P.sh.y-=hop;P.head.y-=hop;P.hip.y-=hop;for(const a of[P.armF,P.armB]){a.ey-=hop;a.hy-=hop}}
   (SDH[id]||SDE[id]||SDE.skel)(g,P,f);sdFinish(c)}
- return SIDEC[k]=c}
+ SD_STILL=0;return SIDEC[k]=c}
 
 // ===== The Passage, lore (Dec 15): the monk's account of each road. Three fragments make a passage: the keeper behind you, the road, what waits ahead. =====
 const PSG_LANDS=['the graveyard','the bog','the catacombs','the cathedral','hell'];
@@ -4719,31 +4719,10 @@ const PHORDE=[['skel','bat','skel','crow','skel'],['drowned','skel','leech','dro
 function psgHex(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 function psgPick(arr,key){const i=Math.random()*arr.length|0;return[arr[i],key+'.'+i]}
 const prnd=n=>((Math.sin(n*12.9898+78.233)*43758.5453)%1+1)%1;
-function startPassage(act,done){
- const ord=G.bossOrd||KINDS,beh=G.lastKeeper&&PFR.behind[G.lastKeeper]?G.lastKeeper:ord[act]||'lich',ah=act>=3?'king':(ord[act+1]||'giant');
- const f=[psgPick(PFR.behind[beh]||PFR.behind.lich,'b.'+beh),psgPick(PFR.road[act],'r.'+act),psgPick(PFR.ahead[ah],'a.'+ah)];
- const text=f.map(x=>x[0]).join(' ').replace(/\s+/g,' '),idx=[];for(let i=0;i<text.length;i++)if(/[a-z ]/i.test(text[i]))idx.push(i);
- const rate=2.6*((G.d&&G.d.spd)||.92)*(1+.06*act);
- PSG={act,done:false,text,idx,ids:f.map(x=>x[1]),k:0,h:-24,rate,t:0,go:2.7,typos:0,stumble:0,fin:null,cb:done,step:0,beh,ah,last:performance.now(),ph:0,vel:0,kT:[],beat:0,end:0,horde:Array.from({length:11},(_,i)=>({id:PHORDE[act][i%PHORDE[act].length],d:prnd(i*3.1),o:i*7+prnd(i)*9,ph:prnd(i+5)*6}))};
- G.picking=true;psgBuild();show('#psg');psgFit();sfx('horn');try{ti.focus()}catch(e){}requestAnimationFrame(psgFrame)}
 function psgFit(){const vv=window.visualViewport,el=$('#psg');if(!el)return;el.style.height=(vv?vv.height:innerHeight)+'px';el.style.top=(vv?vv.offsetTop:0)+'px';psgCanvas()}
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(psgOn())psgFit()});addEventListener('resize',()=>{if(psgOn())psgFit()});
-function psgBuild(){const P=PSG;$('#psgcard').innerHTML=`<b>The Passage</b><i>from ${PSG_LANDS[P.act]}, to ${PSG_LANDS[P.act+1]}</i>`;$('#psgcard').className='psgcard on';
- $('#psgtxt').innerHTML=[...P.text].map((c,i)=>`<span data-i="${i}">${c===' '?' ':c.replace(/[<>&]/g,'')}</span>`).join('');
- P.spans=[...$('#psgtxt').children];$('#psgres').hidden=true;$('#psgres').innerHTML='';psgCursor()}
 function psgCanvas(){const P=PSG;if(!P)return;const c=$('#psgcv'),r=c.getBoundingClientRect(),AH=150,AW=Math.max(180,Math.round(AH*(r.width||390)/Math.max(1,r.height||300)));if(c.width!==AW||c.height!==AH){c.width=AW;c.height=AH}P.g=c.getContext('2d');P.g.imageSmoothingEnabled=false}
 function psgCursor(){const P=PSG;const ci=P.k<P.idx.length?P.idx[P.k]:P.text.length;for(let i=0;i<ci;i++)P.spans[i].classList.add('ok');P.spans.forEach(s=>s.classList.remove('cur'));if(P.k<P.idx.length){const s=P.spans[ci];s.classList.add('cur');const box=$('#psgtxt'),lh=parseFloat(getComputedStyle(box).lineHeight)||28;const top=s.offsetTop-box.offsetTop;if(top-box.scrollTop>lh*.9||top<box.scrollTop)box.scrollTop=Math.max(0,top)}}
-function psgKey(ch){const P=PSG;if(!P||P.done||P.fin||P.t<1.1)return;ch=(ch||'').toLowerCase();if(!/^[a-z ]$/.test(ch))return;const want=P.text[P.idx[P.k]].toLowerCase();
- if(ch===want){P.k++;P.step++;P.kT.push(P.t);if(P.step%4===0)sfx('step');if(P.k>=P.idx.length)psgEnd('escaped');else psgCursor()}
- else{if(ch===' '&&want!==' ')return;P.typos++;P.h+=2;P.stumble=.3;const s=P.spans[P.idx[P.k]];s.classList.remove('bad');void s.offsetWidth;s.classList.add('bad');snd(150,.06,'square',.03);try{buzz(15)}catch(e){}}}
-function psgFrame(now){const P=PSG;if(!P||P.done)return;let dt=Math.min(.05,(now-P.last)/1000);P.last=now;if(document.hidden||paused)dt=0;
- P.t+=dt;while(P.kT.length&&P.t-P.kT[0]>1.2)P.kT.shift();const tv=P.fin==='caught'?0:P.fin?6:P.kT.length/1.2;P.vel+=(tv-P.vel)*Math.min(1,dt*4);P.ph+=dt*(5+P.vel*2.2);
- if(!P.fin){if(P.go>0)P.go-=dt;else P.h+=P.rate*dt;if(P.stumble>0)P.stumble-=dt;if(P.h>=P.k&&P.k<P.idx.length)psgEnd('caught');
-  const gap=P.k-P.h;if(P.go<=0&&gap<9){P.beat-=dt;if(P.beat<=0){P.beat=.45+gap*.06;sfx('beat')}}}
- else{P.end+=dt;if(P.fin==='caught')P.h+=P.rate*1.6*dt;if(P.end>2.6&&$('#psgres').hidden){$('#psgres').hidden=false}}
- if(P.t>2.3&&$('#psgcard').classList.contains('on')&&!P.fin)$('#psgcard').classList.remove('on');
- if(P.g)psgDraw(P.t);psgLine();requestAnimationFrame(psgFrame)}
-function psgLine(){const P=PSG,L=P.idx.length;$('#psghero').style.left=(P.k/L*100)+'%';$('#psghorde').style.left=(Math.max(0,Math.min(P.k,P.h))/L*100)+'%';$('#psgfill').style.width=(P.k/L*100)+'%'}
 // --- the layers
 function pScroll(g,W,off,step,fn){const s0=Math.floor(off/step)-1;for(let n=s0;n<s0+W/step+3;n++)fn(n*step-off,n)}
 function pFar(g,li,W,H,gy,off){const L=PLAND[li];g.fillStyle=L.far;
@@ -4771,45 +4750,167 @@ function pParticles(g,li,a,W,H,T){if(a<=0)return;const L=PLAND[li];g.save();g.gl
   else if(L.pt==='mote'){x=(r*W+T*5)%W;y=(r2*H*.8+Math.sin(T+i)*6);c='rgba(220,210,255,.55)'}
   else{x=(r*W+T*(10+r2*8))%W;y=(r2*H+T*(6+r*6))%H;c='rgba(200,190,210,.45)'}
   g.fillStyle=c;g.fillRect(x|0,y|0,1,1)}g.restore()}
-function psgDraw(T){const P=PSG,g=P.g,W=g.canvas.width,H=g.canvas.height,L=P.idx.length,f=Math.max(0,Math.min(1,(P.k/L-.15)/.7)),e=f*f*(3-2*f),A=PLAND[P.act],B=PLAND[P.act+1],gy=Math.round(H*.76);
- const dist=P.k*4+T*(P.fin==='caught'?0:2);
- g.save();if(P.stumble>0){g.translate(Math.round((Math.random()-.5)*3),Math.round((Math.random()-.5)*2))}
- // sky
- const sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,psgHex(A.sky[0],B.sky[0],e));sk.addColorStop(.6,psgHex(A.sky[1],B.sky[1],e));sk.addColorStop(1,psgHex(A.sky[2],B.sky[2],e));g.fillStyle=sk;g.fillRect(-4,-4,W+8,H+8);
- // moon and its rays
- const mo=A.moon*(1-e)+B.moon*e;if(mo>0){const mx=W*.78-dist*.01,my=H*.2;g.save();g.globalCompositeOperation='lighter';const hg=g.createRadialGradient(mx,my,0,mx,my,60);hg.addColorStop(0,`rgba(220,200,230,${.28*mo})`);hg.addColorStop(1,'rgba(220,200,230,0)');g.fillStyle=hg;g.fillRect(mx-60,my-60,120,120);
-  for(let i=0;i<4;i++){const a=.05*mo*(1+.4*Math.sin(T*.6+i*2));g.fillStyle=`rgba(230,215,240,${a})`;g.beginPath();g.moveTo(mx-6+i*4,my);g.lineTo(mx-90-i*30,gy);g.lineTo(mx-60-i*30+i*8,gy);g.closePath();g.fill()}
-  g.restore();g.fillStyle=`rgba(235,225,210,${mo})`;g.beginPath();g.arc(mx,my,9,0,Math.PI*2);g.fill();g.fillStyle=`rgba(200,190,180,${mo*.5})`;g.fillRect(mx-3,my-2,3,2);g.fillRect(mx+2,my+3,2,2)}
- // far country, fog, near land (both lands, crossfading)
- for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a;pFar(g,li,W,H,gy,dist*.18);g.globalAlpha=1}
- for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a*.9;g.fillStyle=PLAND[li].fog;for(let i=0;i<3;i++){const fx=((i*170-dist*.3-T*4)%(W+200)+W+200)%(W+200)-100;g.beginPath();g.ellipse(fx,gy-10-i*6,110,9,0,0,Math.PI*2);g.fill()}g.globalAlpha=1}
- for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a;pMid(g,li,W,H,gy,dist*.5,T);g.globalAlpha=1}
- // ground
- const gg=g.createLinearGradient(0,gy,0,H);gg.addColorStop(0,psgHex(A.gr[0],B.gr[0],e));gg.addColorStop(1,psgHex(A.gr[1],B.gr[1],e));g.fillStyle=gg;g.fillRect(-4,gy,W+8,H-gy+4);
- g.fillStyle='rgba(255,255,255,.05)';pScroll(g,W,dist,13,(x,n)=>{g.fillRect(x,gy+2+(n%4),3+(n%3),1)});g.fillStyle='rgba(0,0,0,.25)';pScroll(g,W,dist*1.2,9,(x,n)=>{g.fillRect(x,gy+8+(n%7)*2,2,1)});
- // the hero's lantern
- const hx=Math.round(W*.6+Math.min(10,P.vel*1.2)+(P.fin&&P.fin!=='caught'?P.end*60:0)),lg=g.createRadialGradient(hx,gy-10,0,hx,gy-10,48);g.save();g.globalCompositeOperation='lighter';lg.addColorStop(0,'rgba(255,190,110,.42)');lg.addColorStop(.5,'rgba(255,150,70,.10)');lg.addColorStop(1,'rgba(255,150,70,0)');g.fillStyle=lg;g.fillRect(hx-50,gy-60,100,80);g.restore();
- // the dead, coming out of the dark
- const ppc=W*.012,front=hx-(P.k-P.h)*ppc,dk=g.createLinearGradient(0,0,Math.max(20,front+30),0);dk.addColorStop(0,'rgba(6,0,2,.96)');dk.addColorStop(.7,'rgba(16,0,4,.55)');dk.addColorStop(1,'rgba(16,0,4,0)');g.fillStyle=dk;g.fillRect(-4,-4,Math.max(20,front+34),H+8);
- const hs=[...P.horde].sort((a,b)=>a.d-b.d);for(const m of hs){const s=(H*.2)/SIDE_H*(.78+m.d*.35),x=front-m.o*(.8+m.d*.4),y=gy+2-(1-m.d)*5,fr=Math.floor(P.ph*1.05+m.ph)%6,im=sideSpr(m.id,fr),w=SIDE_W*s,h=SIDE_H*s;if(x<-w)continue;g.globalAlpha=.55+m.d*.45;g.drawImage(im,Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));g.globalAlpha=1}
- // the hero
- {const s=(H*.27)/SIDE_H,fr=Math.floor(P.ph)%6,im=sideSpr(SDH[G.hero]?G.hero:'knight',P.fin==='caught'?0:fr),w=SIDE_W*s,h=SIDE_H*s;{const X=Math.round(hx-w/2),Y=Math.round(gy+2-h),ws=Math.round(w),hs=Math.round(h),u=Math.max(1,Math.round(s));g.globalAlpha=.55;g.drawImage(sideRim(im),X+u,Y-u,ws,hs);g.globalAlpha=.3;g.drawImage(sideRim(im),X-u,Y,ws,hs);g.globalAlpha=1;g.drawImage(im,X,Y,ws,hs)}
-  if(P.stumble>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,P.stumble*3)*.5;g.drawImage(im.red||im,Math.round(hx-w/2),Math.round(gy+2-h),Math.round(w),Math.round(h));g.restore()}
-  if(P.vel>1&&!P.fin&&Math.floor(T*12)%2===0){g.fillStyle='rgba(200,190,170,.35)';g.fillRect(hx-w*.3-(T*40%6),gy-1,2,1)}}
- // things passing in front of the camera
- for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a;pFg(g,li,W,H,gy,dist*1.9);g.globalAlpha=1}
- pParticles(g,P.act,1-e,W,H,T);pParticles(g,P.act+1,e,W,H,T);
- // grade, danger, grain, vignette, letterbox
- g.fillStyle=e<.5?A.tint:B.tint;g.fillRect(-4,-4,W+8,H+8);
+// --- events on the road: two obstacles, a fork, and the keeper's echo
+const POBS=[[{w:'vault',k:'stone'},{w:'wade',k:'water'}],[{w:'stoop',k:'arch'},{w:'crawl',k:'arch'}],[{w:'dive',k:'gate'},{w:'duck',k:'beam'}],[{w:'leap',k:'chasm'},{w:'climb',k:'stone'}]];
+const PFORK=[[{w:'causeway',d:'Stone underfoot. The dead are slow on stone.',fx:'slow'},{w:'reeds',d:'Shorter. Something else lives in there.',fx:'short'}],
+ [{w:'ossuary',d:'The long way, past the bones. They will not follow you in.',fx:'slow'},{w:'drain',d:'Straight down the drain. Quick, and dark.',fx:'short'}],
+ [{w:'nave',d:'Down the nave, between the pews. Holy ground, still.',fx:'slow'},{w:'belfry',d:'Up through the belfry. Faster, if the stair holds.',fx:'short'}],
+ [{w:'stair',d:'The procession stair. The dead must climb it too.',fx:'slow'},{w:'chasm',d:'Over the chasm. Shorter. Do not look down.',fx:'short'}]];
+const SEALL={lich:'By seven jars, and the one left empty.',banshee:'By the voice that waited.',dragon:'By old bones, twice laid down.',giant:'By a door that keeps no one.'};
+function pS(f){if(muted||!BWA.ready||!AC)return;try{f(AC.currentTime,BWA.sfx)}catch(e){}}
+function psgNearSpace(P,frac){const L=P.idx.length,want=Math.round(L*frac);let best=-1,bd=1e9;for(let k=4;k<L-4;k++){if(P.text[P.idx[k]]===' '&&Math.abs(k-want)<bd){bd=Math.abs(k-want);best=k}}return best}
+function sideTint(im,col){im.tint=im.tint||{};if(im.tint[col])return im.tint[col];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return im.tint[col]=c}
+function startPassage(act,done,mode){
+ const ord=G.bossOrd||KINDS,seal=mode==='seal';let text,ids=[],beh='king',ah='king';
+ if(seal){const ls=['Bell, remember your one word.',...ord.slice(0,4).map(k=>SEALL[k]).filter(Boolean)];if(typeof pactCur==='function'&&pactCur())ls.push('By the price I paid below.');ls.push('Sleep, king. The week is over.');text=ls.join(' ')}
+ else{beh=G.lastKeeper&&PFR.behind[G.lastKeeper]?G.lastKeeper:ord[act]||'lich';ah=act>=3?'king':(ord[act+1]||'giant');
+  const f=[psgPick(PFR.behind[beh]||PFR.behind.lich,'b.'+beh),psgPick(PFR.road[act],'r.'+act),psgPick(PFR.ahead[ah],'a.'+ah)];ids=f.map(x=>x[1]);text=f.map(x=>x[0]).join(' ')}
+ text=text.replace(/\s+/g,' ');const idx=[];for(let i=0;i<text.length;i++)if(/[a-z ]/i.test(text[i]))idx.push(i);
+ // where each sentence or fragment ends: the bell rings there
+ const fb=[];if(seal){for(let i=0;i<text.length;i++)if(text[i]==='.'&&text[i+1]===' ')fb.push(i+2)}
+ const rate=2.6*((G.d&&G.d.spd)||.92)*(1+.06*Math.min(act,3))*(seal?1.12:1);
+ PSG={act,mode:seal?'seal':'run',done:false,text,idx,ids,k:0,h:seal?-20:-24,rate,rateMul:1,t:0,go:seal?3.2:4.4,typos:0,stumble:0,trip:0,fin:null,cb:done,step:0,beh,ah,last:performance.now(),ph:0,vel:0,kT:[],beat:0,end:0,ts:1,growlT:2,fb,rung:0,puffs:[],ev:[],cur:null,echo:null,rec:[],recT:0,typing0:0,
+  horde:Array.from({length:11},(_,i)=>({id:PHORDE[Math.min(act,4)][i%PHORDE[Math.min(act,4)].length],d:prnd(i*3.1),o:i*7+prnd(i)*9,ph:prnd(i+5)*6}))};
+ const P=PSG;
+ if(!seal){// the three fragments: the bell rings when you leave one for the next
+  P.fb=[];{let c=0;const parts=[];for(const id of ids){const[k1,k2,k3]=id.split('.');const src=k1==='b'?PFR.behind[k2][+k3]:k1==='r'?PFR.road[+k2][+k3]:PFR.ahead[k2][+k3];parts.push(src.replace(/\s+/g,' ').length)}c=parts[0]+1;P.fb.push(c);c+=parts[1]+1;P.fb.push(c)}
+  const o=POBS[act]||POBS[0],fk=PFORK[act]||PFORK[0];
+  P.ev=[{k:psgNearSpace(P,.22),type:'obs',o:o[0]},{k:psgNearSpace(P,.45),type:'fork',f:fk},{k:psgNearSpace(P,.6),type:'echo'},{k:psgNearSpace(P,.76),type:'obs',o:o[1]}].filter(e=>e.k>0);
+  META.psgBest=META.psgBest||{};P.ghost=META.psgBest[act]||null}
+ G.picking=true;psgBuild();show('#psg');psgFit();MUSIC.forceScene=seal?'seal':'chase'+Math.min(act,3);MUSIC.force={pad:1,arp:0,lead:0,perc:.3,toll:1,riff:.2};
+ if(!seal)sfx('horn');else pS((t,o)=>iToll(t,sRoot()-12,.09,o));try{ti.focus()}catch(e){}requestAnimationFrame(psgFrame)}
+for(let n=0;n<4;n++){const b=THEMES['boss'+n];THEMES['chase'+n]={...b,bpm:b.bpm+22,calm:false,boss:true,lead:0,perc:.16,percI:n===1?'war':n===2?'bones':'war',riff:Math.max(.3,b.riff||0),riffI:'riff',riffDark:1,toll:.035}}
+THEMES.seal={...THEMES.calm4,bpm:42,toll:.07,padV:.04,pad:'choir',riff:.35,riffI:'riff',riffDark:1,perc:.1,percI:'heart',calm:false,lead:0,dis:true};
+function psgBuild(){const P=PSG,seal=P.mode==='seal';$('#psgcard').innerHTML=seal?`<b>The Benediction</b><i>under the bell, while the bones are still</i>`:`<b>The Passage</b><i>from ${PSG_LANDS[P.act]}, to ${PSG_LANDS[P.act+1]}</i>`;$('#psgcard').className='psgcard';
+ $('#psgtxt').innerHTML=[...P.text].map((c,i)=>`<span data-i="${i}">${c===' '?' ':c.replace(/[<>&]/g,'')}</span>`).join('');
+ P.spans=[...$('#psgtxt').children];$('#psgres').hidden=true;$('#psgres').innerHTML='';$('#psgev').className='psgev';$('#psgev').innerHTML='';$('#psg').classList.toggle('seal',seal);$('#psgghost').hidden=!P.ghost;psgCursor()}
+function psgEvShow(){const P=PSG,c=P.cur,E=$('#psgev');if(!c){E.className='psgev';return}
+ const wd=(w,n)=>`<span class="ok">${w.slice(0,n)}</span>${w.slice(n)}`;
+ if(c.type==='obs')E.innerHTML=`<div class="pew">${wd(c.o.w,c.n)}</div><div class="pebar"><i style="width:${Math.max(0,100*(1-c.t/c.dur))}%"></i></div>`;
+ else{const m=c.buf;E.innerHTML=`<p class="pek">The road forks</p><div class="pef">${c.f.map(o=>`<div class="${m&&!o.w.startsWith(m)?'no':''}"><b>${wd(o.w,o.w.startsWith(m)?m.length:0)}</b><small>${o.d}</small></div>`).join('')}</div>`}
+ E.className='psgev on '+c.type}
+function psgKey(ch){const P=PSG;if(!P||P.done||P.fin)return;ch=(ch||'').toLowerCase();if(!/^[a-z ]$/.test(ch))return;
+ if(P.t<3.2){P.t=3.2;P.go=Math.min(P.go,1.4);return}
+ const c=P.cur;
+ if(c&&c.type==='obs'){if(ch===c.o.w[c.n]){c.n++;pS((t,o)=>sTock(t,sKey(sRoot()+24+c.n*2)*0+330+c.n*40,.025));if(c.n>=c.o.w.length)psgObsDone(true)}else if(ch!==' ')psgTypo(1);psgEvShow();return}
+ if(c&&c.type==='fork'){const b=c.buf+ch,hit=c.f.filter(o=>o.w.startsWith(b));if(ch===' '&&!c.buf)return;if(!hit.length){psgTypo(1);psgEvShow();return}c.buf=b;pS((t,o)=>sTock(t,300+b.length*30,.022));const done=hit.find(o=>o.w===b);if(done)psgForkDone(done);psgEvShow();return}
+ const want=P.text[P.idx[P.k]].toLowerCase();
+ if(ch===want){P.k++;P.step++;P.kT.push(P.t);if(!P.typing0)P.typing0=P.t;
+  if(P.step%2===0)pS((t,o)=>{const wet=P.mode!=='seal'&&(P.act===0||P.act===1)&&P.k/P.idx.length<.5;nzB(t,.07,wet?.05:.04,o,wet?'bandpass':'lowpass',wet?900:300,wet?1.5:1,wet?400:null);tone(t,68+Math.random()*8,.09,.035,o,'sine',44)});
+  const ti0=P.idx[P.k]??P.text.length;while(P.rung<P.fb.length&&ti0>=P.fb[P.rung]){P.rung++;psgBell(P.mode==='seal')}
+  if(P.k>=P.idx.length)psgEnd('escaped');else{psgCursor();const ev=P.ev.find(e=>!e.done&&e.k===P.k);if(ev)psgEvStart(ev)}}
+ else{if(ch===' '&&want!==' ')return;psgTypo(2);const s=P.spans[P.idx[P.k]];s.classList.remove('bad');void s.offsetWidth;s.classList.add('bad')}}
+function psgBell(big){const P=PSG;P.bellFx=1;pS((t,o)=>{const m=sFold(sRoot()+12);sBell(t,m,big?.11:.075,big?3.2:2.4);if(big)iToll(t,sRoot()-12,.07,o)})}
+function psgTypo(n){const P=PSG;P.typos++;P.h+=n;P.stumble=.3;P.trip=.5;P.puffs.push({t:0,s:prnd(P.typos)});pS((t,o)=>{iThump(t,.09,o,70);nzB(t,.18,.05,o,'lowpass',500,1,160)});try{buzz([25,30,45])}catch(e){}}
+function psgEvStart(ev){const P=PSG;ev.done=1;
+ if(ev.type==='echo'){P.echo={t:0};P.h+=2;pS((t,o)=>{growl(t,38,2.2,.075,o,280,26);growl(t+.05,57,1.8,.04,o,420,34);nzB(t,1.8,.06,o,'lowpass',420,1,110);iThump(t,.22,o,48)});try{buzz([60,40,120])}catch(e){};return}
+ if(ev.type==='obs'){const dur=Math.max(1.7,2.6/Math.max(.7,(G.d&&G.d.spd)||1));P.cur={type:'obs',o:ev.o,n:0,t:0,dur};pS((t,o)=>{nzB(t,.4,.04,o,'bandpass',500,2,1600);sBell(t,sFold(sRoot()+19),.04,.8)})}
+ else{P.cur={type:'fork',f:ev.f,buf:''};pS((t,o)=>{sBell(t,sFold(sRoot()+7),.06,1.8);iToll(t,sRoot()-5,.04,o)})}
+ psgEvShow()}
+function psgObsDone(ok){const P=PSG,c=P.cur;P.cur=null;psgEvShow();
+ if(ok){P.h-=2;P.act2={k:c.o.k,t:0,ok:1};pS((t,o)=>{nzB(t,.3,.06,o,'bandpass',500,1.2,2600);tone(t,90,.12,.04,o,'sine',60)})}
+ else{P.h+=5;P.act2={k:c.o.k,t:0,ok:0};P.trip=.7;P.stumble=.5;P.shake=.6;P.puffs.push({t:0,s:.5},{t:-.1,s:.9});pS((t,o)=>{iThump(t,.2,o,52);nzB(t,.35,.09,o,'lowpass',900,1,180);metal(t,140,.03,o,.5)});try{buzz([80,40,80])}catch(e){}}}
+function psgForkDone(o){const P=PSG;P.cur=null;P.fork=o.fx;if(o.fx==='slow')P.rateMul*=.8;else{P.h-=6;P.rateMul*=1.18}P.forkFx=1;pS((t,d)=>{sBell(t,sFold(sRoot()+(o.fx==='slow'?12:15)),.07,2);nzB(t,.5,.03,d,'bandpass',700,1,2200)});psgEvShow()}
+function psgFrame(now){const P=PSG;if(!P||P.done)return;let dt=Math.min(.05,(now-P.last)/1000);P.last=now;if(document.hidden||paused)dt=0;
+ P.ts+=((P.fin&&P.fin!=='caught'&&P.end<1.3?.3:1)-P.ts)*Math.min(1,dt*6);const ds=dt*P.ts;
+ P.t+=dt;while(P.kT.length&&P.t-P.kT[0]>1.2)P.kT.shift();const tv=P.fin==='caught'?0:P.fin?6:P.kT.length/1.2;P.vel+=(tv-P.vel)*Math.min(1,dt*4);P.ph+=ds*(P.mode==='seal'?0:(5+P.vel*2.2));
+ if(P.trip>0)P.trip-=dt;if(P.shake>0)P.shake-=dt;if(P.bellFx>0)P.bellFx-=dt*.8;if(P.forkFx>0)P.forkFx-=dt*.7;for(const p of P.puffs)p.t+=dt;P.puffs=P.puffs.filter(p=>p.t<.8);if(P.act2){P.act2.t+=dt;if(P.act2.t>1.4)P.act2=null}if(P.echo){P.echo.t+=dt;if(P.echo.t>3)P.echo=null}
+ if(!P.fin){if(P.go>0)P.go-=dt;else P.h+=P.rate*P.rateMul*dt;if(P.stumble>0)P.stumble-=dt;
+  if(P.cur&&P.cur.type==='obs'){P.cur.t+=dt;if(P.cur.t>=P.cur.dur)psgObsDone(false);else if(((P.cur.t*10)|0)!==((P.cur.t*10-dt*10)|0))psgEvShow()}
+  if(P.h>=P.k&&P.k<P.idx.length)psgEnd('caught');
+  const gap=P.k-P.h;if(P.go<=0&&gap<9){P.beat-=dt;if(P.beat<=0){P.beat=.45+gap*.06;sfx('beat')}}
+  if(P.go<=0){P.growlT-=dt;if(P.growlT<=0&&gap<20){P.growlT=1.1+Math.random()*1.2+gap*.05;const v=.012+.035*Math.max(0,1-gap/20);pS((t,o)=>growl(t,P.mode==='seal'?36:46+Math.random()*12,1.3,v,o,P.mode==='seal'?300:380,32))}}
+  MUSIC.force={pad:1,arp:0,lead:0,perc:P.go>0?0:gap<14?1:.35,toll:1,riff:P.go>0?.15:Math.max(.25,Math.min(1.25,1.4-gap/16))};
+  if(P.typing0&&P.t-P.recT>=.25){P.recT=P.t;P.rec.push(+(P.k/P.idx.length).toFixed(3))}}
+ else{P.end+=dt;if(P.fin==='caught')P.h+=P.rate*1.6*dt;if(P.end>2.6&&$('#psgres').hidden){$('#psgres').hidden=false}}
+ const cd=$('#psgcard');if(!P.fin){const on=P.t>1.5&&P.t<3.9;if(on!==cd.classList.contains('on'))cd.classList.toggle('on',on)}
+ if(P.g)psgDraw(P.t,ds);psgLine();requestAnimationFrame(psgFrame)}
+function psgGhostFrac(P){if(!P.ghost||!P.typing0)return null;const s=P.ghost.s,i=(P.t-P.typing0)/.25;if(i>=s.length-1)return 1;const a=Math.floor(i);return s[a]+(s[a+1]-s[a])*(i-a)}
+function psgLine(){const P=PSG,L=P.idx.length;$('#psghero').style.left=(P.k/L*100)+'%';$('#psghorde').style.left=(Math.max(0,Math.min(P.k,P.h))/L*100)+'%';$('#psgfill').style.width=(P.k/L*100)+'%';const gf=psgGhostFrac(P);if(gf!=null)$('#psgghost').style.left=(gf*100)+'%'}
+function pSil(im){if(im.sil)return im.sil;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#070308';g.fillRect(0,0,c.width,c.height);return im.sil=c}
+function pObsArt(g,kind,x,gy,s,col){g.save();g.shadowColor='rgba(255,190,110,.55)';g.shadowBlur=4;g.fillStyle=col;
+ if(kind==='stone'){g.fillRect(x-6*s,gy-9*s,12*s,9*s);g.beginPath();g.arc(x,gy-9*s,6*s,Math.PI,0);g.fill()}
+ else if(kind==='water'){g.fillStyle='rgba(120,150,170,.55)';g.fillRect(x-16*s,gy,32*s,3*s);g.fillStyle='rgba(200,220,240,.5)';for(let i=0;i<4;i++)g.fillRect(x-14*s+i*8*s,gy-1,4*s,1)}
+ else if(kind==='arch'){g.fillRect(x-3*s,gy-30*s,4*s,30*s);g.fillRect(x-3*s,gy-30*s,22*s,5*s);g.fillRect(x+15*s,gy-30*s,4*s,30*s)}
+ else if(kind==='gate'){for(let i=0;i<5;i++)g.fillRect(x-8*s+i*4*s,gy-34*s,2*s,26*s);g.fillRect(x-9*s,gy-34*s,19*s,2*s);for(let i=0;i<5;i++)g.fillRect(x-8*s+i*4*s,gy-9*s,2*s,3*s)}
+ else if(kind==='beam'){g.save();g.translate(x,gy-16*s);g.rotate(-.25);g.fillRect(-18*s,-2*s,36*s,4*s);g.restore()}
+ else if(kind==='chasm'){g.fillStyle='#000';g.fillRect(x-12*s,gy,24*s,40*s);g.fillStyle='rgba(255,90,30,.35)';g.fillRect(x-10*s,gy+6*s,20*s,30*s)}g.restore()}
+function psgHeroImg(P,still){return sideSpr(SDH[G.hero]?G.hero:'knight',still?'s':Math.floor(P.ph)%6)}
+function psgDrawHero(g,P,im,hx,gy,s,flip){const w=SIDE_W*s,h=SIDE_H*s,ws=Math.round(w),hs=Math.round(h),u=Math.max(1,Math.round(s));
+ let dy=0,rot=0,sy=1;if(P.act2&&P.act2.ok&&P.act2.t<.55){const k=P.act2.k,q=P.act2.t/.55;if(k==='arch'||k==='beam')sy=1-.3*Math.sin(q*Math.PI);else dy=-Math.sin(q*Math.PI)*h*.45}
+ if(P.trip>0){const q=Math.min(1,P.trip/.5);rot=Math.sin(q*Math.PI)*.55;dy+=Math.sin(q*Math.PI)*h*.06}
+ g.save();g.translate(Math.round(hx),Math.round(gy+2+dy));if(flip)g.scale(-1,1);g.rotate(rot);g.scale(1,sy);const X=-Math.round(w/2),Y=-hs;
+ g.globalAlpha=.55;g.drawImage(sideRim(im),X+u,Y-u,ws,hs);g.globalAlpha=.3;g.drawImage(sideRim(im),X-u,Y,ws,hs);g.globalAlpha=1;g.drawImage(im,X,Y,ws,hs);
+ if(P.stumble>0){g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,P.stumble*3)*.5;g.drawImage(sideTint(im,'#ff2a1a'),X,Y,ws,hs)}g.restore();
+ for(const p of P.puffs){if(p.t<0)continue;const a=(1-p.t/.8)*.45;g.fillStyle=`rgba(170,160,150,${a})`;for(let i=0;i<4;i++){const r=1+p.t*6*(1+i*.3);g.beginPath();g.arc(hx-6-i*4-p.t*14,gy-1-i*1.2-p.t*4*p.s,r,0,Math.PI*2);g.fill()}}}
+function psgDraw(T,ds){PSG.ds=ds||0;const P=PSG,g=P.g,W=g.canvas.width,H=g.canvas.height,gy=Math.round(H*.76);
+ g.save();const sh=(P.stumble>0?1:0)+(P.shake>0?2.5:0)+(P.echo&&P.echo.t<1.4?2:0);if(sh)g.translate(Math.round((Math.random()-.5)*sh*1.4),Math.round((Math.random()-.5)*sh));
+ if(P.mode==='seal')psgDrawSeal(g,P,T,W,H,gy);else psgDrawRun(g,P,T,W,H,gy);
+ // grade, danger, grain, vignette
  const gap=P.k-P.h;if(!P.fin&&P.go<=0&&gap<9){const a=(9-gap)/9*(.35+.15*Math.sin(T*9));const rg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.75);rg.addColorStop(0,'rgba(120,0,0,0)');rg.addColorStop(1,`rgba(150,0,8,${a})`);g.fillStyle=rg;g.fillRect(-4,-4,W+8,H+8)}
  if(P.fin==='caught'){g.fillStyle=`rgba(120,0,6,${Math.min(.6,P.end*.5)})`;g.fillRect(-4,-4,W+8,H+8)}
+ if(P.bellFx>0){g.fillStyle=`rgba(255,220,150,${.1*P.bellFx})`;g.fillRect(-4,-4,W+8,H+8)}
+ if(P.forkFx>0){g.fillStyle=`rgba(230,230,255,${.18*P.forkFx})`;g.fillRect(-4,-4,W+8,H+8)}
  g.fillStyle='rgba(255,255,255,.035)';for(let i=0;i<W*H*.004;i++)g.fillRect(Math.random()*W|0,Math.random()*H|0,1,1);g.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<W*H*.004;i++)g.fillRect(Math.random()*W|0,Math.random()*H|0,1,1);
  const vg=g.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.72);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.62)');g.fillStyle=vg;g.fillRect(-4,-4,W+8,H+8);
  g.restore();
  const bar=Math.round(H*.075);g.fillStyle='#000';g.fillRect(0,0,W,bar);
- // out of black at the start; into black at the end
- if(P.t<1.4){g.fillStyle=`rgba(0,0,0,${Math.max(0,1-P.t/1.4)})`;g.fillRect(0,0,W,H)}
- if(P.fin&&P.end>1){const a=Math.min(1,(P.end-1)/.8);g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(0,0,W,H);if(P.end>1.5&&!P.cardShown){P.cardShown=1;const c=$('#psgcard');c.innerHTML=P.fin==='caught'?`<b class="red">Overtaken</b>`:`<i>${P.fin==='clean'?'you outran them':'you made it, barely'}</i><b>${PSG_LANDS[P.act+1]}</b>`;c.className='psgcard on end'}}}
+ if(P.t<1.2){g.fillStyle=`rgba(0,0,0,${Math.max(0,1-P.t/1.2)})`;g.fillRect(0,0,W,H)}
+ if(P.fin&&P.end>1){const a=Math.min(1,(P.end-1)/.8);g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(0,0,W,H);if(P.end>1.5&&!P.cardShown){P.cardShown=1;const c=$('#psgcard'),seal=P.mode==='seal';
+  c.innerHTML=P.fin==='caught'?`<b class="red">${seal?'The bones rise':'Overtaken'}</b>`:seal?`<i>${P.fin==='clean'?'the bell rang':'the bell, barely'}</i><b>Sealed</b>`:`<i>${P.fin==='clean'?'you outran them':'you made it, barely'}</i><b>${PSG_LANDS[P.act+1]}</b>`;c.className='psgcard on end'}}}
+function psgDrawRun(g,P,T,W,H,gy){const L=P.idx.length,f=Math.max(0,Math.min(1,(P.k/L-.15)/.7)),e=f*f*(3-2*f),A=PLAND[P.act],B=PLAND[P.act+1];
+ if(!P.d0)P.d0=0;P.d0+=(P.fin==='caught'?0:(P.go>0&&!P.typing0?0:2))*(P.ds||0);const dist=P.k*4+P.d0;
+ const sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,psgHex(A.sky[0],B.sky[0],e));sk.addColorStop(.6,psgHex(A.sky[1],B.sky[1],e));sk.addColorStop(1,psgHex(A.sky[2],B.sky[2],e));g.fillStyle=sk;g.fillRect(-4,-4,W+8,H+8);
+ const mo=A.moon*(1-e)+B.moon*e;if(mo>0){const mx=W*.78-dist*.01,my=H*.2;g.save();g.globalCompositeOperation='lighter';const hg=g.createRadialGradient(mx,my,0,mx,my,60);hg.addColorStop(0,`rgba(220,200,230,${.28*mo})`);hg.addColorStop(1,'rgba(220,200,230,0)');g.fillStyle=hg;g.fillRect(mx-60,my-60,120,120);
+  for(let i=0;i<4;i++){const a=.05*mo*(1+.4*Math.sin(T*.6+i*2));g.fillStyle=`rgba(230,215,240,${a})`;g.beginPath();g.moveTo(mx-6+i*4,my);g.lineTo(mx-90-i*30,gy);g.lineTo(mx-60-i*30+i*8,gy);g.closePath();g.fill()}
+  g.restore();g.fillStyle=`rgba(235,225,210,${mo})`;g.beginPath();g.arc(mx,my,9,0,Math.PI*2);g.fill();g.fillStyle=`rgba(200,190,180,${mo*.5})`;g.fillRect(mx-3,my-2,3,2);g.fillRect(mx+2,my+3,2,2)}
+ for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a;pFar(g,li,W,H,gy,dist*.18);g.globalAlpha=1}
+ for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a*.9;g.fillStyle=PLAND[li].fog;for(let i=0;i<3;i++){const fx=((i*170-dist*.3-T*4)%(W+200)+W+200)%(W+200)-100;g.beginPath();g.ellipse(fx,gy-10-i*6,110,9,0,0,Math.PI*2);g.fill()}g.globalAlpha=1}
+ // the keeper's echo rises behind everything near
+ if(P.echo){const q=P.echo.t,rise=q<.9?1-Math.pow(1-q/.9,3):q<2.2?1:Math.max(0,1-(q-2.2)/.8),im=beastSpr(P.beh);if(im){const sil=pSil(im),h=H*.72,w=h*im.width/im.height,x=W*.24-w/2,y=gy+4-h*rise;{const X=Math.round(x),Y=Math.round(y),ws=Math.round(w),hs=Math.round(h),rim=sideTint(im,'#ff4a2a');g.globalAlpha=.45*rise;g.drawImage(rim,X-1,Y-1,ws,hs);g.drawImage(rim,X+1,Y-1,ws,hs);g.globalAlpha=.85;g.drawImage(sil,X,Y,ws,hs)}g.globalAlpha=1;
+  g.save();g.globalCompositeOperation='lighter';for(const ex of[.4,.6]){const cx=x+w*ex,cy=y+h*.2,r=Math.max(3,w*.05);const eg=g.createRadialGradient(cx,cy,0,cx,cy,r*3);eg.addColorStop(0,`rgba(255,60,30,${.9*rise})`);eg.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=eg;g.fillRect(cx-r*3,cy-r*3,r*6,r*6)}g.restore()}}
+ for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a;pMid(g,li,W,H,gy,dist*.5,T);g.globalAlpha=1}
+ const gg=g.createLinearGradient(0,gy,0,H);gg.addColorStop(0,psgHex(A.gr[0],B.gr[0],e));gg.addColorStop(1,psgHex(A.gr[1],B.gr[1],e));g.fillStyle=gg;g.fillRect(-4,gy,W+8,H-gy+4);
+ g.fillStyle='rgba(255,255,255,.05)';pScroll(g,W,dist,13,(x,n)=>{g.fillRect(x,gy+2+(n%4),3+(n%3),1)});g.fillStyle='rgba(0,0,0,.25)';pScroll(g,W,dist*1.2,9,(x,n)=>{g.fillRect(x,gy+8+(n%7)*2,2,1)});
+ const s=(H*.27)/SIDE_H,hx=Math.round(W*.6+Math.min(10,P.vel*1.2)+(P.fin&&P.fin!=='caught'?P.end*60*P.ts:0)),ppc=W*.012;
+ // the fallen keeper, where the fight ended
+ {const cx=W*.32-dist,im=beastSpr(P.beh);if(im&&cx>-80){const h=H*.3,w=h*im.width/im.height;g.save();g.translate(Math.round(cx),gy+1);g.rotate(-Math.PI/2);g.drawImage(im,-Math.round(w*.15),-Math.round(h/2),Math.round(w*.95),Math.round(h*.95));g.globalAlpha=.55;g.drawImage(pSil(im),-Math.round(w*.15),-Math.round(h/2),Math.round(w*.95),Math.round(h*.95));g.restore();
+  const ft=T-1.7,cr=sideSpr('crow',ft>0?Math.floor(T*10)%6:0),cs=s*.75,crx=cx+(ft>0?-ft*40:2),cry=gy-h*.35-(ft>0?ft*ft*30:0);if(cry>-30)g.drawImage(cr,Math.round(crx-SIDE_W*cs/2),Math.round(cry-SIDE_H*cs*.7),Math.round(SIDE_W*cs),Math.round(SIDE_H*cs))}}
+ // obstacles
+ const c=P.cur;if(c&&c.type==='obs'){const ox=hx+12+(1-c.t/c.dur)*W*.3;pObsArt(g,c.o.k,ox,gy,s*1.25,'#4a4250')}
+ if(P.act2){const ox=hx+10-P.act2.t*W*.55;if(ox>-40)pObsArt(g,P.act2.k,ox,gy,s*1.25,'#4a4250')}
+ const lg=g.createRadialGradient(hx,gy-10,0,hx,gy-10,48);g.save();g.globalCompositeOperation='lighter';lg.addColorStop(0,'rgba(255,190,110,.42)');lg.addColorStop(.5,'rgba(255,150,70,.10)');lg.addColorStop(1,'rgba(255,150,70,0)');g.fillStyle=lg;g.fillRect(hx-50,gy-60,100,80);
+ if(P.fin&&P.fin!=='caught'&&P.end<1.4){const r=48+P.end*W*.9,a=.5*(1-P.end/1.4),fg=g.createRadialGradient(hx,gy-12,0,hx,gy-12,r);fg.addColorStop(0,`rgba(255,220,160,${a})`);fg.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=fg;g.fillRect(hx-r,gy-12-r,r*2,r*2)}g.restore();
+ // the dead, out of the dark
+ const front=hx-(P.k-P.h)*ppc-(P.go>0?P.go*W*.35:0),dk=g.createLinearGradient(0,0,Math.max(20,front+30),0);dk.addColorStop(0,'rgba(6,0,2,.96)');dk.addColorStop(.7,'rgba(16,0,4,.55)');dk.addColorStop(1,'rgba(16,0,4,0)');g.fillStyle=dk;g.fillRect(-4,-4,Math.max(20,front+34),H+8);
+ const hs=[...P.horde].sort((a,b)=>a.d-b.d);for(const m of hs){const sc=(H*.2)/SIDE_H*(.78+m.d*.35),x=front-m.o*(.8+m.d*.4),y=gy+2-(1-m.d)*5,fr=Math.floor(P.ph*1.05+m.ph)%6,im=sideSpr(m.id,fr),w=SIDE_W*sc,h=SIDE_H*sc;if(x<-w)continue;g.globalAlpha=.55+m.d*.45;g.drawImage(im,Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));g.globalAlpha=1}
+ // the ghost of your best road
+ const gf=psgGhostFrac(P);if(gf!=null&&!P.fin){const gx=hx+Math.max(-W*.45,Math.min(W*.35,(gf-P.k/L)*L*ppc)),gim=sideSpr(SDH[G.hero]?G.hero:'knight',Math.floor(P.t*9)%6);g.globalAlpha=.3+.08*Math.sin(T*4);g.drawImage(sideTint(gim,'#a8c8ff'),Math.round(gx-SIDE_W*s/2),Math.round(gy+2-SIDE_H*s),Math.round(SIDE_W*s),Math.round(SIDE_H*s));g.globalAlpha=1}
+ psgDrawHero(g,P,psgHeroImg(P,!P.typing0||P.fin==='caught'),hx,gy,s,false);
+ if(P.vel>1&&!P.fin&&Math.floor(T*12)%2===0){g.fillStyle='rgba(200,190,170,.35)';g.fillRect(hx-SIDE_W*s*.3-(T*40%6),gy-1,2,1)}
+ for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a*(P.cur||P.act2?.3:1);pFg(g,li,W,H,gy,dist*1.9);g.globalAlpha=1}
+ pParticles(g,P.act,1-e,W,H,T);pParticles(g,P.act+1,e,W,H,T);
+ if(P.echo){const q=P.echo.t,a=q<.9?q/.9:q<2.2?1:Math.max(0,1-(q-2.2)/.8);g.fillStyle=`rgba(0,0,0,${.3*a})`;g.fillRect(-4,-4,W+8,H+8)}
+ if(P.fork==='short'){g.fillStyle='rgba(0,0,0,.12)';g.fillRect(-4,-4,W+8,H+8)}
+ g.fillStyle=e<.5?A.tint:B.tint;g.fillRect(-4,-4,W+8,H+8)}
+function psgDrawSeal(g,P,T,W,H,gy){const L=PLAND[4];
+ const sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,'#07040a');sk.addColorStop(.6,'#1e0a0c');sk.addColorStop(1,'#3a1208');g.fillStyle=sk;g.fillRect(-4,-4,W+8,H+8);
+ g.fillStyle='#120608';pScroll(g,W,0,70,(x,n)=>{const h=20+prnd(n+40)*30;g.beginPath();g.moveTo(x-10,gy);g.lineTo(x+25,gy-h);g.lineTo(x+70,gy);g.fill()});
+ // the tower and the bell
+ const tx=Math.round(W*.52),tw=Math.round(W*.2),top=Math.round(H*.12);g.fillStyle='#050205';g.fillRect(tx-tw/2,top,tw,gy-top);g.beginPath();g.moveTo(tx-tw/2-3,top);g.lineTo(tx,top-H*.1);g.lineTo(tx+tw/2+3,top);g.fill();
+ const by=top+H*.1,bw=tw*.56;g.fillStyle='#1a0c0c';g.fillRect(tx-bw/2-2,by-H*.07,bw+4,H*.17);
+ const sw=Math.sin(T*3.2)*.35*Math.max(0,P.bellFx||0)+(P.fin&&P.fin!=='caught'?Math.sin(T*4)*.4:0);g.save();g.translate(tx,by-H*.05);g.rotate(sw);g.fillStyle='#b8862e';g.beginPath();g.moveTo(-bw*.18,0);g.lineTo(bw*.18,0);g.lineTo(bw*.34,H*.09);g.lineTo(-bw*.34,H*.09);g.fill();g.fillStyle='#e8c070';g.fillRect(-bw*.18,0,bw*.08,H*.08);g.restore();
+ const rope=P.k/P.idx.length;g.fillStyle='#5a4028';g.fillRect(tx-1,by+H*.05,1,gy-by-H*.05-(1-rope)*10);
+ g.save();g.globalCompositeOperation='lighter';const bg=g.createRadialGradient(tx,by,0,tx,by,W*.35);bg.addColorStop(0,`rgba(255,190,100,${.12+.25*(P.bellFx>0?P.bellFx:0)})`);bg.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=bg;g.fillRect(tx-W*.35,by-W*.35,W*.7,W*.7);g.restore();
+ const gg=g.createLinearGradient(0,gy,0,H);gg.addColorStop(0,'#2a0e08');gg.addColorStop(1,'#0c0403');g.fillStyle=gg;g.fillRect(-4,gy,W+8,H-gy+4);
+ // the king's bones, knitting back together
+ const r=P.fin==='caught'?1:Math.max(0,Math.min(1,1-(P.k-P.h)/24)),kx=W*.24,im=beastSpr('king');
+ g.fillStyle='#d8ccb0';for(let i=0;i<22;i++){const bx=kx-24+prnd(i*1.7)*48,by2=gy+1+prnd(i*2.3)*5,pull=r*(1-prnd(i)*.4);g.fillRect(Math.round(bx+(kx-bx)*pull),Math.round(by2-pull*20*prnd(i+9)),3,1)}
+ if(im&&r>0){const h=H*.5,w=h*im.width/im.height,vis=h*r;g.save();g.beginPath();g.rect(kx-w,gy-vis,w*2,vis);g.clip();g.drawImage(im,Math.round(kx-w/2),Math.round(gy-vis),Math.round(w),Math.round(h));g.globalAlpha=1-r*.6;g.drawImage(pSil(im),Math.round(kx-w/2),Math.round(gy-vis),Math.round(w),Math.round(h));g.restore();
+  if(r>.6){g.save();g.globalCompositeOperation='lighter';for(const ex of[.42,.58]){const cx=kx-w/2+w*ex,cy=gy-vis+h*.22;const eg=g.createRadialGradient(cx,cy,0,cx,cy,6);eg.addColorStop(0,`rgba(255,60,30,${(r-.6)*2})`);eg.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=eg;g.fillRect(cx-6,cy-6,12,12)}g.restore()}}
+ const s=(H*.27)/SIDE_H,hx=W*.78;const lg=g.createRadialGradient(hx,gy-10,0,hx,gy-10,44);g.save();g.globalCompositeOperation='lighter';lg.addColorStop(0,'rgba(255,190,110,.38)');lg.addColorStop(1,'rgba(255,150,70,0)');g.fillStyle=lg;g.fillRect(hx-50,gy-60,100,80);g.restore();
+ psgDrawHero(g,P,psgHeroImg(P,true),hx,gy,s,true);
+ pParticles(g,4,1,W,H,T);g.fillStyle=L.tint;g.fillRect(-4,-4,W+8,H+8)}
 
 // ===== The Passage: outcomes, the hook between acts, input, and the Chronicle =====
 const PBOON=[
@@ -4819,19 +4920,32 @@ const PBOON=[
  {n:'Their souls',d:'40 more souls when this run ends.',f:()=>{G.sW=(G.sW||0)+40}},
  {n:'Coin from the dead',d:'Take 60 gold.',f:()=>{gainGold(60)}}];
 function psgEnd(how){const P=PSG;if(P.fin)return;const margin=P.k-P.h,clean=how==='escaped'&&P.typos<=4&&margin>=14;P.fin=how==='caught'?'caught':clean?'clean':'scraped';
+ if(P.fin==='caught')pS((t,o)=>{nzB(t,1,.08,o,'bandpass',1900,4,500);growl(t,120,1.1,.05,o,1400,48);iThump(t+.05,.2,o,45)});else pS((t,o)=>sSwell(t,sFold(sRoot()+12),2.4,.06));
+ if(P.mode==='seal'){psgSealEnd(P);return}
+ // the ghost of your best road
+ if(how==='escaped'&&P.typing0){const T=P.t-P.typing0,b=META.psgBest&&META.psgBest[P.act];if(!b||T<b.T){META.psgBest=META.psgBest||{};META.psgBest[P.act]={T:+T.toFixed(2),s:P.rec.concat([1])};P.newBest=1}}
  // record what the monk wrote, for the Chronicle
  META.chron=META.chron||{};let fresh=0;for(const id of P.ids){if(!META.chron[id]){META.chron[id]=Date.now();fresh++}}saveMeta();
- const R=$('#psgres');let h='';const tail=fresh?`<p class="psgnew">${fresh===1?'A new page':'New pages'} in the Chronicle.</p>`:'';
+ const R=$('#psgres');let h='';const tail=(fresh?`<p class="psgnew">${fresh===1?'A new page':'New pages'} in the Chronicle.</p>`:'')+(P.newBest?`<p class="psgnew">Your fastest road yet. Its ghost will run beside you next time.</p>`:'');
  if(P.fin==='clean'){sfx('clear');const pool=PBOON.filter(b=>!b.ok||b.ok()).sort(()=>Math.random()-.5).slice(0,2);P.pool=pool;
   h=`<h2>You outran them.</h2><p class="small">${P.typos?P.typos+' stumble'+(P.typos>1?'s':''):'Not a single stumble'}. Choose a boon for the road.</p><div class="psgb">${pool.map((b,i)=>`<button class="upc" data-pb="${i}"><div><b>${b.n}</b><span>${b.d}</span></div></button>`).join('')}</div>${tail}`}
  else if(P.fin==='scraped'){sfx('coins');gainGold(20,true);h=`<h2>You made it, barely.</h2><p class="small">The dead dropped a little gold in the chase: +20 gold.</p>${tail}<button class="big" data-pgo="1">Walk on</button>`}
  else{sfx('hurt');setTimeout(()=>sfx('curse'),350);G.hearts=Math.max(1,G.hearts-1);const cs=CURSES.filter(c=>c.id!=='pact'&&(!c.ok||c.ok()));let cl='';if(cs.length){const c=cs[Math.random()*cs.length|0];c.f();G.curses=(G.curses||0)+1;if(G.curses>=3)deed('cursed');cl=`<p class="psgcurse"><b>${c.n}.</b> ${c.d}</p>`}
   h=`<h2>They caught you.</h2><p class="small">You lose a heart, and something follows you out.</p>${cl}${tail}<button class="big" data-pgo="1">Walk on</button>`}
  R.innerHTML=h;R.hidden=true;if(P.fin!=='caught')sfx('bell');hud();try{ti.blur()}catch(x){}}
-function psgClose(){const P=PSG;if(!P)return;P.done=true;PSG=null;G.picking=false;show('');P.cb&&P.cb()}
+function psgClose(){const P=PSG;if(!P)return;P.done=true;PSG=null;G.picking=false;MUSIC.force=null;MUSIC.forceScene=null;show('');P.cb&&P.cb()}
+const PSEALN={clean:'The bell rang tonight. Not by my hand. I slept, for the first time in years.',scraped:'Tomorrow I will climb the tower. Tomorrow.'};
+function psgSealEnd(P){const R=$('#psgres');let h;META.chron=META.chron||{};
+ if(P.fin==='caught'){sfx('hurt');h=`<h2>The bones rise.</h2><p class="small">The rite broke before the last word. Bring him down once more, then finish it.</p><button class="big" data-pseal="1">Fight</button>`}
+ else{const id='s.'+P.fin,fresh=!META.chron[id];META.chron[id]=Date.now();saveMeta();pS((t,o)=>{iToll(t,sRoot()-12,.1,o);sBell(t+.4,sFold(sRoot()+12),.1,4)});
+  h=`<h2>${P.fin==='clean'?'The bell rang.':'Sealed, barely.'}</h2><p class="psgnote">${PSEALN[P.fin]}</p>${fresh?'<p class="psgnew">The last page of the Chronicle.</p>':''}<button class="big" data-pgo="1">Greet the dawn</button>`}
+ R.innerHTML=h;R.hidden=true;hud();try{ti.blur()}catch(x){}}
+function sealRefight(){G.sealTries=(G.sealTries||0)+1;G.wave--;G.scene=null;G.over=false;G.picking=false;nextWave();hud();try{focusTI()}catch(e){}}
+{const _v=victory;victory=function(){if(G&&!G.endless&&!G.daily&&!G.tut&&!G.zen&&!G.sealed&&!psgOn()){startPassage(4,()=>{G.sealed=1;victory()},'seal');return}return _v.apply(this,arguments)}}
 $('#psgres')&&0;
-document.body.insertAdjacentHTML('beforeend',`<div id="psg" class="ov"><div class="psgw"><div class="psgcvw"><canvas id="psgcv"></canvas><div id="psgcard" class="psgcard"></div></div><div class="psgsub"><div class="psgstrip"><i id="psgfill"></i><b id="psghorde"></b><b id="psghero"></b></div><div id="psgtxt" class="psgtxt"></div><p class="psghint">Type to run. Punctuation is skipped.</p></div><div id="psgres" class="psgres" hidden></div></div></div>`);
-$('#psg').addEventListener('click',e=>{const b=e.target.closest('[data-pb],[data-pgo]');if(!b){if(PSG&&!PSG.fin)try{ti.focus()}catch(x){}return}
+document.body.insertAdjacentHTML('beforeend',`<div id="psg" class="ov"><div class="psgw"><div class="psgcvw"><canvas id="psgcv"></canvas><div id="psgcard" class="psgcard"></div><div id="psgev" class="psgev"></div></div><div class="psgsub"><div class="psgstrip"><i id="psgfill"></i><b id="psghorde"></b><b id="psgghost" hidden></b><b id="psghero"></b></div><div id="psgtxt" class="psgtxt"></div><p class="psghint">Type to run. Punctuation is skipped.</p></div><div id="psgres" class="psgres" hidden></div></div></div>`);
+$('#psg').addEventListener('click',e=>{const b=e.target.closest('[data-pb],[data-pgo],[data-pseal]');if(!b){if(PSG&&!PSG.fin)try{ti.focus()}catch(x){}return}
+ if(b.dataset.pseal){PSG.cb=sealRefight;psgClose();return}
  if(b.dataset.pb!=null){const u=PSG.pool[+b.dataset.pb];u.f();hud();sfx('pick');toast(u.n)}psgClose()});
 // typing: every route into type() goes to the passage while it runs
 {const _t=type;type=function(ch){if(psgOn()){psgKey(ch);return}return _t.apply(this,arguments)}}
@@ -4843,10 +4957,11 @@ document.addEventListener('keydown',e=>{if(!psgOn()||e.target===ti)return;const 
 // the Chronicle keeps every passage found, with the monk's notes in the margin
 FEAT.passages=()=>Object.keys(META.chron||{}).length>0;
 TABS.chr.splice(3,0,['Passages',()=>renderPassages(),'passages']);
-function renderPassages(){$('#mh').textContent='Passages';const C=META.chron||{},n=Object.keys(C).length;$('#msub').textContent=`What the monk wrote of the roads. ${n} of 39 pages found.`;
+function renderPassages(){$('#mh').textContent='Passages';const C=META.chron||{},n=Object.keys(C).length;$('#msub').textContent=`What the monk wrote of the roads. ${n} of 41 pages found.`;
  const frag=(t,id)=>C[id]?`<div class="pfr"><p>${t}</p>${PNOTE[id]?`<small>${PNOTE[id]}</small>`:''}</div>`:'';
  const grp=(title,list)=>{const b=list.join('');return b?`<h3>${title}</h3>${b}`:''};
  let out='';
+ out+=grp('The last pages',['clean','scraped'].map(k=>C['s.'+k]?`<div class="pfr"><p>${PSEALN[k]}</p></div>`:''));
  out+=grp('The roads',PFR.road.flatMap((r,a)=>r.map((t,i)=>frag(t,'r.'+a+'.'+i))));
  out+=grp('What was left behind',Object.entries(PFR.behind).flatMap(([k,r])=>r.map((t,i)=>frag(t,'b.'+k+'.'+i))));
  out+=grp('What waited ahead',Object.entries(PFR.ahead).flatMap(([k,r])=>r.map((t,i)=>frag(t,'a.'+k+'.'+i))));
@@ -5335,6 +5450,7 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 .psgcard b.red{color:#d8483a}
 .psgcard i{font-family:Georgia,serif;font-size:14px;color:#a89a80;letter-spacing:.18em;text-transform:lowercase}
 .psgcard::before,.psgcard::after{content:'';width:min(240px,60%);height:1px;background:linear-gradient(90deg,transparent,rgba(239,228,200,.5),transparent)}
+.psgcard.end{justify-content:flex-start;padding-top:12%}
 .psgcard.end b{animation:psgreveal 2.2s ease both;text-transform:capitalize}
 @keyframes psgreveal{0%{letter-spacing:.3em;opacity:0;filter:blur(4px)}100%{letter-spacing:.06em;opacity:1;filter:none}}
 #psg .psgsub{flex:none;background:#000;padding:8px 18px calc(env(safe-area-inset-bottom,0px) + 10px);max-width:620px;width:100%;margin:0 auto;box-sizing:border-box}
@@ -5361,6 +5477,21 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 #mbody .pfr small{display:block;margin-top:4px;color:#9a8466;font-style:italic;transform:rotate(-.6deg);transform-origin:left}
 #mbody .pfr small::before{content:'— '}
 .psgres .big{background:linear-gradient(#2c2833,#15131a)!important;border:0!important;border-image:none!important;box-shadow:inset 0 0 0 1px rgba(220,210,184,.3),0 4px 12px rgba(0,0,0,.6)!important;color:#e6bf62!important;text-shadow:0 1px 0 #000!important;filter:none!important}
+.psgev{position:absolute;left:0;right:0;top:16%;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;text-align:center}
+.psgev.on{opacity:1;transform:none}
+.psgev .pew{font-family:"Jacquard",Georgia,serif;font-size:clamp(40px,12vw,64px);letter-spacing:.08em;color:#8a7e6a;text-shadow:0 0 14px #000,0 2px 0 #000}
+.psgev .pew .ok{color:#ffe7a8;text-shadow:0 0 12px rgba(255,200,110,.8),0 2px 0 #000}
+.psgev .pebar{width:min(200px,50%);height:3px;background:rgba(0,0,0,.6);box-shadow:0 0 0 1px rgba(232,194,106,.3)}
+.psgev .pebar i{display:block;height:100%;background:linear-gradient(90deg,#a0261c,#e8c26a);transition:width .1s linear}
+.psgev .pek{margin:0;font-family:Georgia,serif;font-style:italic;font-size:13px;letter-spacing:.2em;text-transform:lowercase;color:#c8b894;text-shadow:0 0 8px #000}
+.psgev .pef{display:flex;gap:10px;padding:0 10px;max-width:520px}
+.psgev .pef>div{flex:1;padding:10px 10px 8px;background:rgba(6,4,8,.72);box-shadow:inset 0 0 0 1px rgba(220,210,184,.22);border-radius:4px;transition:opacity .2s}
+.psgev .pef>div.no{opacity:.25}
+.psgev .pef b{display:block;font-family:"Jacquard",Georgia,serif;font-weight:400;font-size:30px;letter-spacing:.05em;color:#8a7e6a}
+.psgev .pef b .ok{color:#ffe7a8;text-shadow:0 0 10px rgba(255,200,110,.7)}
+.psgev .pef small{display:block;margin-top:4px;font-family:Georgia,serif;font-style:italic;font-size:12px;line-height:1.35;color:#b8ac94}
+#psgghost{background:rgba(168,200,255,.55);box-shadow:0 0 6px rgba(168,200,255,.7)}
+.psgres .psgnote{font-family:Georgia,serif;font-style:italic;color:#ddd2b8;line-height:1.5;margin:8px 0 0}
 </style>
 </body>
 </html>
