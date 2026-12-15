@@ -30,7 +30,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Bonewords on its own: one full-screen WebView playing the game bundled in assets/index.html.
+ * Bonesword on its own: one full-screen WebView playing the game bundled in assets/index.html.
  * The build joins android/head.html (fonts inlined, COVER_EMBED=1 so the game lets Android resize
  * around the keyboard) with the site's index.html from line 20 down, so it always matches the site.
  */
@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
             html = out.toString(StandardCharsets.UTF_8.name());
         } catch (Exception e) {
-            html = "<body style='background:#070605;color:#cdc3a5'>Bonewords is missing from this build</body>";
+            html = "<body style='background:#070605;color:#cdc3a5'>Bonesword is missing from this build</body>";
         }
         // A made-up https origin so saved progress has a stable home between updates.
         web.loadDataWithBaseURL("https://bonewords.app/", html, "text/html", "utf-8", null);
