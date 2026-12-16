@@ -16,7 +16,7 @@
 #okb .k span{flex:1;display:grid;place-items:center;font:700 calc(var(--kh,48px)*.44) "BW UI",ui-monospace,monospace;color:#d8cfb4;background:linear-gradient(#2e2924,#1e1a16);border:1px solid #0a0807;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 #050403;clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px)}
 #okb .k.dn span{background:linear-gradient(#5a4a30,#3a2f20);color:#fff3d0;transform:translateY(1px)}
 #okb .kw{flex-basis:15%}#okb .kw span{font-size:calc(var(--kh,48px)*.4);color:#bb9753}
-#okb .ksp{flex-basis:62%}#okb .ksp span{font-size:calc(var(--kh,48px)*.3);color:#8a8070;letter-spacing:.2em}
+#okb .ksp{flex-basis:62%}#okb .kpn{flex-basis:10%}#okb .ksh.on span{background:linear-gradient(#5a4a30,#3a2f20);color:#fff3d0}#okb .kpn~.ksp,#okb .ksh~.ksp{flex-basis:44%}#okb .ksp span{font-size:calc(var(--kh,48px)*.3);color:#8a8070;letter-spacing:.2em}
 #kpop{position:absolute;pointer-events:none;transform:translate(-50%,-110%);min-width:44px;padding:4px 8px;text-align:center;font:700 30px "BW UI",ui-monospace,monospace;color:#1a1208;background:linear-gradient(#e8d8a8,#b89a5a);border:2px solid #2a1d0c;opacity:0}
 #kpop.on{animation:kpop .32s ease-out}@keyframes kpop{0%{opacity:1}60%{opacity:1}100%{opacity:0}}
 #okbset .ghost,#okbMore .ghost{width:100%;margin:3px 0}
@@ -1631,11 +1631,12 @@ function draw(T){if(!W)return;LT.length=0;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const ti=$('#ti'),BASE=' ';if(IOS){ti.type='text';ti.setAttribute('autocomplete','off');ti.setAttribute('inputmode','text')}let prev=BASE,composing=false;
 function resetTI(){ti.value=BASE;prev=BASE;try{ti.setSelectionRange(1,1)}catch(e){}}
 function focusTI(){try{ti.focus({preventScroll:true})}catch(e){ti.focus()}resetTI()}
-function feed(){const v=ti.value.toLowerCase().replace(/\s/g,' ');
+function feed(){const raw=ti.value.replace(/\s/g,' '),v=raw.toLowerCase();
  if(v.length<prev.length&&prev.startsWith(v))release();
- else{let add=v.startsWith(prev)?v.slice(prev.length):v.trim();
+ else{const strict=typeof psgOn==='function'&&psgOn()&&PSG.strict;let add=v.startsWith(prev)?(strict?raw:v).slice(prev.length):v.trim();
   // a phone keyboard that rewrites the field (autocorrect, double-space full stop) must not swallow the space in the Passage
-  if(!v.startsWith(prev)&&typeof psgOn==='function'&&psgOn())add=/ $/.test(v)?' ':'';for(const ch of add)if((ch>='a'&&ch<='z')||ch===' ')type(ch)}
+  if(!v.startsWith(prev)&&typeof psgOn==='function'&&psgOn())add=/ $/.test(v)?' ':'';
+ for(const ch of add)if(strict||(ch>='a'&&ch<='z')||ch===' ')type(ch)}
  prev=v;if(!composing)resetTI()}
 ti.addEventListener('input',feed);
 ti.addEventListener('compositionstart',()=>composing=true);
@@ -2550,7 +2551,8 @@ const OMENS=[
  {id:'hexed',n:'Hexed',d:'Start the run with two curses.',b:.35,f:()=>{for(let k=0;k<2;k++){const cs=CURSES.filter(c=>c.id!=='pact'&&c.id!=='greed'&&(!c.ok||c.ok()));if(cs.length){const c=cs[G.rng()*cs.length|0];c.f();G.curses++}}}},
  {id:'silence',n:'Silence',d:'Your special attack never charges.',b:.3,f:()=>{G.smiteN=1e9;G.smites=0}},
  {id:'blood',n:'Blood moon',d:'Every battle is fought under a blood moon: foes 12% faster, points ×1.5.',b:.3,u:'d_runs1',ud:'Finish 10 runs',f:()=>{G.omBlood=true}},
- {id:'famine',n:'Famine',d:'You earn no gold at all.',b:.4,u:'d_slay1',ud:'Slay 500 foes',f:()=>{G.omFamine=true}}];
+ {id:'famine',n:'Famine',d:'You earn no gold at all.',b:.4,u:'d_slay1',ud:'Slay 500 foes',f:()=>{G.omFamine=true}},
+ {id:'scribe',n:'Strict scribe',d:'In the Passage, capital letters and punctuation must be typed too.',b:.2,f:()=>{G.omScribe=true}}];
 function omOk(o){return!o.u||(META.dt||{})[o.u.slice(2,-1)]>=+o.u.slice(-1)}
 function omSel(){return(META.omens||[]).map(id=>OMENS.find(o=>o.id===id)).filter(o=>o&&omOk(o))}
 function omenMul(){return G&&G.oms?1+G.oms.reduce((a,o)=>a+o.b,0):1}
@@ -2598,6 +2600,7 @@ const DT=[
  {id:'mastery',n:'Many masteries',v:mTotal,t:[10,30,70],d:'Reach {n} mastery levels across your heroes',title:'Grandmaster'},
  {id:'cts',n:'Oathkeeper',v:()=>META.ctN||0,t:[5,25,75],d:'Finish {n} contracts',title:'the Oathkeeper'},
  {id:'fams',n:'The faithful',v:()=>META.famBest||0,t:[2,3,4],d:'Awaken {n} blessing families in one run',title:'the Faithful'}];
+DT.push({id:'psg',n:'Outrunner',v:()=>(META.psgSt||{}).clean||0,t:[5,20,50],d:'Outrun the dead cleanly in the Passage {n} times',title:'the Outrunner'});
 const DT_S=[0,50,75,150],DT_N=['','Bronze','Silver','Gold'];
 // Old saves: seed the new counters from what the save already holds.
 if(!META.dtInit){META.runsN=Math.max(META.runsN||0,(META.runs||[]).length);META.ascWin=Math.max(META.ascWin||0,(META.ascMax||0)-1);META.winH=META.winH||[];for(const r of META.runs||[]){const h=Object.keys(CLASSES).find(k=>(r.m||'').includes(CLASSES[k].n.toLowerCase()));if(r.win&&h&&!META.winH.includes(h))META.winH.push(h);if(r.w>=5)META.wpmBest=Math.max(META.wpmBest||0,r.wpm||0)}META.soulsLife=Math.max(META.soulsLife||0,META.souls||0);META.dtInit=1;saveMeta()}
@@ -2790,7 +2793,7 @@ function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='
  ['Contracts','Three goals at a time, a new one each day. Tap the top line of the menu.'],
  
  ['Offerings and the Reliquary','New things to spend souls on, in the Ossuary: one-run boons, relic ranks and keepsake ranks.'],
- ['Deeds and titles','33 tiered deeds. Gold earns a title. Hidden blessings and relics are listed there too.'],
+ ['Deeds and titles','36 tiered deeds. Gold earns a title. Hidden blessings and relics are listed there too.'],
  ['On the road','New shrine events, curses, relics, blessings and synergies, and bosses come in a new order every run.'],
  ['Bestiary lore','Slay 25 of a kind to read its story.']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')+'</div>';show('#meta')}
 {const _sh=show;show=function(id){if(id==='#menu'&&!G&&META.wn!==WNV&&(META.runs||[]).length>0&&META.tut){META.wn=WNV;saveMeta();renderNews();return}_sh(id)}}
@@ -3708,10 +3711,12 @@ function okbOn(){return!!OKB.on}
 const okbEl=document.createElement('div');okbEl.id='okb';okbEl.hidden=true;document.body.appendChild(okbEl);
 function okbBuild(){const L=OKBL[OKB.layout]||OKBL.qwerty,h=OKBS[OKB.size]?OKBS[OKB.size][1]:48;okbEl.style.setProperty('--kh',h+'px');
  const row=(s,extra='')=>`<div class="kr">${[...s].map(c=>`<div class="k" data-k="${c}"><span>${c}</span></div>`).join('')}${extra}</div>`;
- okbEl.innerHTML=row(L[0])+row(L[1])+row(L[2],'<div class="k kw" data-k="bk"><span>⌫</span></div>')+'<div class="kr"><div class="k ksp" data-k=" "><span>space</span></div></div><div id="kpop"></div>'}
+ let st=false;try{st=psgOn()&&PSG.strict}catch(e){}const pk=c=>`<div class="k kpn" data-k="${c}"><span>${c}</span></div>`;
+ okbEl.innerHTML=row(L[0])+row(L[1])+row(L[2],'<div class="k kw" data-k="bk"><span>⌫</span></div>')+'<div class="kr">'+(st?`<div class="k kw ksh${OKBSH?' on':''}" data-k="sh"><span>⇧</span></div>${pk("'")}${pk(',')}`:'')+'<div class="k ksp" data-k=" "><span>space</span></div>'+(st?pk('.'):'')+'</div><div id="kpop"></div>'}
+let OKBSH=false;
 okbBuild();
 let okbVis=false;
-function okbPress(k,el){unlock();if(k==='bk')release();else type(k);if(OKB.pop&&k!=='bk'&&k!==' '){const p=$('#kpop'),r=el.getBoundingClientRect(),o=okbEl.getBoundingClientRect();p.textContent=k;p.style.left=(r.left-o.left+r.width/2)+'px';p.style.top=(r.top-o.top)+'px';p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}el.classList.add('dn');setTimeout(()=>el.classList.remove('dn'),90)}
+function okbPress(k,el){unlock();if(k==='sh'){OKBSH=!OKBSH;el.classList.toggle('on',OKBSH);return}if(k==='bk')release();else{if(OKBSH&&/^[a-z]$/.test(k)){k=k.toUpperCase();OKBSH=false;const s=okbEl.querySelector('.ksh');if(s)s.classList.remove('on')}type(k)}if(OKB.pop&&k!=='bk'&&k!==' '){const p=$('#kpop'),r=el.getBoundingClientRect(),o=okbEl.getBoundingClientRect();p.textContent=k;p.style.left=(r.left-o.left+r.width/2)+'px';p.style.top=(r.top-o.top)+'px';p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}el.classList.add('dn');setTimeout(()=>el.classList.remove('dn'),90)}
 okbEl.addEventListener('pointerdown',e=>{e.preventDefault();const el=e.target.closest('.k');if(!el)return;okbPress(el.dataset.k,el)});
 okbEl.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 function okbTick(){if(IOS&&!OKB.asked&&G&&running&&!G.over&&!G.picking&&!paused)okbAsk();const v=okbOn()&&!!G&&(running||psgOn())&&!G.over;if(v!==okbVis){okbVis=v;okbEl.hidden=!v;document.body.classList.toggle('okb-on',v);if(v&&document.activeElement===ti)ti.blur();layout()}requestAnimationFrame(okbTick)}
@@ -4719,7 +4724,8 @@ const PLAND=[
  {n:'',sky:['#1a0503','#4a1008','#8a2a0c'],moon:0,gr:['#2a0e08','#140604'],far:'#4a1208',mid:'#160504',fg:'#080202',tint:'rgba(140,40,10,.14)',fog:'rgba(200,80,40,.10)',pt:'ember'}];
 const PHORDE=[['skel','bat','skel','crow','skel'],['drowned','skel','leech','drowned','crow'],['armor','skel','gargoyle','necro','skel'],['choir','ghost','penitent','armor','ghost'],['imp','imp','skel','ghost','imp']];
 function psgHex(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-function psgPick(arr,key){const i=Math.random()*arr.length|0;return[arr[i],key+'.'+i]}
+function psgPick(arr,key){const C=META.chron||{},all=arr.map((_,i)=>i),un=all.filter(i=>!C[key+'.'+i]),pool=un.length?un:all,i=pool[Math.random()*pool.length|0];return[arr[i],key+'.'+i]}
+function psgFrag(id){const[k1,k2,k3]=id.split('.');return k1==='b'?PFR.behind[k2][+k3]:k1==='r'?PFR.road[+k2][+k3]:PFR.ahead[k2][+k3]}
 const prnd=n=>((Math.sin(n*12.9898+78.233)*43758.5453)%1+1)%1;
 function psgFit(){const vv=window.visualViewport,el=$('#psg');if(!el)return;const top=vv?vv.offsetTop:0;let h=vv?vv.height:innerHeight;const k=$('#okb');if(document.body.classList.contains('okb-on')&&k&&k.offsetHeight){const kt=k.getBoundingClientRect().top;if(kt>top+120)h=Math.min(h,kt-top)}el.style.height=h+'px';el.style.top=top+'px';psgCanvas()}
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(psgOn())psgFit()});addEventListener('resize',()=>{if(psgOn())psgFit()});
@@ -4768,19 +4774,20 @@ function startPassage(act,done,mode){
  if(seal){const ls=['Bell, remember your one word.',...ord.slice(0,4).map(k=>SEALL[k]).filter(Boolean)];if(typeof pactCur==='function'&&pactCur())ls.push('By the price I paid below.');ls.push('Sleep, king. The week is over.');text=ls.join(' ')}
  else{beh=G.lastKeeper&&PFR.behind[G.lastKeeper]?G.lastKeeper:ord[act]||'lich';ah=act>=3?'king':(ord[act+1]||'giant');
   const f=[psgPick(PFR.behind[beh]||PFR.behind.lich,'b.'+beh),psgPick(PFR.road[act],'r.'+act),psgPick(PFR.ahead[ah],'a.'+ah)];ids=f.map(x=>x[1]);text=f.map(x=>x[0]).join(' ')}
- text=text.replace(/\s+/g,' ');const idx=[];for(let i=0;i<text.length;i++)if(/[a-z ]/i.test(text[i]))idx.push(i);
+ text=text.replace(/\s+/g,' ');const strict=!!(G&&G.omScribe),idx=[];for(let i=0;i<text.length;i++)if(strict||/[a-z ]/i.test(text[i]))idx.push(i);
  // where each sentence or fragment ends: the bell rings there
  const fb=[];if(seal){for(let i=0;i<text.length;i++)if(text[i]==='.'&&text[i+1]===' ')fb.push(i+2)}
  const wpmT=psgPace(act,seal),rate=wpmT*5/60;
- PSG={act,mode:seal?'seal':'run',done:false,text,idx,ids,k:0,h:-Math.round(rate*5),rate,wpmT,wpm:0,rateMul:1,t:0,go:seal?3.2:4.4,typos:0,stumble:0,trip:0,fin:null,cb:done,step:0,beh,ah,last:performance.now(),ph:0,vel:0,kT:[],beat:0,end:0,ts:1,growlT:2,fb,rung:0,puffs:[],ev:[],cur:null,echo:null,rec:[],recT:0,typing0:0,
+ PSG={act,mode:seal?'seal':'run',done:false,strict,text,idx,ids,k:0,h:-Math.round(rate*5),rate,wpmT,wpm:0,rateMul:1,t:0,go:seal?3.2:4.4,typos:0,stumble:0,trip:0,fin:null,cb:done,step:0,beh,ah,last:performance.now(),ph:0,vel:0,kT:[],beat:0,end:0,ts:1,growlT:2,fb,rung:0,puffs:[],ev:[],cur:null,echo:null,rec:[],recT:0,typing0:0,
   horde:Array.from({length:11},(_,i)=>({id:PHORDE[Math.min(act,4)][i%PHORDE[Math.min(act,4)].length],d:prnd(i*3.1),o:i*7+prnd(i)*9,ph:prnd(i+5)*6}))};
  const P=PSG;
  if(!seal){// the three fragments: the bell rings when you leave one for the next
-  P.fb=[];{let c=0;const parts=[];for(const id of ids){const[k1,k2,k3]=id.split('.');const src=k1==='b'?PFR.behind[k2][+k3]:k1==='r'?PFR.road[+k2][+k3]:PFR.ahead[k2][+k3];parts.push(src.replace(/\s+/g,' ').length)}c=parts[0]+1;P.fb.push(c);c+=parts[1]+1;P.fb.push(c)}
+  P.fb=[];{let c=0;const parts=[];for(const id of ids)parts.push(psgFrag(id).replace(/\s+/g,' ').length);c=parts[0]+1;P.fb.push(c);c+=parts[1]+1;P.fb.push(c)}
   const o=POBS[act]||POBS[0],fk=PFORK[act]||PFORK[0];
   P.ev=[{k:psgNearSpace(P,.22),type:'obs',o:o[0]},{k:psgNearSpace(P,.45),type:'fork',f:fk},{k:psgNearSpace(P,.6),type:'echo'},{k:psgNearSpace(P,.76),type:'obs',o:o[1]}].filter(e=>e.k>0);
   META.psgBest=META.psgBest||{};P.ghost=META.psgBest[act]||null}
  G.picking=true;psgBuild();show('#psg');psgFit();MUSIC.forceScene=seal?'seal':'chase'+Math.min(act,3);MUSIC.force={pad:1,arp:0,lead:0,perc:.3,toll:1,riff:.2};
+ OKBSH=false;okbBuild();$('#psg .psghint').textContent=strict?'Outpace the dead. Strict scribe: capitals and punctuation count.':'Outpace the dead. Punctuation is skipped.';
  if(!seal)sfx('horn');else pS((t,o)=>iToll(t,sRoot()-12,.09,o));try{ti.focus()}catch(e){}requestAnimationFrame(psgFrame)}
 for(let n=0;n<4;n++){const b=THEMES['boss'+n];THEMES['chase'+n]={...b,bpm:b.bpm+22,calm:false,boss:true,lead:0,perc:.16,percI:n===1?'war':n===2?'bones':'war',riff:Math.max(.3,b.riff||0),riffI:'riff',riffDark:1,toll:.035}}
 THEMES.seal={...THEMES.calm4,bpm:42,toll:.07,padV:.04,pad:'choir',riff:.35,riffI:'riff',riffDark:1,perc:.1,percI:'heart',calm:false,lead:0,dis:true};
@@ -4790,16 +4797,17 @@ function psgBuild(){const P=PSG,seal=P.mode==='seal';$('#psgcard').innerHTML=sea
 function psgEvShow(){const P=PSG,c=P.cur,E=$('#psgev');if(!c){E.className='psgev';return}
  const wd=(w,n)=>`<span class="ok">${w.slice(0,n)}</span>${w.slice(n)}`;
  if(c.type==='obs')E.innerHTML=`<div class="pew">${wd(c.o.w,c.n)}</div><div class="pebar"><i style="width:${Math.max(0,100*(1-c.t/c.dur))}%"></i></div>`;
- else{const m=c.buf;E.innerHTML=`<p class="pek">The road forks</p><div class="pef">${c.f.map(o=>`<div class="${m&&!o.w.startsWith(m)?'no':''}"><b>${wd(o.w,o.w.startsWith(m)?m.length:0)}</b><small>${o.d}</small></div>`).join('')}</div>`}
+ else{const m=c.buf;E.innerHTML=`<p class="pek">The road forks</p><div class="pef">${c.f.map(o=>`<div class="${m&&!o.w.startsWith(m)?'no':''}"><b>${wd(o.w,o.w.startsWith(m)?m.length:0)}</b><small>${o.d}</small><em>${o.fx==='slow'?'The dead slow down':'A head start, but they run faster'}</em></div>`).join('')}</div>`}
  E.className='psgev on '+c.type}
-function psgKey(ch){const P=PSG;if(!P||P.done||P.fin)return;ch=(ch||'').toLowerCase();if(!/^[a-z ]$/.test(ch))return;
+function psgKey(ch){const P=PSG;if(!P||P.done||P.fin)return;ch=(ch||'').replace(/[\u2018\u2019]/g,"'");if(!P.strict)ch=ch.toLowerCase();if(P.strict?!/^[\x20-\x7e]$/.test(ch):!/^[a-z ]$/.test(ch))return;
  if(P.t<3.2){P.t=3.2;P.go=Math.min(P.go,1.4);return}
  const c=P.cur;
+ if(c){ch=ch.toLowerCase();if(!/^[a-z ]$/.test(ch))return}
  if(c&&c.type==='obs'){if(ch===c.o.w[c.n]){c.n++;pS((t,o)=>sTock(t,sKey(sRoot()+24+c.n*2)*0+330+c.n*40,.025));if(c.n>=c.o.w.length)psgObsDone(true)}else if(ch!==' ')psgTypo(1);psgEvShow();return}
  if(c&&c.type==='fork'){const b=c.buf+ch,hit=c.f.filter(o=>o.w.startsWith(b));if(ch===' '&&!c.buf)return;if(!hit.length){psgTypo(1);psgEvShow();return}c.buf=b;pS((t,o)=>sTock(t,300+b.length*30,.022));const done=hit.find(o=>o.w===b);if(done)psgForkDone(done);psgEvShow();return}
- const want=P.text[P.idx[P.k]].toLowerCase();
+ const cs=x=>P.strict?x:x.toLowerCase(),want=cs(P.text[P.idx[P.k]]);
  // never stuck at a space: the first letter of the next word carries you over it
- if(want===' '&&ch!==' '&&P.k+1<P.idx.length&&ch===P.text[P.idx[P.k+1]].toLowerCase()){psgKey(' ');if(PSG===P&&!P.fin)psgKey(ch);return}
+ if(want===' '&&ch!==' '&&P.k+1<P.idx.length&&ch===cs(P.text[P.idx[P.k+1]])){psgKey(' ');if(PSG===P&&!P.fin)psgKey(ch);return}
  if(ch===want){P.k++;P.step++;P.kT.push(P.t);if(!P.typing0)P.typing0=P.t;
   if(P.step%2===0)pS((t,o)=>{const wet=P.mode!=='seal'&&(P.act===0||P.act===1)&&P.k/P.idx.length<.5;nzB(t,.07,wet?.05:.04,o,wet?'bandpass':'lowpass',wet?900:300,wet?1.5:1,wet?400:null);tone(t,68+Math.random()*8,.09,.035,o,'sine',44)});
   const ti0=P.idx[P.k]??P.text.length;while(P.rung<P.fb.length&&ti0>=P.fb[P.rung]){P.rung++;psgBell(P.mode==='seal')}
@@ -4815,7 +4823,8 @@ function psgEvStart(ev){const P=PSG;ev.done=1;
 function psgObsDone(ok){const P=PSG,c=P.cur;P.cur=null;psgEvShow();
  if(ok){P.h-=P.rate*.8;P.act2={k:c.o.k,t:0,ok:1};pS((t,o)=>{nzB(t,.3,.06,o,'bandpass',500,1.2,2600);tone(t,90,.12,.04,o,'sine',60)})}
  else{P.h+=P.rate*1.8;P.act2={k:c.o.k,t:0,ok:0};P.trip=.7;P.stumble=.5;P.shake=.6;P.puffs.push({t:0,s:.5},{t:-.1,s:.9});pS((t,o)=>{iThump(t,.2,o,52);nzB(t,.35,.09,o,'lowpass',900,1,180);metal(t,140,.03,o,.5)});try{buzz([80,40,80])}catch(e){}}}
-function psgForkDone(o){const P=PSG;P.cur=null;P.fork=o.fx;if(o.fx==='slow')P.rateMul*=.85;else{P.h-=P.rate*2.5;P.rateMul*=1.12}P.forkFx=1;pS((t,d)=>{sBell(t,sFold(sRoot()+(o.fx==='slow'?12:15)),.07,2);nzB(t,.5,.03,d,'bandpass',700,1,2200)});psgEvShow()}
+function psgForkDone(o){const P=PSG;P.cur=null;P.fork=o.fx;if(o.fx==='slow')P.rateMul*=.85;else{P.h-=P.rate*2.5;P.rateMul*=1.12}P.forkFx=1;
+ setTimeout(()=>{if(PSG!==P||P.cur||P.fin)return;const E=$('#psgev');E.innerHTML=`<p class="pek">${o.fx==='slow'?'the dead slow down':'you gain ground. they run faster'}</p>`;E.className='psgev on note';setTimeout(()=>{if(PSG===P&&!P.cur)E.className='psgev'},1800)},0);pS((t,d)=>{sBell(t,sFold(sRoot()+(o.fx==='slow'?12:15)),.07,2);nzB(t,.5,.03,d,'bandpass',700,1,2200)});psgEvShow()}
 function psgFrame(now){const P=PSG;if(!P||P.done)return;let dt=Math.min(.05,(now-P.last)/1000);P.last=now;if(document.hidden||paused)dt=0;
  P.ts+=((P.fin&&P.fin!=='caught'&&P.end<1.3?.3:1)-P.ts)*Math.min(1,dt*6);const ds=dt*P.ts;
  P.t+=dt;while(P.kT.length&&P.t-P.kT[0]>3)P.kT.shift();const win=P.typing0?Math.max(1.2,Math.min(3,P.t-P.typing0)):3,tv=P.fin==='caught'?0:P.fin?P.vel:P.kT.length/win;P.vel+=(tv-P.vel)*Math.min(1,dt*3);if(!P.fin)P.wpm=P.vel*12;P.ph+=ds*(P.mode==='seal'?0:(P.typing0||P.fin?8.5+Math.min(3,P.vel*.4):0));
@@ -4924,21 +4933,29 @@ const PBOON=[
  {n:'A charge',d:'Gain a special attack charge.',ok:()=>G.smites<G.smiteCap,f:()=>{G.smites++}},
  {n:'Their souls',d:'40 more souls when this run ends.',f:()=>{G.sW=(G.sW||0)+40}},
  {n:'Coin from the dead',d:'Take 60 gold.',f:()=>{gainGold(60)}}];
-function psgEnd(how){const P=PSG;P.cur=null;try{psgEvShow()}catch(e){}if(P.fin)return;const margin=(P.k-P.h)/P.rate,clean=how==='escaped'&&P.typos<=4&&margin>=3;P.fin=how==='caught'?'caught':clean?'clean':'scraped';
+function psgEnd(how){const P=PSG;P.cur=null;try{psgEvShow()}catch(e){}if(P.fin)return;const margin=(P.k-P.h)/P.rate,clean=how==='escaped'&&P.typos<=4&&margin>=3,flaw=clean&&P.typos===0;P.fin=how==='caught'?'caught':clean?'clean':'scraped';
  if(P.fin==='caught')pS((t,o)=>{nzB(t,1,.08,o,'bandpass',1900,4,500);growl(t,120,1.1,.05,o,1400,48);iThump(t+.05,.2,o,45)});else pS((t,o)=>sSwell(t,sFold(sRoot()+12),2.4,.06));
  if(P.mode==='seal'){psgSealEnd(P);return}
- // the ghost of your best road
- if(how==='escaped'&&P.typing0){const T=P.t-P.typing0,b=META.psgBest&&META.psgBest[P.act];if(!b||T<b.T){META.psgBest=META.psgBest||{};META.psgBest[P.act]={T:+T.toFixed(2),s:P.rec.concat([1])};P.newBest=1}}
+ // your speed on the road, the ghost of your best road, and the Chronicle's running tally
+ const T=P.typing0?P.t-P.typing0:0,wpm=how==='escaped'&&T>1?Math.round(P.idx.length/5/(T/60)):0,b=META.psgBest&&META.psgBest[P.act],beat=how==='escaped'&&!!P.ghost&&T>0&&T<P.ghost.T;
+ if(how==='escaped'&&P.typing0&&!P.strict&&(!b||T<b.T)){META.psgBest=META.psgBest||{};META.psgBest[P.act]={T:+T.toFixed(2),s:P.rec.concat([1])};P.newBest=1}
+ if(beat)G.sW=(G.sW||0)+25;
+ const S=META.psgSt=META.psgSt||{n:0,clean:0,flaw:0,caught:0,ghost:0,wpm:0};S.n++;if(clean)S.clean++;if(flaw)S.flaw++;if(P.fin==='caught')S.caught++;if(beat)S.ghost++;if(wpm)S.wpm=Math.max(S.wpm||0,wpm);
  // record what the monk wrote, for the Chronicle
- META.chron=META.chron||{};let fresh=0;for(const id of P.ids){if(!META.chron[id]){META.chron[id]=Date.now();fresh++}}saveMeta();
- const R=$('#psgres');let h='';const tail=(fresh?`<p class="psgnew">${fresh===1?'A new page':'New pages'} in the Chronicle.</p>`:'')+(P.newBest?`<p class="psgnew">Your fastest road yet. Its ghost will run beside you next time.</p>`:'');
- if(P.fin==='clean'){sfx('clear');const pool=PBOON.filter(b=>!b.ok||b.ok()).sort(()=>Math.random()-.5).slice(0,2);P.pool=pool;
-  h=`<h2>You outran them.</h2><p class="small">${P.typos?P.typos+' stumble'+(P.typos>1?'s':''):'Not a single stumble'}. Choose a boon for the road.</p><div class="psgb">${pool.map((b,i)=>`<button class="upc" data-pb="${i}"><div><b>${b.n}</b><span>${b.d}</span></div></button>`).join('')}</div>${tail}`}
- else if(P.fin==='scraped'){sfx('coins');gainGold(20,true);h=`<h2>You made it, barely.</h2><p class="small">The dead dropped a little gold in the chase: +20 gold.</p>${tail}<button class="big" data-pgo="1">Walk on</button>`}
- else{sfx('hurt');setTimeout(()=>sfx('curse'),350);G.hearts=Math.max(1,G.hearts-1);const cs=CURSES.filter(c=>c.id!=='pact'&&(!c.ok||c.ok()));let cl='';if(cs.length){const c=cs[Math.random()*cs.length|0];c.f();G.curses=(G.curses||0)+1;if(G.curses>=3)deed('cursed');cl=`<p class="psgcurse"><b>${c.n}.</b> ${c.d}</p>`}
-  h=`<h2>They caught you.</h2><p class="small">You lose a heart, and something follows you out.</p>${cl}${tail}<button class="big" data-pgo="1">Walk on</button>`}
+ META.chron=META.chron||{};let fresh=0;for(const id of P.ids){if(!META.chron[id]){META.chron[id]=Date.now();fresh++}}saveMeta();try{dtCheck()}catch(e){}
+ const R=$('#psgres');let h='';
+ const read=`<details class="psgread"><summary>Read the page</summary>${P.ids.map(id=>`<div class="pfr"><p>${psgFrag(id)}</p>${PNOTE[id]?`<small>${PNOTE[id]}</small>`:''}</div>`).join('')}</details>`;
+ const tail=(wpm?`<p class="psgwpm">${wpm} words a minute${P.strict?' · strict scribe':''}</p>`:'')+(beat?`<p class="psgnew">You beat your ghost: 25 more souls when this run ends.</p>`:'')+(fresh?`<p class="psgnew">${fresh===1?'A new page':'New pages'} in the Chronicle.</p>`:'')+(P.newBest?`<p class="psgnew">Your fastest road yet. Its ghost will run beside you next time.</p>`:'')+read;
+ if(P.fin==='clean'){sfx('clear');const pool=PBOON.filter(b=>!b.ok||b.ok()).sort(()=>Math.random()-.5).slice(0,flaw?3:2);P.pool=pool;
+  h=`<h2>${flaw?'Flawless.':'You outran them.'}</h2><p class="small">${flaw?'Not a single stumble, so a third boon waits on the road.':P.typos+' stumble'+(P.typos>1?'s':'')+'. Choose a boon for the road.'}</p><div class="psgb">${pool.map((b,i)=>`<button class="upc" data-pb="${i}"><div><b>${b.n}</b><span>${b.d}</span></div></button>`).join('')}</div>${tail}`}
+ else if(P.fin==='scraped'){sfx('coins');const g=20+Math.round(Math.max(0,Math.min(6,margin))*5);gainGold(g,true);h=`<h2>You made it, barely.</h2><p class="small">The dead dropped a little gold in the chase: +${g} gold.${P.typos>4?' Fewer stumbles would have earned a boon.':' A wider lead would have earned a boon.'}</p>${tail}<button class="big" data-pgo="1">Walk on</button>`}
+ else{sfx('hurt');setTimeout(()=>sfx('curse'),350);const cs=CURSES.filter(c=>c.id!=='pact'&&(!c.ok||c.ok())),c=cs.length?cs[Math.random()*cs.length|0]:null;P.curse=c;
+  if(c&&G.hearts>1)h=`<h2>They caught you.</h2><p class="small">Something has to give. Choose what you lose.</p><div class="psgb"><button class="upc" data-pc="h"><div><b>A heart</b><span>Lose a heart.</span></div></button><button class="upc" data-pc="c"><div><b>${c.n}</b><span>Carry this curse: ${c.d}</span></div></button></div>${tail}`;
+  else{let cl='';if(c){psgCurse(c);cl=`<p class="psgcurse"><b>${c.n}.</b> ${c.d}</p>`}else G.hearts=Math.max(1,G.hearts-1);
+   h=`<h2>They caught you.</h2><p class="small">${c?'You have no heart to spare. Something follows you out.':'You lose a heart.'}</p>${cl}${tail}<button class="big" data-pgo="1">Walk on</button>`}}
  R.innerHTML=h;R.hidden=true;if(P.fin!=='caught')sfx('bell');hud();try{ti.blur()}catch(x){}}
-function psgClose(){const P=PSG;if(!P)return;P.done=true;PSG=null;G.picking=false;MUSIC.force=null;MUSIC.forceScene=null;show('');P.cb&&P.cb()}
+function psgCurse(c){c.f();G.curses=(G.curses||0)+1;if(G.curses>=3)deed('cursed')}
+function psgClose(){const P=PSG;if(!P)return;P.done=true;PSG=null;OKBSH=false;okbBuild();G.picking=false;MUSIC.force=null;MUSIC.forceScene=null;show('');P.cb&&P.cb()}
 const PSEALN={clean:'The bell rang tonight. Not by my hand. I slept, for the first time in years.',scraped:'Tomorrow I will climb the tower. Tomorrow.'};
 function psgSealEnd(P){const R=$('#psgres');let h;META.chron=META.chron||{};
  if(P.fin==='caught'){sfx('hurt');h=`<h2>The bones rise.</h2><p class="small">The rite broke before the last word. Bring him down once more, then finish it.</p><button class="big" data-pseal="1">Fight</button>`}
@@ -4949,16 +4966,19 @@ function sealRefight(){G.sealTries=(G.sealTries||0)+1;G.wave--;G.scene=null;G.ov
 {const _v=victory;victory=function(){if(G&&!G.endless&&!G.daily&&!G.tut&&!G.zen&&!G.sealed&&!psgOn()){startPassage(4,()=>{G.sealed=1;victory()},'seal');return}return _v.apply(this,arguments)}}
 $('#psgres')&&0;
 document.body.insertAdjacentHTML('beforeend',`<div id="psg" class="ov"><div class="psgw"><div class="psgcvw"><canvas id="psgcv"></canvas><div id="psgcard" class="psgcard"></div><div id="psgev" class="psgev"></div><div id="psgpace" class="psgpace"></div></div><div class="psgsub"><div class="psgstrip"><i id="psgfill"></i><b id="psghorde"></b><b id="psgghost" hidden></b><b id="psghero"></b></div><div id="psgtxt" class="psgtxt"></div><p class="psghint">Outpace the dead. Punctuation is skipped.</p></div><div id="psgres" class="psgres" hidden></div></div></div>`);
-$('#psg').addEventListener('click',e=>{const b=e.target.closest('[data-pb],[data-pgo],[data-pseal]');if(!b){if(PSG&&!PSG.fin)try{ti.focus()}catch(x){}return}
+$('#psg').addEventListener('click',e=>{const b=e.target.closest('[data-pb],[data-pgo],[data-pseal],[data-pc]');if(!b){if(PSG&&!PSG.fin)try{ti.focus()}catch(x){}return}
  if(b.dataset.pseal){PSG.cb=sealRefight;psgClose();return}
+ if(b.dataset.pc){if(b.dataset.pc==='h')G.hearts=Math.max(1,G.hearts-1);else{psgCurse(PSG.curse);toast(PSG.curse.n)}hud();sfx('pick');psgClose();return}
  if(b.dataset.pb!=null){const u=PSG.pool[+b.dataset.pb];u.f();hud();sfx('pick');toast(u.n)}psgClose()});
 // typing: every route into type() goes to the passage while it runs
 {const _t=type;type=function(ch){if(psgOn()){psgKey(ch);return}return _t.apply(this,arguments)}}
-document.addEventListener('keydown',e=>{if(!psgOn()||e.target===ti)return;const k=e.key.toLowerCase();if(/^[a-z ]$/.test(k)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();psgKey(k)}},true);
+document.addEventListener('keydown',e=>{if(!psgOn()||e.target===ti)return;const k=e.key;if(k.length===1&&(PSG.strict||/^[a-z ]$/i.test(k))&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();psgKey(k)}},true);
 // the keeper you just felled
 {const _pe=prEv;prEv=function(k,v){if(k==='boss'&&G&&v&&PFR.behind[v])G.lastKeeper=v;return _pe.apply(this,arguments)}}
 // between acts: after each keeper, before the next land
 {const _an=afterNode;afterNode=function(){const m=G&&G.map;if(G&&!G.endless&&!G.daily&&!G.tut&&!G.zen&&m&&m.pos&&m.pos.r===BR()&&m.act<=3&&!(G.psgDone&&G.psgDone[m.act])){G.psgDone=G.psgDone||{};G.psgDone[m.act]=1;const self=this,args=arguments;G.scene=null;startPassage(m.act,()=>_an.apply(self,args));return}return _an.apply(this,arguments)}}
+// Records: the Passage tally
+{const _rr=renderRecords;renderRecords=function(){const r=_rr.apply(this,arguments);const S=META.psgSt;if(S&&S.n)$('#mbody').insertAdjacentHTML('afterbegin',`<div class="psgrec"><b>The Passage</b><span>${S.n} road${S.n>1?'s':''} · ${S.clean} clean · ${S.flaw} flawless · caught ${S.caught} time${S.caught===1?'':'s'} · ghost beaten ${S.ghost} time${S.ghost===1?'':'s'}${S.wpm?` · best ${S.wpm} wpm`:''}</span></div>`);return r}}
 // the Chronicle keeps every passage found, with the monk's notes in the margin
 FEAT.passages=()=>Object.keys(META.chron||{}).length>0;
 TABS.chr.splice(3,0,['Passages',()=>renderPassages(),'passages']);
@@ -5497,6 +5517,15 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 .psgres h2{font-family:"Jacquard",serif;font-size:30px;margin:0 0 4px;color:#efe4c8}
 .psgres .psgb{display:grid;gap:8px;margin-top:10px}
 .psgres .psgcurse{color:#e8857a;margin:8px 0 0}
+#mbody .psgrec{margin:0 0 14px;padding:10px 12px;border-radius:4px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(220,210,184,.15)}#mbody .psgrec b{display:block;color:#e6bf62;font-weight:600}#mbody .psgrec span{font-size:13px;color:#b8ac94}
+.psgres{max-height:calc(100% - 32px);overflow-y:auto}
+.psgres .psgwpm{margin:8px 0 0;font-family:"BW UI",monospace;color:#e6bf62;font-size:14px}
+.psgres .psgread{margin:10px 0 0;text-align:left}
+.psgres .psgread summary{cursor:pointer;text-align:center;color:#b8ac94;font-family:Georgia,serif;font-style:italic;font-size:14px;padding:6px 0}
+.psgres .pfr{margin:8px 0 0;padding-left:10px;border-left:2px solid rgba(220,210,184,.15)}
+.psgres .pfr p{margin:0;font-family:Georgia,serif;font-style:italic;color:#ddd2b8;line-height:1.5;font-size:14px}
+.psgres .pfr small{display:block;margin-top:4px;color:#9a8466;font-style:italic}
+.psgres .pfr small::before{content:'— '}
 .psgres .psgnew{color:#c9aef0;font-size:13px;margin:8px 0 0}
 .psgres .big{margin-top:12px;width:100%}
 #mbody .pfr{margin:0 0 14px;padding-left:10px;border-left:2px solid rgba(220,210,184,.15)}
@@ -5516,6 +5545,7 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 .psgev .pef>div.no{opacity:.25}
 .psgev .pef b{display:block;font-family:"Jacquard",Georgia,serif;font-weight:400;font-size:30px;letter-spacing:.05em;color:#8a7e6a}
 .psgev .pef b .ok{color:#ffe7a8;text-shadow:0 0 10px rgba(255,200,110,.7)}
+.psgev .pef em{display:block;margin-top:5px;font-style:normal;font-size:11px;letter-spacing:.08em;color:#e6bf62}
 .psgev .pef small{display:block;margin-top:4px;font-family:Georgia,serif;font-style:italic;font-size:12px;line-height:1.35;color:#b8ac94}
 #psgghost{background:rgba(168,200,255,.55);box-shadow:0 0 6px rgba(168,200,255,.7)}
 .psgres .psgnote{font-family:Georgia,serif;font-style:italic;color:#ddd2b8;line-height:1.5;margin:8px 0 0}
