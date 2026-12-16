@@ -1631,9 +1631,11 @@ function draw(T){if(!W)return;LT.length=0;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const ti=$('#ti'),BASE=' ';if(IOS){ti.type='text';ti.setAttribute('autocomplete','off');ti.setAttribute('inputmode','text')}let prev=BASE,composing=false;
 function resetTI(){ti.value=BASE;prev=BASE;try{ti.setSelectionRange(1,1)}catch(e){}}
 function focusTI(){try{ti.focus({preventScroll:true})}catch(e){ti.focus()}resetTI()}
-function feed(){const v=ti.value.toLowerCase();
+function feed(){const v=ti.value.toLowerCase().replace(/\s/g,' ');
  if(v.length<prev.length&&prev.startsWith(v))release();
- else{const add=v.startsWith(prev)?v.slice(prev.length):v.trim();for(const ch of add)if((ch>='a'&&ch<='z')||ch===' ')type(ch)}
+ else{let add=v.startsWith(prev)?v.slice(prev.length):v.trim();
+  // a phone keyboard that rewrites the field (autocorrect, double-space full stop) must not swallow the space in the Passage
+  if(!v.startsWith(prev)&&typeof psgOn==='function'&&psgOn())add=/ $/.test(v)?' ':'';for(const ch of add)if((ch>='a'&&ch<='z')||ch===' ')type(ch)}
  prev=v;if(!composing)resetTI()}
 ti.addEventListener('input',feed);
 ti.addEventListener('compositionstart',()=>composing=true);
@@ -4796,6 +4798,8 @@ function psgKey(ch){const P=PSG;if(!P||P.done||P.fin)return;ch=(ch||'').toLowerC
  if(c&&c.type==='obs'){if(ch===c.o.w[c.n]){c.n++;pS((t,o)=>sTock(t,sKey(sRoot()+24+c.n*2)*0+330+c.n*40,.025));if(c.n>=c.o.w.length)psgObsDone(true)}else if(ch!==' ')psgTypo(1);psgEvShow();return}
  if(c&&c.type==='fork'){const b=c.buf+ch,hit=c.f.filter(o=>o.w.startsWith(b));if(ch===' '&&!c.buf)return;if(!hit.length){psgTypo(1);psgEvShow();return}c.buf=b;pS((t,o)=>sTock(t,300+b.length*30,.022));const done=hit.find(o=>o.w===b);if(done)psgForkDone(done);psgEvShow();return}
  const want=P.text[P.idx[P.k]].toLowerCase();
+ // never stuck at a space: the first letter of the next word carries you over it
+ if(want===' '&&ch!==' '&&P.k+1<P.idx.length&&ch===P.text[P.idx[P.k+1]].toLowerCase()){psgKey(' ');if(PSG===P&&!P.fin)psgKey(ch);return}
  if(ch===want){P.k++;P.step++;P.kT.push(P.t);if(!P.typing0)P.typing0=P.t;
   if(P.step%2===0)pS((t,o)=>{const wet=P.mode!=='seal'&&(P.act===0||P.act===1)&&P.k/P.idx.length<.5;nzB(t,.07,wet?.05:.04,o,wet?'bandpass':'lowpass',wet?900:300,wet?1.5:1,wet?400:null);tone(t,68+Math.random()*8,.09,.035,o,'sine',44)});
   const ti0=P.idx[P.k]??P.text.length;while(P.rung<P.fb.length&&ti0>=P.fb[P.rung]){P.rung++;psgBell(P.mode==='seal')}
