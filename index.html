@@ -4730,7 +4730,7 @@ const prnd=n=>((Math.sin(n*12.9898+78.233)*43758.5453)%1+1)%1;
 function psgFit(){const vv=window.visualViewport,el=$('#psg');if(!el)return;const top=vv?vv.offsetTop:0;let h=vv?vv.height:innerHeight;const k=$('#okb');if(document.body.classList.contains('okb-on')&&k&&k.offsetHeight){const kt=k.getBoundingClientRect().top;if(kt>top+120)h=Math.min(h,kt-top)}el.style.height=h+'px';el.style.top=top+'px';psgCanvas()}
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(psgOn())psgFit()});addEventListener('resize',()=>{if(psgOn())psgFit()});
 function psgCanvas(){const P=PSG;if(!P)return;const c=$('#psgcv'),box=c.parentNode.getBoundingClientRect(),cw=Math.max(200,box.width||390),ch=Math.max(120,box.height||260),dh=Math.min(ch,cw/1.6),dpr=window.devicePixelRatio||1,k=Math.max(1,Math.round(dh*dpr/170)),AW=Math.round(cw*dpr/k),AH=Math.round(dh*dpr/k),sw=AW*k/dpr,sh=AH*k/dpr,top=Math.round((ch-sh)/2);c.style.width=sw+'px';c.style.height=sh+'px';c.style.left=Math.round((cw-sw)/2)+'px';c.style.top=top+'px';$('#psgpace').style.top=(top+Math.round(sh*.075)+6)+'px';P.box=cw+'x'+ch;if(c.width!==AW||c.height!==AH){c.width=AW;c.height=AH}P.g=c.getContext('2d');P.g.imageSmoothingEnabled=false}
-function psgCursor(){const P=PSG;const ci=P.k<P.idx.length?P.idx[P.k]:P.text.length;for(let i=0;i<ci;i++)P.spans[i].classList.add('ok');P.spans.forEach(s=>s.classList.remove('cur'));if(P.k<P.idx.length){const s=P.spans[ci];s.classList.add('cur');const box=$('#psgtxt'),lh=parseFloat(getComputedStyle(box).lineHeight)||28;const top=s.offsetTop-box.offsetTop;if(top-box.scrollTop>lh*.9||top<box.scrollTop)box.scrollTop=Math.max(0,top)}}
+function psgCursor(){const P=PSG;const ci=P.k<P.idx.length?P.idx[P.k]:P.text.length;for(let i=0;i<ci;i++)if(!P.spans[i].classList.contains('miss'))P.spans[i].classList.add('ok');P.spans.forEach(s=>s.classList.remove('cur'));if(P.k<P.idx.length){const s=P.spans[ci];s.classList.add('cur');const box=$('#psgtxt'),lh=parseFloat(getComputedStyle(box).lineHeight)||28;const top=s.offsetTop-box.offsetTop;if(top-box.scrollTop>lh*.9||top<box.scrollTop)box.scrollTop=Math.max(0,top)}}
 // --- the layers
 function pScroll(g,W,off,step,fn){const s0=Math.floor(off/step)-1;for(let n=s0;n<s0+W/step+3;n++)fn(n*step-off,n)}
 function pFar(g,li,W,H,gy,off){const L=PLAND[li];g.fillStyle=L.far;
@@ -4787,7 +4787,7 @@ function startPassage(act,done,mode){
   P.ev=[{k:psgNearSpace(P,.22),type:'obs',o:o[0]},{k:psgNearSpace(P,.45),type:'fork',f:fk},{k:psgNearSpace(P,.6),type:'echo'},{k:psgNearSpace(P,.76),type:'obs',o:o[1]}].filter(e=>e.k>0);
   META.psgBest=META.psgBest||{};P.ghost=META.psgBest[act]||null}
  G.picking=true;psgBuild();show('#psg');psgFit();MUSIC.forceScene=seal?'seal':'chase'+Math.min(act,3);MUSIC.force={pad:1,arp:0,lead:0,perc:.3,toll:1,riff:.2};
- OKBSH=false;okbBuild();$('#psg .psghint').textContent=strict?'Outpace the dead. Strict scribe: capitals and punctuation count.':'Outpace the dead. Punctuation is skipped.';
+ OKBSH=false;okbBuild();$('#psg .psghint').textContent=strict?'Outpace the dead. Strict scribe: capitals and punctuation count.':'Outpace the dead. Punctuation is skipped. Space jumps to the next word.';
  if(!seal)sfx('horn');else pS((t,o)=>iToll(t,sRoot()-12,.09,o));try{ti.focus()}catch(e){}requestAnimationFrame(psgFrame)}
 for(let n=0;n<4;n++){const b=THEMES['boss'+n];THEMES['chase'+n]={...b,bpm:b.bpm+22,calm:false,boss:true,lead:0,perc:.16,percI:n===1?'war':n===2?'bones':'war',riff:Math.max(.3,b.riff||0),riffI:'riff',riffDark:1,toll:.035}}
 THEMES.seal={...THEMES.calm4,bpm:42,toll:.07,padV:.04,pad:'choir',riff:.35,riffI:'riff',riffDark:1,perc:.1,percI:'heart',calm:false,lead:0,dis:true};
@@ -4808,11 +4808,16 @@ function psgKey(ch){const P=PSG;if(!P||P.done||P.fin)return;ch=(ch||'').replace(
  const cs=x=>P.strict?x:x.toLowerCase(),want=cs(P.text[P.idx[P.k]]);
  // never stuck at a space: the first letter of the next word carries you over it
  if(want===' '&&ch!==' '&&P.k+1<P.idx.length&&ch===cs(P.text[P.idx[P.k+1]])){psgKey(' ');if(PSG===P&&!P.fin)psgKey(ch);return}
- if(ch===want){P.k++;P.step++;P.kT.push(P.t);if(!P.typing0)P.typing0=P.t;
-  if(P.step%2===0)pS((t,o)=>{const wet=P.mode!=='seal'&&(P.act===0||P.act===1)&&P.k/P.idx.length<.5;nzB(t,.07,wet?.05:.04,o,wet?'bandpass':'lowpass',wet?900:300,wet?1.5:1,wet?400:null);tone(t,68+Math.random()*8,.09,.035,o,'sine',44)});
+ // a space inside a word always moves you on to the next word, so one slip can't throw the rest of the line out of step: the letters you skipped are marked, the dead keep pace over them, and it costs one stumble (none more if the word already cost one)
+ const skip=ch===' '&&want!==' '&&P.k>0&&P.text[P.idx[P.k-1]]!==' ';
+ if(skip){let j=P.k;while(j<P.idx.length&&P.text[P.idx[j]]!==' ')j++;for(let q=P.k;q<j;q++){const s=P.spans[P.idx[q]];s.classList.remove('cur','bad');s.classList.add('miss')}const n=Math.min(j+1,P.idx.length)-P.k;if(!P.wErr)psgTypo(2);P.wErr=0;P.k+=n;P.h+=n;pS((t,o)=>nzB(t,.16,.03,o,'bandpass',700,1,1800))}
+ if(ch===want||skip){if(!skip){P.k++;P.step++;P.kT.push(P.t);if(!P.typing0)P.typing0=P.t;if(want===' ')P.wErr=0}
+  if(!skip&&P.step%2===0)pS((t,o)=>{const wet=P.mode!=='seal'&&(P.act===0||P.act===1)&&P.k/P.idx.length<.5;nzB(t,.07,wet?.05:.04,o,wet?'bandpass':'lowpass',wet?900:300,wet?1.5:1,wet?400:null);tone(t,68+Math.random()*8,.09,.035,o,'sine',44)});
   const ti0=P.idx[P.k]??P.text.length;while(P.rung<P.fb.length&&ti0>=P.fb[P.rung]){P.rung++;psgBell(P.mode==='seal')}
-  if(P.k>=P.idx.length)psgEnd('escaped');else{psgCursor();const ev=P.ev.find(e=>!e.done&&e.k===P.k);if(ev)psgEvStart(ev)}}
- else{if(ch===' '&&want!==' ')return;psgTypo(2);const s=P.spans[P.idx[P.k]];s.classList.remove('bad');void s.offsetWidth;s.classList.add('bad')}}
+  if(P.k>=P.idx.length)psgEnd('escaped');else{psgCursor();const ev=P.ev.find(e=>!e.done&&e.k<=P.k);if(ev)psgEvStart(ev)}}
+ else{if(ch===' ')return;// a doubled space at a word's start: ignored
+  // the first wrong key in a word is the stumble; the keys that follow it are the same slip, so they only flash
+  if(!P.wErr){P.wErr=1;psgTypo(2)}else pS((t,o)=>nzB(t,.07,.022,o,'lowpass',500,1,160));const s=P.spans[P.idx[P.k]];s.classList.remove('bad');void s.offsetWidth;s.classList.add('bad')}}
 function psgBell(big){const P=PSG;P.bellFx=1;pS((t,o)=>{const m=sFold(sRoot()+12);sBell(t,m,big?.11:.075,big?3.2:2.4);if(big)iToll(t,sRoot()-12,.07,o)})}
 function psgTypo(n){const P=PSG;P.typos++;P.h+=n*P.rate*.5;P.stumble=.3;P.trip=.5;P.puffs.push({t:0,s:prnd(P.typos)});pS((t,o)=>{iThump(t,.09,o,70);nzB(t,.18,.05,o,'lowpass',500,1,160)});try{buzz([25,30,45])}catch(e){}}
 function psgEvStart(ev){const P=PSG;ev.done=1;
@@ -5510,6 +5515,7 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 .psgtxt span.ok{color:#e8dcc0}
 .psgtxt span.cur{color:#fff6dc;box-shadow:inset 0 -2px 0 #e8c26a;text-shadow:0 0 8px rgba(232,194,106,.6)}
 .psgtxt span.bad{animation:psgbad .3s}
+.psgtxt span.miss{color:#9a4a3c;text-decoration:underline wavy rgba(216,72,58,.55);text-underline-offset:4px}
 @keyframes psgbad{0%,100%{color:#fff6dc}40%{color:#ff5a4a;transform:translateY(1px)}}
 #psg .psghint{margin:6px 0 0;text-align:center;color:#4f493f;font-size:11px;letter-spacing:.12em;text-transform:lowercase}
 .psgres{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);max-width:520px;margin:0 auto;padding:16px;border-radius:6px;background:linear-gradient(#1c1922,#121016);box-shadow:inset 0 0 0 1px rgba(220,210,184,.2),0 10px 30px rgba(0,0,0,.7);text-align:center;z-index:3;animation:psgup .5s ease both}
