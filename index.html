@@ -1635,7 +1635,7 @@ function feed(){const raw=ti.value.replace(/\s/g,' '),v=raw.toLowerCase();
  if(v.length<prev.length&&prev.startsWith(v))release();
  else{const strict=typeof psgOn==='function'&&psgOn()&&PSG.strict;let add=v.startsWith(prev)?(strict?raw:v).slice(prev.length):v.trim();
   // a phone keyboard that rewrites the field (autocorrect, double-space full stop) must not swallow the space in the Passage
-  if(!v.startsWith(prev)&&typeof psgOn==='function'&&psgOn())add=/ $/.test(v)?' ':'';
+  if(!v.startsWith(prev)&&typeof psgOn==='function'&&psgOn())add=prev===BASE&&!v.startsWith(BASE)?(strict?raw:v):/ $/.test(v)?' ':'';
  for(const ch of add)if(strict||(ch>='a'&&ch<='z')||ch===' ')type(ch)}
  prev=v;if(!composing)resetTI()}
 ti.addEventListener('input',feed);
@@ -4788,7 +4788,7 @@ function startPassage(act,done,mode){
   META.psgBest=META.psgBest||{};P.ghost=META.psgBest[act]||null}
  G.picking=true;psgBuild();show('#psg');psgFit();MUSIC.forceScene=seal?'seal':'chase'+Math.min(act,3);MUSIC.force={pad:1,arp:0,lead:0,perc:.3,toll:1,riff:.2};
  OKBSH=false;okbBuild();$('#psg .psghint').textContent=strict?'Outpace the dead. Strict scribe: capitals and punctuation count.':'Outpace the dead. Punctuation is skipped. Space jumps to the next word.';
- if(!seal)sfx('horn');else pS((t,o)=>iToll(t,sRoot()-12,.09,o));try{ti.focus()}catch(e){}requestAnimationFrame(psgFrame)}
+ if(!seal)sfx('horn');else pS((t,o)=>iToll(t,sRoot()-12,.09,o));try{ti.focus();resetTI()}catch(e){}requestAnimationFrame(psgFrame)}
 for(let n=0;n<4;n++){const b=THEMES['boss'+n];THEMES['chase'+n]={...b,bpm:b.bpm+22,calm:false,boss:true,lead:0,perc:.16,percI:n===1?'war':n===2?'bones':'war',riff:Math.max(.3,b.riff||0),riffI:'riff',riffDark:1,toll:.035}}
 THEMES.seal={...THEMES.calm4,bpm:42,toll:.07,padV:.04,pad:'choir',riff:.35,riffI:'riff',riffDark:1,perc:.1,percI:'heart',calm:false,lead:0,dis:true};
 function psgBuild(){const P=PSG,seal=P.mode==='seal';$('#psgcard').innerHTML=seal?`<b>The Benediction</b><i>under the bell, while the bones are still</i>`:`<b>The Passage</b><i>from ${PSG_LANDS[P.act]}, to ${PSG_LANDS[P.act+1]}</i>`;$('#psgcard').className='psgcard';
@@ -4809,13 +4809,13 @@ function psgKey(ch){const P=PSG;if(!P||P.done||P.fin)return;ch=(ch||'').replace(
  // never stuck at a space: the first letter of the next word carries you over it
  if(want===' '&&ch!==' '&&P.k+1<P.idx.length&&ch===cs(P.text[P.idx[P.k+1]])){psgKey(' ');if(PSG===P&&!P.fin)psgKey(ch);return}
  // a space inside a word always moves you on to the next word, so one slip can't throw the rest of the line out of step: the letters you skipped are marked, the dead keep pace over them, and it costs one stumble (none more if the word already cost one)
- const skip=ch===' '&&want!==' '&&P.k>0&&P.text[P.idx[P.k-1]]!==' ';
+ const skip=ch===' '&&want!==' '&&(P.wErr||P.k>0&&P.text[P.idx[P.k-1]]!==' ');
  if(skip){let j=P.k;while(j<P.idx.length&&P.text[P.idx[j]]!==' ')j++;for(let q=P.k;q<j;q++){const s=P.spans[P.idx[q]];s.classList.remove('cur','bad');s.classList.add('miss')}const n=Math.min(j+1,P.idx.length)-P.k;if(!P.wErr)psgTypo(2);P.wErr=0;P.k+=n;P.h+=n;pS((t,o)=>nzB(t,.16,.03,o,'bandpass',700,1,1800))}
  if(ch===want||skip){if(!skip){P.k++;P.step++;P.kT.push(P.t);if(!P.typing0)P.typing0=P.t;if(want===' ')P.wErr=0}
   if(!skip&&P.step%2===0)pS((t,o)=>{const wet=P.mode!=='seal'&&(P.act===0||P.act===1)&&P.k/P.idx.length<.5;nzB(t,.07,wet?.05:.04,o,wet?'bandpass':'lowpass',wet?900:300,wet?1.5:1,wet?400:null);tone(t,68+Math.random()*8,.09,.035,o,'sine',44)});
   const ti0=P.idx[P.k]??P.text.length;while(P.rung<P.fb.length&&ti0>=P.fb[P.rung]){P.rung++;psgBell(P.mode==='seal')}
   if(P.k>=P.idx.length)psgEnd('escaped');else{psgCursor();const ev=P.ev.find(e=>!e.done&&e.k<=P.k);if(ev)psgEvStart(ev)}}
- else{if(ch===' ')return;// a doubled space at a word's start: ignored
+ else{if(ch===' ')return;// a doubled space at a clean word's start: ignored
   // the first wrong key in a word is the stumble; the keys that follow it are the same slip, so they only flash
   if(!P.wErr){P.wErr=1;psgTypo(2)}else pS((t,o)=>nzB(t,.07,.022,o,'lowpass',500,1,160));const s=P.spans[P.idx[P.k]];s.classList.remove('bad');void s.offsetWidth;s.classList.add('bad')}}
 function psgBell(big){const P=PSG;P.bellFx=1;pS((t,o)=>{const m=sFold(sRoot()+12);sBell(t,m,big?.11:.075,big?3.2:2.4);if(big)iToll(t,sRoot()-12,.07,o)})}
