@@ -44,9 +44,12 @@ jobs:
         run: cp android/app/build/outputs/apk/release/app-release.apk Bonewords.apk
 
       - uses: actions/upload-artifact@v4
+        # the release is the real download; this copy is a spare, so a full artifact store mustn't stop the release
+        continue-on-error: true
         with:
           name: Bonesword
           path: Bonewords.apk
+          retention-days: 3
 
       - name: Publish the download
         if: github.event_name != 'pull_request'
