@@ -4797,14 +4797,14 @@ function psgBuild(){const P=PSG,seal=P.mode==='seal';$('#psgcard').innerHTML=sea
 function psgEvShow(){const P=PSG,c=P.cur,E=$('#psgev');if(!c){E.className='psgev';return}
  const wd=(w,n)=>`<span class="ok">${w.slice(0,n)}</span>${w.slice(n)}`;
  if(c.type==='obs')E.innerHTML=`<div class="pew">${wd(c.o.w,c.n)}</div><div class="pebar"><i style="width:${Math.max(0,100*(1-c.t/c.dur))}%"></i></div>`;
- else{const m=c.buf;E.innerHTML=`<p class="pek">The road forks</p><div class="pef">${c.f.map(o=>`<div class="${m&&!o.w.startsWith(m)?'no':''}"><b>${wd(o.w,o.w.startsWith(m)?m.length:0)}</b><small>${o.d}</small><em>${o.fx==='slow'?'The dead slow down':'A head start, but they run faster'}</em></div>`).join('')}</div>`}
+ else{const m=c.buf;E.innerHTML=`<p class="pek">The road forks: type or tap one</p><div class="pef">${c.f.map((o,i)=>`<div data-fk="${i}" class="${m&&!o.w.startsWith(m)?'no':''}"><b>${wd(o.w,o.w.startsWith(m)?m.length:0)}</b><small>${o.d}</small><em>${o.fx==='slow'?'The dead slow down':'A head start, but they run faster'}</em></div>`).join('')}</div>`}
  E.className='psgev on '+c.type}
 function psgKey(ch){const P=PSG;if(!P||P.done||P.fin)return;ch=(ch||'').replace(/[\u2018\u2019]/g,"'");if(!P.strict)ch=ch.toLowerCase();if(P.strict?!/^[\x20-\x7e]$/.test(ch):!/^[a-z ]$/.test(ch))return;
  if(P.t<3.2){P.t=3.2;P.go=Math.min(P.go,1.4);return}
  const c=P.cur;
  if(c){ch=ch.toLowerCase();if(!/^[a-z ]$/.test(ch))return}
  if(c&&c.type==='obs'){if(ch===c.o.w[c.n]){c.n++;pS((t,o)=>sTock(t,sKey(sRoot()+24+c.n*2)*0+330+c.n*40,.025));if(c.n>=c.o.w.length)psgObsDone(true)}else if(ch!==' ')psgTypo(1);psgEvShow();return}
- if(c&&c.type==='fork'){const b=c.buf+ch,hit=c.f.filter(o=>o.w.startsWith(b));if(ch===' '&&!c.buf)return;if(!hit.length){psgTypo(1);psgEvShow();return}c.buf=b;pS((t,o)=>sTock(t,300+b.length*30,.022));const done=hit.find(o=>o.w===b);if(done)psgForkDone(done);psgEvShow();return}
+ if(c&&c.type==='fork'){if(ch===' '){c.buf='';psgEvShow();return}let b=c.buf+ch,hit=c.f.filter(o=>o.w.startsWith(b));if(!hit.length){b=ch;hit=c.f.filter(o=>o.w.startsWith(b))}if(!hit.length){c.buf='';pS((t,o)=>nzB(t,.07,.022,o,'lowpass',500,1,160));psgEvShow();return}c.buf=b;pS((t,o)=>sTock(t,300+b.length*30,.022));const done=hit.find(o=>o.w===b);if(done)psgForkDone(done);psgEvShow();return}
  const cs=x=>P.strict?x:x.toLowerCase(),want=cs(P.text[P.idx[P.k]]);
  // never stuck at a space: the first letter of the next word carries you over it
  if(want===' '&&ch!==' '&&P.k+1<P.idx.length&&ch===cs(P.text[P.idx[P.k+1]])){psgKey(' ');if(PSG===P&&!P.fin)psgKey(ch);return}
@@ -4971,7 +4971,8 @@ function sealRefight(){G.sealTries=(G.sealTries||0)+1;G.wave--;G.scene=null;G.ov
 {const _v=victory;victory=function(){if(G&&!G.endless&&!G.daily&&!G.tut&&!G.zen&&!G.sealed&&!psgOn()){startPassage(4,()=>{G.sealed=1;victory()},'seal');return}return _v.apply(this,arguments)}}
 $('#psgres')&&0;
 document.body.insertAdjacentHTML('beforeend',`<div id="psg" class="ov"><div class="psgw"><div class="psgcvw"><canvas id="psgcv"></canvas><div id="psgcard" class="psgcard"></div><div id="psgev" class="psgev"></div><div id="psgpace" class="psgpace"></div></div><div class="psgsub"><div class="psgstrip"><i id="psgfill"></i><b id="psghorde"></b><b id="psgghost" hidden></b><b id="psghero"></b></div><div id="psgtxt" class="psgtxt"></div><p class="psghint">Outpace the dead. Punctuation is skipped.</p></div><div id="psgres" class="psgres" hidden></div></div></div>`);
-$('#psg').addEventListener('click',e=>{const b=e.target.closest('[data-pb],[data-pgo],[data-pseal],[data-pc]');if(!b){if(PSG&&!PSG.fin)try{ti.focus()}catch(x){}return}
+$('#psg').addEventListener('pointerdown',e=>{if(e.target.closest('[data-fk]'))e.preventDefault()});
+$('#psg').addEventListener('click',e=>{const fk=e.target.closest('[data-fk]');if(fk&&PSG&&PSG.cur&&PSG.cur.type==='fork'&&!PSG.fin){psgForkDone(PSG.cur.f[+fk.dataset.fk]);try{ti.focus()}catch(x){}return}const b=e.target.closest('[data-pb],[data-pgo],[data-pseal],[data-pc]');if(!b){if(PSG&&!PSG.fin)try{ti.focus()}catch(x){}return}
  if(b.dataset.pseal){PSG.cb=sealRefight;psgClose();return}
  if(b.dataset.pc){if(b.dataset.pc==='h')G.hearts=Math.max(1,G.hearts-1);else{psgCurse(PSG.curse);toast(PSG.curse.n)}hud();sfx('pick');psgClose();return}
  if(b.dataset.pb!=null){const u=PSG.pool[+b.dataset.pb];u.f();hud();sfx('pick');toast(u.n)}psgClose()});
@@ -5549,6 +5550,7 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 .psgev .pef{display:flex;gap:10px;padding:0 10px;max-width:520px}
 .psgev .pef>div{flex:1;padding:10px 10px 8px;background:rgba(6,4,8,.72);box-shadow:inset 0 0 0 1px rgba(220,210,184,.22);border-radius:4px;transition:opacity .2s}
 .psgev .pef>div.no{opacity:.25}
+.psgev.on.fork .pef>div{pointer-events:auto;cursor:pointer}.psgev.on.fork .pef>div:active{box-shadow:inset 0 0 0 1px rgba(232,194,106,.7)}
 .psgev .pef b{display:block;font-family:"Jacquard",Georgia,serif;font-weight:400;font-size:30px;letter-spacing:.05em;color:#8a7e6a}
 .psgev .pef b .ok{color:#ffe7a8;text-shadow:0 0 10px rgba(255,200,110,.7)}
 .psgev .pef em{display:block;margin-top:5px;font-style:normal;font-size:11px;letter-spacing:.08em;color:#e6bf62}
