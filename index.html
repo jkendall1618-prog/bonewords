@@ -1631,12 +1631,10 @@ function draw(T){if(!W)return;LT.length=0;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const ti=$('#ti'),BASE=' ';if(IOS){ti.type='text';ti.setAttribute('autocomplete','off');ti.setAttribute('inputmode','text')}let prev=BASE,composing=false;
 function resetTI(){ti.value=BASE;prev=BASE;try{ti.setSelectionRange(1,1)}catch(e){}}
 function focusTI(){try{ti.focus({preventScroll:true})}catch(e){ti.focus()}resetTI()}
-function feed(){const raw=ti.value.replace(/\s/g,' '),v=raw.toLowerCase();
+function feed(){const v=ti.value.replace(/\s/g,' ').toLowerCase();
  if(v.length<prev.length&&prev.startsWith(v))release();
- else{const strict=typeof psgOn==='function'&&psgOn()&&PSG.strict;let add=v.startsWith(prev)?(strict?raw:v).slice(prev.length):v.trim();
-  // a phone keyboard that rewrites the field (autocorrect, double-space full stop) must not swallow the space in the Passage
-  if(!v.startsWith(prev)&&typeof psgOn==='function'&&psgOn())add=prev===BASE&&!v.startsWith(BASE)?(strict?raw:v):/ $/.test(v)?' ':'';
- for(const ch of add)if(strict||(ch>='a'&&ch<='z')||ch===' ')type(ch)}
+ else{const add=v.startsWith(prev)?v.slice(prev.length):v.trim();
+ for(const ch of add)if((ch>='a'&&ch<='z')||ch===' ')type(ch)}
  prev=v;if(!composing)resetTI()}
 ti.addEventListener('input',feed);
 ti.addEventListener('compositionstart',()=>composing=true);
@@ -2551,8 +2549,7 @@ const OMENS=[
  {id:'hexed',n:'Hexed',d:'Start the run with two curses.',b:.35,f:()=>{for(let k=0;k<2;k++){const cs=CURSES.filter(c=>c.id!=='pact'&&c.id!=='greed'&&(!c.ok||c.ok()));if(cs.length){const c=cs[G.rng()*cs.length|0];c.f();G.curses++}}}},
  {id:'silence',n:'Silence',d:'Your special attack never charges.',b:.3,f:()=>{G.smiteN=1e9;G.smites=0}},
  {id:'blood',n:'Blood moon',d:'Every battle is fought under a blood moon: foes 12% faster, points ×1.5.',b:.3,u:'d_runs1',ud:'Finish 10 runs',f:()=>{G.omBlood=true}},
- {id:'famine',n:'Famine',d:'You earn no gold at all.',b:.4,u:'d_slay1',ud:'Slay 500 foes',f:()=>{G.omFamine=true}},
- {id:'scribe',n:'Strict scribe',d:'In the Passage, capital letters and punctuation must be typed too.',b:.2,f:()=>{G.omScribe=true}}];
+ {id:'famine',n:'Famine',d:'You earn no gold at all.',b:.4,u:'d_slay1',ud:'Slay 500 foes',f:()=>{G.omFamine=true}}];
 function omOk(o){return!o.u||(META.dt||{})[o.u.slice(2,-1)]>=+o.u.slice(-1)}
 function omSel(){return(META.omens||[]).map(id=>OMENS.find(o=>o.id===id)).filter(o=>o&&omOk(o))}
 function omenMul(){return G&&G.oms?1+G.oms.reduce((a,o)=>a+o.b,0):1}
@@ -2600,7 +2597,6 @@ const DT=[
  {id:'mastery',n:'Many masteries',v:mTotal,t:[10,30,70],d:'Reach {n} mastery levels across your heroes',title:'Grandmaster'},
  {id:'cts',n:'Oathkeeper',v:()=>META.ctN||0,t:[5,25,75],d:'Finish {n} contracts',title:'the Oathkeeper'},
  {id:'fams',n:'The faithful',v:()=>META.famBest||0,t:[2,3,4],d:'Awaken {n} blessing families in one run',title:'the Faithful'}];
-DT.push({id:'psg',n:'Outrunner',v:()=>(META.psgSt||{}).clean||0,t:[5,20,50],d:'Outrun the dead cleanly in the Passage {n} times',title:'the Outrunner'});
 const DT_S=[0,50,75,150],DT_N=['','Bronze','Silver','Gold'];
 // Old saves: seed the new counters from what the save already holds.
 if(!META.dtInit){META.runsN=Math.max(META.runsN||0,(META.runs||[]).length);META.ascWin=Math.max(META.ascWin||0,(META.ascMax||0)-1);META.winH=META.winH||[];for(const r of META.runs||[]){const h=Object.keys(CLASSES).find(k=>(r.m||'').includes(CLASSES[k].n.toLowerCase()));if(r.win&&h&&!META.winH.includes(h))META.winH.push(h);if(r.w>=5)META.wpmBest=Math.max(META.wpmBest||0,r.wpm||0)}META.soulsLife=Math.max(META.soulsLife||0,META.souls||0);META.dtInit=1;saveMeta()}
@@ -2786,7 +2782,6 @@ function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='
  $('#mbody').innerHTML='<div class="deeds">'+[
  ['A new gate','Five places along the bottom: the Ossuary, the Crypt, the Gate, the Chronicle and the Guide. Prepare a run with the four seals under your hero, and choose the road or Endless above the Enter button.'],
  ['Familiars','Every Pact brings a familiar. It starts as a raven that strikes now and then. At the Pact\'s first mastery stage it becomes the Pact\'s own creature, and at the third it blazes and acts faster.'],
- ['The Passage','After each keeper falls you flee along the road to the next land, and the dead of the land behind give chase. Type the words to run; every typo is a stumble. Outrun them for a boon. If they catch you, you lose a heart and carry a curse. Every road you survive adds pages to the Chronicle.'],
  ['Vows','Before a battle you may swear a vow: no damage, few typos, a quick win, no special attack, or an unbroken combo. Each vow kept is a mark. When the act\'s boss falls, every mark pays 25 gold and 10 souls, and 3 marks earn an extra blessing.'],
  ['Pacts','Before a run, tap the square beside your hero to swear a Pact. Each one changes the rules and the words. Play it its way to fill its mastery meter: three stages unlock during the run.'],
  ['Mastery','Every run raises that hero’s mastery, more for a higher score, up to level 10. Tap the bar under the hero\'s name.'],
@@ -3711,7 +3706,7 @@ function okbOn(){return!!OKB.on}
 const okbEl=document.createElement('div');okbEl.id='okb';okbEl.hidden=true;document.body.appendChild(okbEl);
 function okbBuild(){const L=OKBL[OKB.layout]||OKBL.qwerty,h=OKBS[OKB.size]?OKBS[OKB.size][1]:48;okbEl.style.setProperty('--kh',h+'px');
  const row=(s,extra='')=>`<div class="kr">${[...s].map(c=>`<div class="k" data-k="${c}"><span>${c}</span></div>`).join('')}${extra}</div>`;
- let st=false;try{st=psgOn()&&PSG.strict}catch(e){}const pk=c=>`<div class="k kpn" data-k="${c}"><span>${c}</span></div>`;
+ let st=false;const pk=c=>`<div class="k kpn" data-k="${c}"><span>${c}</span></div>`;
  okbEl.innerHTML=row(L[0])+row(L[1])+row(L[2],'<div class="k kw" data-k="bk"><span>⌫</span></div>')+'<div class="kr">'+(st?`<div class="k kw ksh${OKBSH?' on':''}" data-k="sh"><span>⇧</span></div>${pk("'")}${pk(',')}`:'')+'<div class="k ksp" data-k=" "><span>space</span></div>'+(st?pk('.'):'')+'</div><div id="kpop"></div>'}
 let OKBSH=false;
 okbBuild();
@@ -3719,7 +3714,7 @@ let okbVis=false;
 function okbPress(k,el){unlock();if(k==='sh'){OKBSH=!OKBSH;el.classList.toggle('on',OKBSH);return}if(k==='bk')release();else{if(OKBSH&&/^[a-z]$/.test(k)){k=k.toUpperCase();OKBSH=false;const s=okbEl.querySelector('.ksh');if(s)s.classList.remove('on')}type(k)}if(OKB.pop&&k!=='bk'&&k!==' '){const p=$('#kpop'),r=el.getBoundingClientRect(),o=okbEl.getBoundingClientRect();p.textContent=k;p.style.left=(r.left-o.left+r.width/2)+'px';p.style.top=(r.top-o.top)+'px';p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}el.classList.add('dn');setTimeout(()=>el.classList.remove('dn'),90)}
 okbEl.addEventListener('pointerdown',e=>{e.preventDefault();const el=e.target.closest('.k');if(!el)return;okbPress(el.dataset.k,el)});
 okbEl.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-function okbTick(){if(IOS&&!OKB.asked&&G&&running&&!G.over&&!G.picking&&!paused)okbAsk();const v=okbOn()&&!!G&&(running||psgOn())&&!G.over;if(v!==okbVis){okbVis=v;okbEl.hidden=!v;document.body.classList.toggle('okb-on',v);if(v&&document.activeElement===ti)ti.blur();layout()}requestAnimationFrame(okbTick)}
+function okbTick(){if(IOS&&!OKB.asked&&G&&running&&!G.over&&!G.picking&&!paused)okbAsk();const v=okbOn()&&!!G&&running&&!G.over;if(v!==okbVis){okbVis=v;okbEl.hidden=!v;document.body.classList.toggle('okb-on',v);if(v&&document.activeElement===ti)ti.blur();layout()}requestAnimationFrame(okbTick)}
 requestAnimationFrame(okbTick);
 {const _f=focusTI;focusTI=function(){if(okbOn()&&G&&running)return;return _f()}}
 {const _l=layout;layout=function(p){const r=_l(p);if(okbVis){const st=$('#stage');st.style.flex='1 1 auto';st.style.height='auto';st.style.minHeight='0'}return r}}
@@ -4562,452 +4557,17 @@ const pvLane=e=>e&&e.lane>=0?(e.lane-4.5)/6:0;
  for(const e of G.enemies)if(!e.dead){const fz=e.frozen||0;if(fz>(e._fz||0)+.4)pvPlay('freeze',pvLane(e));e._fz=fz}
  return r}}
 
-// ===== Side-on sprites (Dec 15): every hero and every creature of the horde, drawn side-on from a jointed body, with a six-frame run cycle. Auto outline and light from above, like the rest of the game. =====
-const SIDE_W=32,SIDE_H=44,SIDEC={};
-function sideCanvas(){const c=document.createElement('canvas');c.width=SIDE_W;c.height=SIDE_H;return c}
-function sdLine(g,x0,y0,x1,y1,col,t=2){g.fillStyle=col;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;g.fillRect(Math.round(x-(t-1)/2),Math.round(y-(t-1)/2),t,t)}}
-function sdPoly(g,pts,col){g.fillStyle=col;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))g.lineTo(p[0],p[1]);g.closePath();g.fill()}
-function sdRect(g,x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
-function sdFinish(c,ol='#0a080c'){const g=c.getContext('2d'),W=c.width,H=c.height,d=g.getImageData(0,0,W,H),D=d.data,a=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&D[(y*W+x)*4+3]>60;
- // harden edges (canvas paths antialias), shade the top rim lighter and the bottom darker, then outline
- for(let i=3;i<D.length;i+=4)D[i]=D[i]>60?255:0;
- const out=new Uint8ClampedArray(D);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(!a(x,y))continue;let f=1;if(!a(x,y-1))f=1.22;else if(!a(x,y+1)||!a(x+1,y))f=.78;if(f!==1){out[i]=Math.min(255,D[i]*f);out[i+1]=Math.min(255,D[i+1]*f);out[i+2]=Math.min(255,D[i+2]*f)}}
- const oc=[parseInt(ol.slice(1,3),16),parseInt(ol.slice(3,5),16),parseInt(ol.slice(5,7),16)];for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(a(x,y))continue;if(a(x-1,y)||a(x+1,y)||a(x,y-1)||a(x,y+1)){const i=(y*W+x)*4;out[i]=oc[0];out[i+1]=oc[1];out[i+2]=oc[2];out[i+3]=255}}
- d.data.set(out);g.putImageData(d,0,0);return c}
-// the run: hip, two legs half a cycle apart, arms swinging against them
-function sdPose(f,amp=1,lean=2,hipY=27){if(SD_STILL)amp=0;const ph=f/6*Math.PI*2,leg=p=>{const a=.62*amp*Math.cos(p),sw=Math.sin(p)>0,k=sw?1.05*amp:.18;const hx=13,hy=hipY,kx=hx+Math.sin(a)*7,ky=hy+Math.cos(a)*7,sa=a-k,fx=kx+Math.sin(sa)*7.5,fy=ky+Math.cos(sa)*7.5;return{hx,hy,kx,ky,fx,fy:Math.min(fy,SIDE_H-3)}};
- const bob=Math.abs(Math.sin(ph))*-1.2*amp;const A=leg(ph),B=leg(ph+Math.PI),sh={x:13+lean,y:hipY-10+bob},arm=p=>{const a=-.7*amp*Math.cos(p),ex=sh.x+Math.sin(a)*5,ey=sh.y+Math.cos(a)*5,b=a+(.9),hx=ex+Math.sin(b)*4.5,hy=ey+Math.cos(b)*4.5;return{ex,ey,hx,hy}};
- for(const L of[A,B]){L.hy+=bob;L.ky+=bob*.5}return{A,B,sh,bob,head:{x:sh.x+2,y:sh.y-5},armF:arm(ph+Math.PI),armB:arm(ph),hip:{x:13,y:hipY+bob}}}
-function sdLeg(g,L,c1,c2,boot){sdLine(g,L.hx,L.hy,L.kx,L.ky,c1,3);sdLine(g,L.kx,L.ky,L.fx,L.fy,c2||c1,2);if(boot)sdRect(g,L.fx-1,L.fy-1,4,2,boot)}
-function sdArm(g,P,a,c1,c2){sdLine(g,P.sh.x,P.sh.y,a.ex,a.ey,c1,2);sdLine(g,a.ex,a.ey,a.hx,a.hy,c2||c1,2)}
-const SDH={
- knight(g,P,f){const st='#8a909c',dk='#4e525c',red='#9a1c1c',gold='#c8a040',cape=Math.sin(f/6*Math.PI*2)*2;
-  sdPoly(g,[[P.sh.x-1,P.sh.y-1],[P.sh.x-12,P.sh.y+6+cape],[P.sh.x-13,P.sh.y+16+cape],[P.hip.x-2,P.hip.y+2]],red);sdLine(g,P.sh.x-12,P.sh.y+6+cape,P.sh.x-13,P.sh.y+16+cape,gold,1);
-  sdArm(g,P,P.armB,dk);sdLeg(g,P.B,dk,dk,'#3a3a44');sdPoly(g,[[P.hip.x-3,P.hip.y+1],[P.sh.x-3,P.sh.y],[P.sh.x+3,P.sh.y],[P.hip.x+3,P.hip.y+1]],st);sdRect(g,P.hip.x-2,P.hip.y-6,5,7,red);sdRect(g,P.hip.x-2,P.hip.y-6,5,1,gold);
-  sdLeg(g,P.A,st,st,'#3a3a44');sdRect(g,P.head.x-3,P.head.y-4,7,8,st);sdRect(g,P.head.x+1,P.head.y-1,3,1,'#14141a');sdRect(g,P.head.x-3,P.head.y-6,3,2,red);
-  sdArm(g,P,P.armF,st);sdLine(g,P.armF.hx,P.armF.hy,P.armF.hx+7,P.armF.hy-8,'#d8dce4',2);sdRect(g,P.armF.hx-1,P.armF.hy-1,3,2,gold)},
- wizard(g,P,f){const r='#6a6a74',rd='#4a4a54',cape=Math.sin(f/6*Math.PI*2)*1.5;
-  sdArm(g,P,P.armB,rd);sdLeg(g,P.B,'#3a3640','#3a3640','#2a2228');sdLeg(g,P.A,'#3a3640','#3a3640','#2a2228');
-  sdPoly(g,[[P.sh.x-3,P.sh.y],[P.sh.x+3,P.sh.y],[P.hip.x+6,P.hip.y+8],[P.hip.x-7+cape,P.hip.y+9]],r);sdRect(g,P.hip.x-4,P.hip.y-1,9,1,'#8a6a3a');
-  sdPoly(g,[[P.head.x-4,P.head.y+4],[P.head.x+3,P.head.y+4],[P.head.x+3,P.head.y-3],[P.head.x-6,P.head.y-7]],r);sdRect(g,P.head.x+1,P.head.y-1,2,3,'#1a1820');
-  sdArm(g,P,P.armF,r);sdLine(g,P.armF.hx+1,P.armF.hy+7,P.armF.hx+1,P.armF.hy-13,'#7a5a34',1);sdRect(g,P.armF.hx,P.armF.hy-16,3,3,'#8ad8ff')},
- rogue(g,P,f){const c='#2a2630',cd='#1c1a22',cape=Math.sin(f/6*Math.PI*2)*2.5;
-  sdPoly(g,[[P.sh.x,P.sh.y-1],[P.sh.x-13,P.sh.y+3+cape],[P.sh.x-12,P.sh.y+13+cape],[P.hip.x-1,P.hip.y]],cd);
-  sdArm(g,P,P.armB,c);sdLeg(g,P.B,'#3a2a22','#3a2a22','#1a1214');sdLeg(g,P.A,'#4a3628','#4a3628','#1a1214');
-  sdPoly(g,[[P.hip.x-3,P.hip.y+1],[P.sh.x-3,P.sh.y],[P.sh.x+3,P.sh.y],[P.hip.x+3,P.hip.y+1]],c);sdLine(g,P.sh.x-2,P.sh.y,P.hip.x+2,P.hip.y,'#8a1c1c',1);
-  sdPoly(g,[[P.head.x-4,P.head.y+4],[P.head.x+3,P.head.y+4],[P.head.x+3,P.head.y-3],[P.head.x-4,P.head.y-5]],c);sdRect(g,P.head.x+1,P.head.y-1,2,2,'#0a080c');
-  sdArm(g,P,P.armF,c);sdLine(g,P.armF.hx,P.armF.hy,P.armF.hx+4,P.armF.hy+1,'#d8dce4',1)},
- archer(g,P,f){const c='#3e5a32',cd='#2a4024',cape=Math.sin(f/6*Math.PI*2)*2;
-  sdPoly(g,[[P.sh.x,P.sh.y-1],[P.sh.x-11,P.sh.y+4+cape],[P.sh.x-10,P.sh.y+13+cape],[P.hip.x-1,P.hip.y]],cd);
-  sdLine(g,P.sh.x-4,P.sh.y-6,P.hip.x-4,P.hip.y+4,'#8a6234',1);sdLine(g,P.sh.x-5,P.sh.y-5,P.sh.x-7,P.sh.y-8,'#c8c0a8',1);
-  sdArm(g,P,P.armB,cd);sdLeg(g,P.B,'#5a4630','#5a4630','#2a1e14');sdLeg(g,P.A,'#6a5236','#6a5236','#2a1e14');
-  sdPoly(g,[[P.hip.x-3,P.hip.y+1],[P.sh.x-3,P.sh.y],[P.sh.x+3,P.sh.y],[P.hip.x+3,P.hip.y+1]],c);
-  sdPoly(g,[[P.head.x-4,P.head.y+4],[P.head.x+3,P.head.y+4],[P.head.x+3,P.head.y-3],[P.head.x-5,P.head.y-5]],c);sdRect(g,P.head.x+1,P.head.y-1,2,2,'#14100c');
-  sdArm(g,P,P.armF,c);for(let i=-7;i<=7;i++)sdRect(g,P.armF.hx+2+Math.round(3*Math.cos(i/7*1.3)),P.armF.hy+i,1,1,'#8a6234');sdLine(g,P.armF.hx+2,P.armF.hy-7,P.armF.hx+2,P.armF.hy+7,'#d8d0b8',1)},
- necromancer(g,P,f){const c='#18161e',tr='#4adf7a',cape=Math.sin(f/6*Math.PI*2)*2;
-  sdArm(g,P,P.armB,c);sdLeg(g,P.B,'#22202a','#22202a');sdLeg(g,P.A,'#22202a','#22202a');
-  sdPoly(g,[[P.sh.x-3,P.sh.y],[P.sh.x+3,P.sh.y],[P.hip.x+6,P.hip.y+10],[P.hip.x-8+cape,P.hip.y+11]],c);sdLine(g,P.hip.x+6,P.hip.y+10,P.hip.x-8+cape,P.hip.y+11,tr,1);sdLine(g,P.sh.x+2,P.sh.y,P.hip.x+5,P.hip.y+9,tr,1);
-  sdPoly(g,[[P.head.x-4,P.head.y+4],[P.head.x+3,P.head.y+4],[P.head.x+3,P.head.y-3],[P.head.x-5,P.head.y-6]],c);sdRect(g,P.head.x+1,P.head.y-1,2,1,tr);
-  sdArm(g,P,P.armF,c);sdLine(g,P.armF.hx+1,P.armF.hy+8,P.armF.hx+1,P.armF.hy-12,'#c8c0a0',1);sdRect(g,P.armF.hx-1,P.armF.hy-16,4,4,'#e8e0c8');sdRect(g,P.armF.hx,P.armF.hy-15,1,1,tr);sdRect(g,P.armF.hx+2,P.armF.hy-15,1,1,tr)},
- plague(g,P,f){const c='#4a3424',cd='#34241a',cape=Math.sin(f/6*Math.PI*2)*1.5;
-  sdArm(g,P,P.armB,cd);sdPoly(g,[[P.sh.x-3,P.sh.y],[P.sh.x+3,P.sh.y],[P.hip.x+5,P.hip.y+6],[P.hip.x-7+cape,P.hip.y+8]],c);
-  sdLeg(g,P.B,'#2a201a','#2a201a','#14100c');sdLeg(g,P.A,'#4a3a2a','#4a3a2a','#14100c');
-  sdRect(g,P.head.x-3,P.head.y-3,6,7,'#c8b490');sdPoly(g,[[P.head.x+2,P.head.y],[P.head.x+10,P.head.y+4],[P.head.x+2,P.head.y+3]],'#d8c8a0');sdRect(g,P.head.x+1,P.head.y-1,2,2,'#2a1810');
-  sdRect(g,P.head.x-7,P.head.y-4,14,2,'#2a1c14');sdRect(g,P.head.x-3,P.head.y-9,7,5,'#2a1c14');
-  sdArm(g,P,P.armF,c);sdLine(g,P.armF.hx,P.armF.hy,P.armF.hx,P.armF.hy+3,'#6a5a40',1);sdRect(g,P.armF.hx-1,P.armF.hy+3,3,4,'#ffc85a')},
- berserker(g,P,f){const sk='#c8906a',fur='#5a3e28';
-  sdLine(g,P.sh.x-2,P.sh.y+2,P.sh.x-9,P.sh.y-10,'#6a4a2c',2);sdPoly(g,[[P.sh.x-10,P.sh.y-14],[P.sh.x-5,P.sh.y-12],[P.sh.x-7,P.sh.y-6],[P.sh.x-12,P.sh.y-8]],'#b8bcc4');
-  sdArm(g,P,P.armB,sk);sdLeg(g,P.B,'#4a3624','#4a3624','#2a1c12');sdLeg(g,P.A,'#56402a','#56402a','#2a1c12');
-  sdPoly(g,[[P.hip.x-3,P.hip.y+1],[P.sh.x-3,P.sh.y],[P.sh.x+3,P.sh.y],[P.hip.x+3,P.hip.y+1]],sk);sdRect(g,P.sh.x-4,P.sh.y-1,8,3,fur);sdRect(g,P.hip.x-3,P.hip.y-1,7,2,'#3a2a1c');
-  sdRect(g,P.head.x-3,P.head.y-3,7,7,sk);sdRect(g,P.head.x-3,P.head.y-4,7,3,'#7a7e88');sdLine(g,P.head.x-2,P.head.y-4,P.head.x-5,P.head.y-8,'#e8dcc0',1);sdLine(g,P.head.x+3,P.head.y-4,P.head.x+5,P.head.y-8,'#e8dcc0',1);sdRect(g,P.head.x+2,P.head.y,1,1,'#2a1810');
-  sdArm(g,P,P.armF,sk)}};
-// the horde
-function sdBone(g,P,col='#e8e0c8',dk='#b8ae94'){sdArm(g,P,P.armB,dk,dk);sdLeg(g,P.B,dk,dk);sdLine(g,P.hip.x,P.hip.y,P.sh.x,P.sh.y,col,1);for(let i=0;i<3;i++)sdLine(g,P.sh.x-2,P.sh.y+2+i*2,P.sh.x+2,P.sh.y+2+i*2,col,1);sdLine(g,P.hip.x-2,P.hip.y,P.hip.x+2,P.hip.y,col,1);sdLeg(g,P.A,col,col);sdRect(g,P.head.x-3,P.head.y-3,6,6,col);sdRect(g,P.head.x+1,P.head.y-1,2,2,'#1a0606');sdRect(g,P.head.x+1,P.head.y,1,1,'#ff3a2a');sdRect(g,P.head.x,P.head.y+3,4,1,dk);sdArm(g,P,P.armF,col,col)}
-const SDE={
- skel:(g,P)=>sdBone(g,P),
- armor:(g,P)=>{sdBone(g,P);sdRect(g,P.head.x-3,P.head.y-4,7,4,'#7a7e88');sdPoly(g,[[P.sh.x-3,P.sh.y],[P.sh.x+3,P.sh.y],[P.hip.x+3,P.hip.y],[P.hip.x-3,P.hip.y]],'#6a6e78');sdRect(g,P.armF.hx-1,P.armF.hy-5,5,8,'#8a1c1c');sdLine(g,P.armF.hx+1,P.armF.hy-4,P.armF.hx+1,P.armF.hy+1,'#e8e0c8',1)},
- drowned:(g,P)=>{const s='#7a9a7a',d='#4a6a52';sdArm(g,P,P.armB,d);sdLeg(g,P.B,d,d);sdPoly(g,[[P.hip.x-3,P.hip.y+1],[P.sh.x-2,P.sh.y+1],[P.sh.x+4,P.sh.y+1],[P.hip.x+3,P.hip.y+1]],'#2a4040');sdLeg(g,P.A,s,s);sdRect(g,P.head.x-2,P.head.y-2,6,6,s);sdRect(g,P.head.x+2,P.head.y,1,1,'#e8ff8a');for(let i=0;i<4;i++)sdLine(g,P.head.x-2+i,P.head.y-3,P.head.x-3+i,P.head.y+4+i%2,'#3a5a2a',1);sdArm(g,P,P.armF,s);sdRect(g,P.armF.hx,P.armF.hy+2,1,2,'#8ac8c8')},
- necro:(g,P,f)=>{const c='#3a2e58';sdLeg(g,P.B,'#2a2240','#2a2240');sdLeg(g,P.A,'#2a2240','#2a2240');sdPoly(g,[[P.sh.x-3,P.sh.y],[P.sh.x+3,P.sh.y],[P.hip.x+5,P.hip.y+9],[P.hip.x-7,P.hip.y+10]],c);sdPoly(g,[[P.head.x-4,P.head.y+4],[P.head.x+3,P.head.y+4],[P.head.x+3,P.head.y-3],[P.head.x-5,P.head.y-6]],c);sdRect(g,P.head.x+1,P.head.y-1,2,1,'#8aff9a');sdArm(g,P,P.armF,c);sdLine(g,P.armF.hx+1,P.armF.hy+8,P.armF.hx+1,P.armF.hy-12,'#6a5a3a',1);sdRect(g,P.armF.hx,P.armF.hy-15,3,3,'#8aff9a')},
- penitent:(g,P)=>{const c='#5a3e2a';sdLeg(g,P.B,'#3a2818','#3a2818');sdLeg(g,P.A,'#3a2818','#3a2818');sdPoly(g,[[P.sh.x-3,P.sh.y],[P.sh.x+4,P.sh.y+1],[P.hip.x+5,P.hip.y+9],[P.hip.x-6,P.hip.y+10]],c);sdPoly(g,[[P.head.x-4,P.head.y+5],[P.head.x+4,P.head.y+5],[P.head.x+4,P.head.y-2],[P.head.x-3,P.head.y-5]],c);sdRect(g,P.head.x+2,P.head.y+1,1,1,'#ff5a3a');for(let i=0;i<6;i++)sdRect(g,P.hip.x-4-i*2,P.hip.y+3+(i%2),2,1,'#8a8a92');sdArm(g,P,P.armF,c)},
- choir:(g,P,f)=>{const c='#e0d4b4',d='#a8987a',w=Math.sin(f/6*Math.PI*2)*2,hx=P.head.x-1,hy=P.head.y;
-  sdPoly(g,[[hx-5,hy+3],[hx+4,hy+3],[P.hip.x+6,P.hip.y+7],[P.hip.x-4,P.hip.y+11],[P.hip.x-10+w,P.hip.y+13],[P.hip.x-13+w,P.hip.y+9],[P.hip.x-7,P.hip.y+4]],c);
-  g.fillStyle=c;g.beginPath();g.ellipse(hx,hy,5,6,0,0,Math.PI*2);g.fill();g.fillStyle='#1a1410';g.beginPath();g.ellipse(hx+2,hy+1,2.2,3.6,0,0,Math.PI*2);g.fill();
-  sdRect(g,hx+2,hy-1,1,1,'#f0e8d0');sdRect(g,hx+2,hy+2,2,2,'#3a2a20');sdLine(g,hx-1,hy+6,hx+5,hy+10,d,2);sdRect(g,hx+6,hy+7,1,5,'#f4ecd4');sdRect(g,hx+6,hy+5,1,2,'#ffc85a');sdRect(g,hx+6,hy+4,1,1,'#fff0b0')},
- ghost:(g,P,f)=>{const c='#8aa0b4',w=Math.sin(f/6*Math.PI*2)*2.5,hx=P.head.x-1,hy=P.head.y+1;
-  g.fillStyle=c;g.beginPath();g.ellipse(hx,hy,6,6,0,0,Math.PI*2);g.fill();
-  sdPoly(g,[[hx-6,hy],[hx+5,hy+3],[hx+3,hy+12],[hx-2,hy+18],[hx-8+w,hy+16],[hx-12,hy+19+w*.5],[hx-15-w,hy+14],[hx-11,hy+8]],c);
-  sdLine(g,hx+3,hy+6,hx+9,hy+9,c,2);sdRect(g,hx+1,hy-2,2,3,'#141822');sdRect(g,hx+4,hy-2,1,3,'#141822');sdRect(g,hx+2,hy+3,2,2,'#141822')},
- imp:(g,P,f)=>{const c='#b82a1c',d='#7a1810',fl=f%2;sdPoly(g,[[P.sh.x-1,P.sh.y],[P.sh.x-9,P.sh.y-(fl?9:2)],[P.sh.x-6,P.sh.y+3]],d);sdLine(g,P.hip.x-2,P.hip.y,P.hip.x-9,P.hip.y-4,d,1);sdRect(g,P.hip.x-11,P.hip.y-6,2,2,d);sdLeg(g,P.B,d,d);sdLeg(g,P.A,c,c);sdPoly(g,[[P.hip.x-3,P.hip.y+1],[P.sh.x-3,P.sh.y],[P.sh.x+3,P.sh.y],[P.hip.x+3,P.hip.y+1]],c);sdRect(g,P.head.x-3,P.head.y-2,6,5,c);sdLine(g,P.head.x-2,P.head.y-2,P.head.x-3,P.head.y-6,'#e8d8b0',1);sdLine(g,P.head.x+2,P.head.y-2,P.head.x+3,P.head.y-6,'#e8d8b0',1);sdRect(g,P.head.x+1,P.head.y,1,1,'#ffe25a');sdArm(g,P,P.armF,c)},
- gargoyle:(g,P,f)=>{const c='#7a7e88',d='#4a4e58',fl=f%3===0;sdPoly(g,[[P.sh.x-1,P.sh.y],[P.sh.x-12,P.sh.y-(fl?12:4)],[P.sh.x-7,P.sh.y+5]],d);sdArm(g,P,P.armB,d);sdLeg(g,P.B,d,d);sdPoly(g,[[P.hip.x-4,P.hip.y+1],[P.sh.x-3,P.sh.y],[P.sh.x+4,P.sh.y+1],[P.hip.x+3,P.hip.y+1]],c);sdLeg(g,P.A,c,c);sdRect(g,P.head.x-3,P.head.y-2,7,6,c);sdLine(g,P.head.x-2,P.head.y-2,P.head.x-4,P.head.y-5,d,1);sdRect(g,P.head.x+2,P.head.y,1,1,'#ffb84a');sdArm(g,P,P.armF,c)},
- leech:(g,P,f)=>{const ph=f/6*Math.PI*2;for(let x=0;x<16;x++){const y=SIDE_H-5+Math.round(Math.sin(ph+x*.45)*1.2);sdRect(g,6+x,y-3+(x<2||x>14?1:0),1,x<2||x>14?2:4,x>13?'#5a8a4a':'#3e6a32')}sdRect(g,22,SIDE_H-7,1,2,'#e84a3a')}};
-function sdFlyer(kind,f){const c=sideCanvas(),g=c.getContext('2d');const up=f%2===0,y=20+(f%3);
- if(kind==='crow'&&typeof famImg==='function'){g.imageSmoothingEnabled=false;g.drawImage(famImg('raven',up?0:1),4,y-12,24,20);return c}
- const b='#4a2e24',d='#2e1a14';sdRect(g,12,y,8,5,b);sdRect(g,19,y-1,4,4,b);sdRect(g,20,y-3,1,2,b);sdRect(g,22,y-3,1,2,b);sdRect(g,21,y,1,1,'#ff4a3a');
- if(up)sdPoly(g,[[13,y],[6,y-9],[10,y-7],[14,y-10],[18,y]],d);else sdPoly(g,[[13,y+4],[5,y+11],[10,y+8],[14,y+12],[18,y+4]],d);return sdFinish(c)}
-function sideRim(im){if(im.rim)return im.rim;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffd9a0';g.fillRect(0,0,c.width,c.height);return im.rim=c}
-let SD_STILL=0;function sideSpr(id,f){const k=id+f;if(SIDEC[k])return SIDEC[k];let c;SD_STILL=f==='s';if(SD_STILL)f=0;
- if(id==='bat'||id==='crow')c=sdFlyer(id,f);
- else{c=sideCanvas();const g=c.getContext('2d'),hero=!!SDH[id],float=id==='ghost'||id==='choir',hunch=id==='drowned'||id==='penitent'||id==='gargoyle';
-  const P=float?sdPose(f,.25,3,25+Math.round(Math.sin(f/6*Math.PI*2)*1.5)):sdPose(f,id==='drowned'?.65:id==='imp'?1.1:1,hunch?4:2,id==='imp'?31:27);
-  if(id==='imp'){const hop=Math.abs(Math.sin(f/6*Math.PI*2))*3;for(const o of[P.A,P.B]){o.hy-=hop;o.ky-=hop;o.fy-=hop}P.sh.y-=hop;P.head.y-=hop;P.hip.y-=hop;for(const a of[P.armF,P.armB]){a.ey-=hop;a.hy-=hop}}
-  (SDH[id]||SDE[id]||SDE.skel)(g,P,f);sdFinish(c)}
- SD_STILL=0;return SIDEC[k]=c}
-
-// ===== The Passage, lore (Dec 15): the monk's account of each road. Three fragments make a passage: the keeper behind you, the road, what waits ahead. =====
-const PSG_LANDS=['the graveyard','the bog','the catacombs','the cathedral','hell'];
-const PFR={
- behind:{
-  lich:["Seven jars, and one of them was empty. The abbot never said which.",
-        "He kept his soul where God would not look. Behind you, the shelves are bare.",
-        "The abbot's robes lie folded, as if he meant to wear them again."],
-  banshee:["Her wailing stops at last. In the quiet you hear what she was keening: one word, over and over, meant for a bell.",
-        "She did not fight to win. She fought to be heard. Somewhere below, a bell is listening.",
-        "Before she faded she spoke the true name of the king. The wind took the first half of it."],
-  dragon:["Its bones lie where they fell, as they did once before. They have had practice.",
-        "The fire goes out of the old bones slowly, like a hearth no one remembers lighting.",
-        "It flew for a king once, in the first crusade. It never asked which one."],
-  giant:["The door stands open now. Neither of you remembers who it was meant to keep.",
-        "The giant sits down at last, and the halls seem smaller without it.",
-        "It dug these halls for the saints. The saints were moved. It was not told."]},
- road:[
-  ["Here the graves give way to water. The pilgrims came this way singing, and the reeds still hum the tune.",
-   "The bishop stopped paying the ringers, they say, and so the bell went quiet. The bog does not care whose fault it was.",
-   "No one stopped the bell. It forgot its one word, as old things do. The path forgets itself in the mud."],
-  ["The water drains into the hill and so do you, down steps worn smooth by a thousand bare feet.",
-   "Leeches cling to the lintel stone. The monks said they drew out sin. They drew out everything.",
-   "Under the bog the old road surfaces, paved with names. Most of them are worn away."],
-  ["The stair climbs out of the bones and into candlelight. Someone has kept the candles lit. Someone is still here.",
-   "Saints watch from their niches with their eyes scratched out. They saw something they should not have.",
-   "Up through the floor of the nave. The choir is singing. The choir has always been singing."],
-  ["The rope still hangs in the tower. It is frayed at the height of an old man's hands.",
-   "The stairs beneath the bell were cut for a procession. Only one man ever walked them.",
-   "Down past the crypt, past the roots of the world. It grows warm. It grows patient."]],
- ahead:{
-  lich:["Ahead, glass clinks on glass. Someone is counting jars.",
-        "A smell of old incense, and older bargains.",
-        "The abbot is expecting you. He has kept a place on the shelf."],
-  banshee:["A woman's voice, far off. She does not weep for you.",
-        "Ahead, a wail rises and stops, as if waiting for an answer.",
-        "Someone below is grieving early."],
-  dragon:["The air ahead is warm, and smells of tallow and old fire.",
-        "Bones scrape on stone ahead, a great tail dragged in its sleep.",
-        "Something ahead is breathing, though it has no lungs."],
-  giant:["Ahead, a door, and before it a shape too large for any door.",
-        "The ground ahead shakes once, then waits.",
-        "Someone ahead is keeping a door. They have kept it a long time."],
-  king:["Below the bell, a throne. Below the throne, a promise.",
-        "Every road ends here. Every subject comes home.",
-        "A crown, and beneath it a smile that has not moved in a thousand years."]}};
-// the monk's notes in the margin, kept in the Chronicle
-const PNOTE={
- 'b.lich.0':'I knew him. He was kind to me, once.',
- 'b.banshee.0':'One word. I hear it in my sleep.',
- 'b.banshee.2':'I have written the second half many times. I burn the page each morning.',
- 'b.dragon.2':'Which king. Always ask which king.',
- 'b.giant.2':'No one tells the faithful anything.',
- 'r.0.1':'The bishop is long dead. It is easy to blame the dead.',
- 'r.0.2':'Old things forget. I am an old thing.',
- 'r.1.1':'Brother Anselm kept leeches. He died pale and very holy.',
- 'r.2.0':'I light them for no one. Habit.',
- 'r.2.1':'The rope was heavy. Forgive me. No. Not yet.',
- 'r.3.0':'I have not been up the tower. Why would I go up the tower.',
- 'a.king.0':'A week. He was good for a week. I have not managed so long.'};
-
-// ===== The Passage, the chase (Dec 15, cinematic): a title card out of black; a widescreen road in layers (sky, moon and its rays, far country, fog, the near land, the ground, things sweeping past the camera); the hero's lantern; the dead in the dark behind; the monk's words as subtitles; the new land's name at the end. =====
-let PSG=null;
-function psgOn(){return!!(PSG&&!PSG.done)}
-const PLAND=[
- {n:'The Bog',sky:['#0e0b1c','#3a2740','#5a3848'],moon:1,gr:['#1b1712','#0e0c0a'],far:'#2a2234',mid:'#100d14',fg:'#050407',tint:'rgba(70,40,90,.10)',fog:'rgba(150,140,180,.10)',pt:'ash'},
- {n:'The Catacombs',sky:['#0b1614','#24342c','#3e4a3a'],moon:.7,gr:['#18201a','#0c100c'],far:'#20302a',mid:'#0a120c',fg:'#040605',tint:'rgba(40,80,60,.12)',fog:'rgba(140,170,150,.13)',pt:'wisp'},
- {n:'The Cathedral',sky:['#0a0807','#1e1611','#2e2219'],moon:0,gr:['#221a13','#100c09'],far:'#3e2f22',mid:'#0e0a08',fg:'#060403',tint:'rgba(90,60,30,.12)',fog:'rgba(120,100,80,.10)',pt:'dust'},
- {n:'Hell',sky:['#0c0a16','#221a34','#3c2c4c'],moon:.8,gr:['#1d1a22','#0e0d12'],far:'#2c2440',mid:'#0c0b12',fg:'#050408',tint:'rgba(70,60,120,.10)',fog:'rgba(170,160,200,.09)',pt:'mote'},
- {n:'',sky:['#1a0503','#4a1008','#8a2a0c'],moon:0,gr:['#2a0e08','#140604'],far:'#4a1208',mid:'#160504',fg:'#080202',tint:'rgba(140,40,10,.14)',fog:'rgba(200,80,40,.10)',pt:'ember'}];
-const PHORDE=[['skel','bat','skel','crow','skel'],['drowned','skel','leech','drowned','crow'],['armor','skel','gargoyle','necro','skel'],['choir','ghost','penitent','armor','ghost'],['imp','imp','skel','ghost','imp']];
-function psgHex(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-function psgPick(arr,key){const C=META.chron||{},all=arr.map((_,i)=>i),un=all.filter(i=>!C[key+'.'+i]),pool=un.length?un:all,i=pool[Math.random()*pool.length|0];return[arr[i],key+'.'+i]}
-function psgFrag(id){const[k1,k2,k3]=id.split('.');return k1==='b'?PFR.behind[k2][+k3]:k1==='r'?PFR.road[+k2][+k3]:PFR.ahead[k2][+k3]}
-const prnd=n=>((Math.sin(n*12.9898+78.233)*43758.5453)%1+1)%1;
-function psgFit(){const vv=window.visualViewport,el=$('#psg');if(!el)return;const top=vv?vv.offsetTop:0;let h=vv?vv.height:innerHeight;const k=$('#okb');if(document.body.classList.contains('okb-on')&&k&&k.offsetHeight){const kt=k.getBoundingClientRect().top;if(kt>top+120)h=Math.min(h,kt-top)}el.style.height=h+'px';el.style.top=top+'px';psgCanvas()}
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(psgOn())psgFit()});addEventListener('resize',()=>{if(psgOn())psgFit()});
-function psgCanvas(){const P=PSG;if(!P)return;const c=$('#psgcv'),box=c.parentNode.getBoundingClientRect(),cw=Math.max(200,box.width||390),ch=Math.max(120,box.height||260),dh=Math.min(ch,cw/1.6),dpr=window.devicePixelRatio||1,k=Math.max(1,Math.round(dh*dpr/170)),AW=Math.round(cw*dpr/k),AH=Math.round(dh*dpr/k),sw=AW*k/dpr,sh=AH*k/dpr,top=Math.round((ch-sh)/2);c.style.width=sw+'px';c.style.height=sh+'px';c.style.left=Math.round((cw-sw)/2)+'px';c.style.top=top+'px';$('#psgpace').style.top=(top+Math.round(sh*.075)+6)+'px';P.box=cw+'x'+ch;if(c.width!==AW||c.height!==AH){c.width=AW;c.height=AH}P.g=c.getContext('2d');P.g.imageSmoothingEnabled=false}
-function psgCursor(){const P=PSG;const ci=P.k<P.idx.length?P.idx[P.k]:P.text.length;for(let i=0;i<ci;i++)if(!P.spans[i].classList.contains('miss'))P.spans[i].classList.add('ok');P.spans.forEach(s=>s.classList.remove('cur'));if(P.k<P.idx.length){const s=P.spans[ci];s.classList.add('cur');const box=$('#psgtxt'),lh=parseFloat(getComputedStyle(box).lineHeight)||28;const top=s.offsetTop-box.offsetTop;if(top-box.scrollTop>lh*.9||top<box.scrollTop)box.scrollTop=Math.max(0,top)}}
-// --- the layers
-function pScroll(g,W,off,step,fn){const s0=Math.floor(off/step)-1;for(let n=s0;n<s0+W/step+3;n++)fn(n*step-off,n)}
-function pFar(g,li,W,H,gy,off){const L=PLAND[li];g.fillStyle=L.far;
- if(li===0){pScroll(g,W,off,90,(x,n)=>{const h=10+prnd(n)*16;g.beginPath();g.moveTo(x-20,gy-4);g.quadraticCurveTo(x+25,gy-4-h,x+70,gy-4);g.fill();if(prnd(n+3)<.4){g.fillRect(x+30,gy-26-h*.6,6,22);g.fillRect(x+32,gy-36-h*.6,2,10)}})}
- if(li===1){pScroll(g,W,off,46,(x,n)=>{const h=18+prnd(n)*20;g.fillRect(x,gy-4-h,2,h);g.fillRect(x-4,gy-4-h*.7,10,1);g.fillRect(x+2,gy-4-h*.5,5,1)})}
- if(li===2){pScroll(g,W,off,52,(x,n)=>{g.fillRect(x,gy-70,8,70);g.beginPath();g.arc(x+26,gy-50,22,Math.PI,0);g.lineTo(x+48,gy-28);g.lineTo(x+44,gy-28);g.arc(x+26,gy-50,18,0,Math.PI,true);g.lineTo(x+8,gy-28);g.fill()})}
- if(li===3){pScroll(g,W,off,150,(x,n)=>{g.fillRect(x+40,gy-96,34,96);g.beginPath();g.moveTo(x+38,gy-96);g.lineTo(x+57,gy-132);g.lineTo(x+76,gy-96);g.fill();g.fillRect(x,gy-56,120,56);g.fillStyle='rgba(200,120,150,.35)';g.beginPath();g.arc(x+57,gy-70,7,0,Math.PI*2);g.fill();g.fillStyle=L.far})}
- if(li===4){pScroll(g,W,off,70,(x,n)=>{const h=30+prnd(n)*40;g.beginPath();g.moveTo(x-10,gy-2);g.lineTo(x+20+prnd(n+1)*20,gy-2-h);g.lineTo(x+70,gy-2);g.fill()});g.fillStyle='rgba(255,90,20,.18)';g.fillRect(0,gy-8,W,8)}}
-function pMid(g,li,W,H,gy,off,T){const L=PLAND[li];g.fillStyle=L.mid;
- if(li===0)pScroll(g,W,off,40,(x,n)=>{const r=prnd(n),h=12+r*12;if(r<.55){g.fillRect(x,gy-h,11,h);g.beginPath();g.arc(x+5.5,gy-h,5.5,Math.PI,0);g.fill()}else if(r<.8){g.fillRect(x+4,gy-h-8,3,h+8);g.fillRect(x,gy-h-3,11,3)}else{g.fillRect(x+3,gy-46,4,46);for(let k=0;k<4;k++){g.fillRect(x+5,gy-40+k*7,10-k*2,2);g.fillRect(x-6+k*2,gy-36+k*7,9-k*2,2)}}});
- if(li===1)pScroll(g,W,off,9,(x,n)=>{const h=8+prnd(n)*16;g.fillRect(x,gy-h,1,h);if(prnd(n+2)<.3)g.fillRect(x-1,gy-h,3,4)});
- if(li===2){pScroll(g,W,off,64,(x,n)=>{g.fillRect(x,gy-90,10,90);const fl=.7+.3*Math.sin(T*9+n);g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x+28,gy-40,0,x+28,gy-40,22);gr.addColorStop(0,`rgba(255,160,60,${.35*fl})`);gr.addColorStop(1,'rgba(255,160,60,0)');g.fillStyle=gr;g.fillRect(x+6,gy-62,44,44);g.restore();g.fillStyle='#ffb84a';g.fillRect(x+27,gy-44,2,3);g.fillStyle=L.mid;g.fillRect(x+27,gy-41,2,5)})}
- if(li===3)pScroll(g,W,off,58,(x,n)=>{g.fillRect(x,gy-80,16,80);g.beginPath();g.moveTo(x,gy-80);g.lineTo(x+8,gy-104);g.lineTo(x+16,gy-80);g.fill();const c=['#c0506a','#5070c8','#c8a050'][((n%3)+3)%3];g.fillStyle=c;g.globalAlpha=.85;g.fillRect(x+5,gy-70,6,14);g.globalAlpha=1;g.fillStyle=L.mid});
- if(li===4)pScroll(g,W,off,20,(x,n)=>{const h=10+prnd(n)*26;g.beginPath();g.moveTo(x,gy);g.lineTo(x+4+prnd(n+4)*4,gy-h);g.lineTo(x+12,gy);g.fill()})}
-function pFg(g,li,W,H,gy,off){const L=PLAND[li];g.fillStyle=L.fg;pScroll(g,W,off,W*.9,(x,n)=>{if(prnd(n*7)<.35)return;const s=prnd(n)*.5+.8;
- if(li===0){g.fillRect(x,gy-18*s,30*s,H);g.beginPath();g.arc(x+15*s,gy-18*s,15*s,Math.PI,0);g.fill()}
- else if(li===1){for(let k=0;k<9;k++)g.fillRect(x+k*4,H-40*s+prnd(n+k)*16,2,H)}
- else if(li===2||li===3){g.fillRect(x,0,26*s,H)}
- else{g.beginPath();g.moveTo(x,H);g.lineTo(x+14*s,gy-40*s);g.lineTo(x+30*s,H);g.fill()}})}
-function pParticles(g,li,a,W,H,T){if(a<=0)return;const L=PLAND[li];g.save();g.globalAlpha=a;g.globalCompositeOperation='lighter';
- for(let i=0;i<26;i++){const r=prnd(i*5.3),r2=prnd(i*2.7);let x,y,c;
-  if(L.pt==='ember'){x=(r*W+T*(8+r2*14))%W;y=H-((T*(14+r2*20)+r*H)%H);c=i%3?'#ff8a3a':'#ffd06a'}
-  else if(L.pt==='wisp'){x=(r*W-T*6+W*4)%W;y=H*.45+Math.sin(T*1.3+i)*12+r2*H*.25;c=`rgba(150,255,170,${.5+.5*Math.sin(T*3+i)})`}
-  else if(L.pt==='dust'){x=(r*W+T*3)%W;y=(r2*H+T*4)%H;c='rgba(230,200,160,.5)'}
-  else if(L.pt==='mote'){x=(r*W+T*5)%W;y=(r2*H*.8+Math.sin(T+i)*6);c='rgba(220,210,255,.55)'}
-  else{x=(r*W+T*(10+r2*8))%W;y=(r2*H+T*(6+r*6))%H;c='rgba(200,190,210,.45)'}
-  g.fillStyle=c;g.fillRect(x|0,y|0,1,1)}g.restore()}
-// --- events on the road: two obstacles, a fork, and the keeper's echo
-const POBS=[[{w:'vault',k:'stone'},{w:'wade',k:'water'}],[{w:'stoop',k:'arch'},{w:'crawl',k:'arch'}],[{w:'dive',k:'gate'},{w:'duck',k:'beam'}],[{w:'leap',k:'chasm'},{w:'climb',k:'stone'}]];
-const PFORK=[[{w:'causeway',d:'Stone underfoot. The dead are slow on stone.',fx:'slow'},{w:'reeds',d:'Shorter. Something else lives in there.',fx:'short'}],
- [{w:'ossuary',d:'The long way, past the bones. They will not follow you in.',fx:'slow'},{w:'drain',d:'Straight down the drain. Quick, and dark.',fx:'short'}],
- [{w:'nave',d:'Down the nave, between the pews. Holy ground, still.',fx:'slow'},{w:'belfry',d:'Up through the belfry. Faster, if the stair holds.',fx:'short'}],
- [{w:'stair',d:'The procession stair. The dead must climb it too.',fx:'slow'},{w:'chasm',d:'Over the chasm. Shorter. Do not look down.',fx:'short'}]];
-const SEALL={lich:'By seven jars, and the one left empty.',banshee:'By the voice that waited.',dragon:'By old bones, twice laid down.',giant:'By a door that keeps no one.'};
-function pS(f){if(muted||!BWA.ready||!AC)return;try{f(AC.currentTime,BWA.sfx)}catch(e){}}
-function psgNearSpace(P,frac){const L=P.idx.length,want=Math.round(L*frac);let best=-1,bd=1e9;for(let k=4;k<L-4;k++){if(P.text[P.idx[k]]===' '&&Math.abs(k-want)<bd){bd=Math.abs(k-want);best=k}}return best}
-function sideTint(im,col){im.tint=im.tint||{};if(im.tint[col])return im.tint[col];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return im.tint[col]=c}
-function psgPace(act,seal){const w=(META.runs||[]).map(r=>+r.wpm).filter(x=>x>5).slice(0,12).sort((a,b)=>a-b),med=w.length?w[w.length>>1]:32,d=(G.d&&G.d.spd)?Math.min(1.12,Math.max(.88,G.d.spd)):1;return Math.round(Math.max(22,Math.min(120,med*.8+act*2))*d*(seal?1.05:1))}
-function startPassage(act,done,mode){
- const ord=G.bossOrd||KINDS,seal=mode==='seal';let text,ids=[],beh='king',ah='king';
- if(seal){const ls=['Bell, remember your one word.',...ord.slice(0,4).map(k=>SEALL[k]).filter(Boolean)];if(typeof pactCur==='function'&&pactCur())ls.push('By the price I paid below.');ls.push('Sleep, king. The week is over.');text=ls.join(' ')}
- else{beh=G.lastKeeper&&PFR.behind[G.lastKeeper]?G.lastKeeper:ord[act]||'lich';ah=act>=3?'king':(ord[act+1]||'giant');
-  const f=[psgPick(PFR.behind[beh]||PFR.behind.lich,'b.'+beh),psgPick(PFR.road[act],'r.'+act),psgPick(PFR.ahead[ah],'a.'+ah)];ids=f.map(x=>x[1]);text=f.map(x=>x[0]).join(' ')}
- text=text.replace(/\s+/g,' ');const strict=!!(G&&G.omScribe),idx=[];for(let i=0;i<text.length;i++)if(strict||/[a-z ]/i.test(text[i]))idx.push(i);
- // where each sentence or fragment ends: the bell rings there
- const fb=[];if(seal){for(let i=0;i<text.length;i++)if(text[i]==='.'&&text[i+1]===' ')fb.push(i+2)}
- const wpmT=psgPace(act,seal),rate=wpmT*5/60;
- PSG={act,mode:seal?'seal':'run',done:false,strict,text,idx,ids,k:0,h:-Math.round(rate*5),rate,wpmT,wpm:0,rateMul:1,t:0,go:seal?3.2:4.4,typos:0,stumble:0,trip:0,fin:null,cb:done,step:0,beh,ah,last:performance.now(),ph:0,vel:0,kT:[],beat:0,end:0,ts:1,growlT:2,fb,rung:0,puffs:[],ev:[],cur:null,echo:null,rec:[],recT:0,typing0:0,
-  horde:Array.from({length:11},(_,i)=>({id:PHORDE[Math.min(act,4)][i%PHORDE[Math.min(act,4)].length],d:prnd(i*3.1),o:i*7+prnd(i)*9,ph:prnd(i+5)*6}))};
- const P=PSG;
- if(!seal){// the three fragments: the bell rings when you leave one for the next
-  P.fb=[];{let c=0;const parts=[];for(const id of ids)parts.push(psgFrag(id).replace(/\s+/g,' ').length);c=parts[0]+1;P.fb.push(c);c+=parts[1]+1;P.fb.push(c)}
-  const o=POBS[act]||POBS[0],fk=PFORK[act]||PFORK[0];
-  P.ev=[{k:psgNearSpace(P,.22),type:'obs',o:o[0]},{k:psgNearSpace(P,.45),type:'fork',f:fk},{k:psgNearSpace(P,.6),type:'echo'},{k:psgNearSpace(P,.76),type:'obs',o:o[1]}].filter(e=>e.k>0);
-  META.psgBest=META.psgBest||{};P.ghost=META.psgBest[act]||null}
- G.picking=true;psgBuild();show('#psg');psgFit();MUSIC.forceScene=seal?'seal':'chase'+Math.min(act,3);MUSIC.force={pad:1,arp:0,lead:0,perc:.3,toll:1,riff:.2};
- OKBSH=false;okbBuild();$('#psg .psghint').textContent=strict?'Outpace the dead. Strict scribe: capitals and punctuation count.':'Outpace the dead. Punctuation is skipped. Space jumps to the next word.';
- if(!seal)sfx('horn');else pS((t,o)=>iToll(t,sRoot()-12,.09,o));try{ti.focus();resetTI()}catch(e){}requestAnimationFrame(psgFrame)}
-for(let n=0;n<4;n++){const b=THEMES['boss'+n];THEMES['chase'+n]={...b,bpm:b.bpm+22,calm:false,boss:true,lead:0,perc:.16,percI:n===1?'war':n===2?'bones':'war',riff:Math.max(.3,b.riff||0),riffI:'riff',riffDark:1,toll:.035}}
-THEMES.seal={...THEMES.calm4,bpm:42,toll:.07,padV:.04,pad:'choir',riff:.35,riffI:'riff',riffDark:1,perc:.1,percI:'heart',calm:false,lead:0,dis:true};
-function psgBuild(){const P=PSG,seal=P.mode==='seal';$('#psgcard').innerHTML=seal?`<b>The Benediction</b><i>under the bell, while the bones are still</i>`:`<b>The Passage</b><i>from ${PSG_LANDS[P.act]}, to ${PSG_LANDS[P.act+1]}</i>`;$('#psgcard').className='psgcard';
- $('#psgtxt').innerHTML=[...P.text].map((c,i)=>`<span data-i="${i}">${c===' '?' ':c.replace(/[<>&]/g,'')}</span>`).join('');
- P.spans=[...$('#psgtxt').children];$('#psgres').hidden=true;$('#psgres').innerHTML='';$('#psg').classList.remove('res');$('#psgev').className='psgev';$('#psgev').innerHTML='';$('#psg').classList.toggle('seal',seal);$('#psgghost').hidden=!P.ghost;psgCursor()}
-function psgEvShow(){const P=PSG,c=P.cur,E=$('#psgev');if(!c){E.className='psgev';return}
- const wd=(w,n)=>`<span class="ok">${w.slice(0,n)}</span>${w.slice(n)}`;
- if(c.type==='obs')E.innerHTML=`<div class="pew">${wd(c.o.w,c.n)}</div><div class="pebar"><i style="width:${Math.max(0,100*(1-c.t/c.dur))}%"></i></div>`;
- else{const m=c.buf;E.innerHTML=`<p class="pek">The road forks</p><div class="pef">${c.f.map(o=>`<div class="${m&&!o.w.startsWith(m)?'no':''}"><b>${wd(o.w,o.w.startsWith(m)?m.length:0)}</b><small>${o.d}</small><em>${o.fx==='slow'?'The dead slow down':'A head start, but they run faster'}</em></div>`).join('')}</div>`}
- E.className='psgev on '+c.type}
-function psgKey(ch){const P=PSG;if(!P||P.done||P.fin)return;ch=(ch||'').replace(/[\u2018\u2019]/g,"'");if(!P.strict)ch=ch.toLowerCase();if(P.strict?!/^[\x20-\x7e]$/.test(ch):!/^[a-z ]$/.test(ch))return;
- if(P.t<3.2){P.t=3.2;P.go=Math.min(P.go,1.4);return}
- const c=P.cur;
- if(c){ch=ch.toLowerCase();if(!/^[a-z ]$/.test(ch))return}
- if(c&&c.type==='obs'){if(ch===c.o.w[c.n]){c.n++;pS((t,o)=>sTock(t,sKey(sRoot()+24+c.n*2)*0+330+c.n*40,.025));if(c.n>=c.o.w.length)psgObsDone(true)}else if(ch!==' ')psgTypo(1);psgEvShow();return}
- if(c&&c.type==='fork'){const b=c.buf+ch,hit=c.f.filter(o=>o.w.startsWith(b));if(ch===' '&&!c.buf)return;if(!hit.length){psgTypo(1);psgEvShow();return}c.buf=b;pS((t,o)=>sTock(t,300+b.length*30,.022));const done=hit.find(o=>o.w===b);if(done)psgForkDone(done);psgEvShow();return}
- const cs=x=>P.strict?x:x.toLowerCase(),want=cs(P.text[P.idx[P.k]]);
- // never stuck at a space: the first letter of the next word carries you over it
- if(want===' '&&ch!==' '&&P.k+1<P.idx.length&&ch===cs(P.text[P.idx[P.k+1]])){psgKey(' ');if(PSG===P&&!P.fin)psgKey(ch);return}
- // a space inside a word always moves you on to the next word, so one slip can't throw the rest of the line out of step: the letters you skipped are marked, the dead keep pace over them, and it costs one stumble (none more if the word already cost one)
- const skip=ch===' '&&want!==' '&&(P.wErr||P.k>0&&P.text[P.idx[P.k-1]]!==' ');
- if(skip){let j=P.k;while(j<P.idx.length&&P.text[P.idx[j]]!==' ')j++;for(let q=P.k;q<j;q++){const s=P.spans[P.idx[q]];s.classList.remove('cur','bad');s.classList.add('miss')}const n=Math.min(j+1,P.idx.length)-P.k;if(!P.wErr)psgTypo(2);P.wErr=0;P.k+=n;P.h+=n;pS((t,o)=>nzB(t,.16,.03,o,'bandpass',700,1,1800))}
- if(ch===want||skip){if(!skip){P.k++;P.step++;P.kT.push(P.t);if(!P.typing0)P.typing0=P.t;if(want===' ')P.wErr=0}
-  if(!skip&&P.step%2===0)pS((t,o)=>{const wet=P.mode!=='seal'&&(P.act===0||P.act===1)&&P.k/P.idx.length<.5;nzB(t,.07,wet?.05:.04,o,wet?'bandpass':'lowpass',wet?900:300,wet?1.5:1,wet?400:null);tone(t,68+Math.random()*8,.09,.035,o,'sine',44)});
-  const ti0=P.idx[P.k]??P.text.length;while(P.rung<P.fb.length&&ti0>=P.fb[P.rung]){P.rung++;psgBell(P.mode==='seal')}
-  if(P.k>=P.idx.length)psgEnd('escaped');else{psgCursor();const ev=P.ev.find(e=>!e.done&&e.k<=P.k);if(ev)psgEvStart(ev)}}
- else{if(ch===' ')return;// a doubled space at a clean word's start: ignored
-  // the first wrong key in a word is the stumble; the keys that follow it are the same slip, so they only flash
-  if(!P.wErr){P.wErr=1;psgTypo(2)}else pS((t,o)=>nzB(t,.07,.022,o,'lowpass',500,1,160));const s=P.spans[P.idx[P.k]];s.classList.remove('bad');void s.offsetWidth;s.classList.add('bad')}}
-function psgBell(big){const P=PSG;P.bellFx=1;pS((t,o)=>{const m=sFold(sRoot()+12);sBell(t,m,big?.11:.075,big?3.2:2.4);if(big)iToll(t,sRoot()-12,.07,o)})}
-function psgTypo(n){const P=PSG;P.typos++;P.h+=n*P.rate*.5;P.stumble=.3;P.trip=.5;P.puffs.push({t:0,s:prnd(P.typos)});pS((t,o)=>{iThump(t,.09,o,70);nzB(t,.18,.05,o,'lowpass',500,1,160)});try{buzz([25,30,45])}catch(e){}}
-function psgEvStart(ev){const P=PSG;ev.done=1;
- if(ev.type==='echo'){P.echo={t:0};P.h+=P.rate*.8;pS((t,o)=>{growl(t,38,2.2,.075,o,280,26);growl(t+.05,57,1.8,.04,o,420,34);nzB(t,1.8,.06,o,'lowpass',420,1,110);iThump(t,.22,o,48)});try{buzz([60,40,120])}catch(e){};return}
- if(ev.type==='obs'){const dur=Math.max(1.7,2.6/Math.max(.7,(G.d&&G.d.spd)||1));P.cur={type:'obs',o:ev.o,n:0,t:0,dur};pS((t,o)=>{nzB(t,.4,.04,o,'bandpass',500,2,1600);sBell(t,sFold(sRoot()+19),.04,.8)})}
- else{P.cur={type:'fork',f:ev.f,buf:''};pS((t,o)=>{sBell(t,sFold(sRoot()+7),.06,1.8);iToll(t,sRoot()-5,.04,o)})}
- psgEvShow()}
-function psgObsDone(ok){const P=PSG,c=P.cur;P.cur=null;psgEvShow();
- if(ok){P.h-=P.rate*.8;P.act2={k:c.o.k,t:0,ok:1};pS((t,o)=>{nzB(t,.3,.06,o,'bandpass',500,1.2,2600);tone(t,90,.12,.04,o,'sine',60)})}
- else{P.h+=P.rate*1.8;P.act2={k:c.o.k,t:0,ok:0};P.trip=.7;P.stumble=.5;P.shake=.6;P.puffs.push({t:0,s:.5},{t:-.1,s:.9});pS((t,o)=>{iThump(t,.2,o,52);nzB(t,.35,.09,o,'lowpass',900,1,180);metal(t,140,.03,o,.5)});try{buzz([80,40,80])}catch(e){}}}
-function psgForkDone(o){const P=PSG;P.cur=null;P.fork=o.fx;if(o.fx==='slow')P.rateMul*=.85;else{P.h-=P.rate*2.5;P.rateMul*=1.12}P.forkFx=1;
- setTimeout(()=>{if(PSG!==P||P.cur||P.fin)return;const E=$('#psgev');E.innerHTML=`<p class="pek">${o.fx==='slow'?'the dead slow down':'you gain ground. they run faster'}</p>`;E.className='psgev on note';setTimeout(()=>{if(PSG===P&&!P.cur)E.className='psgev'},1800)},0);pS((t,d)=>{sBell(t,sFold(sRoot()+(o.fx==='slow'?12:15)),.07,2);nzB(t,.5,.03,d,'bandpass',700,1,2200)});psgEvShow()}
-function psgFrame(now){const P=PSG;if(!P||P.done)return;let dt=Math.min(.05,(now-P.last)/1000);P.last=now;if(document.hidden||paused)dt=0;
- P.ts+=((P.fin&&P.fin!=='caught'&&P.end<1.3?.3:1)-P.ts)*Math.min(1,dt*6);const ds=dt*P.ts;
- P.t+=dt;while(P.kT.length&&P.t-P.kT[0]>3)P.kT.shift();const win=P.typing0?Math.max(1.2,Math.min(3,P.t-P.typing0)):3,tv=P.fin==='caught'?0:P.fin?P.vel:P.kT.length/win;P.vel+=(tv-P.vel)*Math.min(1,dt*3);if(!P.fin)P.wpm=P.vel*12;P.ph+=ds*(P.mode==='seal'?0:(P.typing0||P.fin?8.5+Math.min(3,P.vel*.4):0));
- if(P.trip>0)P.trip-=dt;if(P.shake>0)P.shake-=dt;if(P.bellFx>0)P.bellFx-=dt*.8;if(P.forkFx>0)P.forkFx-=dt*.7;for(const p of P.puffs)p.t+=dt;P.puffs=P.puffs.filter(p=>p.t<.8);if(P.act2){P.act2.t+=dt;if(P.act2.t>1.4)P.act2=null}if(P.echo){P.echo.t+=dt;if(P.echo.t>3)P.echo=null}
- if(!P.fin){if(P.go>0)P.go-=dt;else P.h+=P.rate*P.rateMul*dt;if(P.h<P.k-P.rate*10)P.h=P.k-P.rate*10;if(P.stumble>0)P.stumble-=dt;
-  if(P.cur&&P.cur.type==='obs'){P.cur.t+=dt;if(P.cur.t>=P.cur.dur)psgObsDone(false);else if(((P.cur.t*10)|0)!==((P.cur.t*10-dt*10)|0))psgEvShow()}
-  if(P.h>=P.k&&P.k<P.idx.length)psgEnd('caught');
-  const gap=(P.k-P.h)/P.rate;if(P.go<=0&&gap<3){P.beat-=dt;if(P.beat<=0){P.beat=.4+gap*.15;sfx('beat')}}
-  if(P.go<=0){P.growlT-=dt;if(P.growlT<=0&&gap<7){P.growlT=1.1+Math.random()*1.2+gap*.15;const v=.012+.035*Math.max(0,1-gap/7);pS((t,o)=>growl(t,P.mode==='seal'?36:46+Math.random()*12,1.3,v,o,P.mode==='seal'?300:380,32))}}
-  MUSIC.force={pad:1,arp:0,lead:0,perc:P.go>0?0:gap<4.5?1:.35,toll:1,riff:P.go>0?.15:Math.max(.25,Math.min(1.25,1.4-gap/5))};
-  if(P.typing0&&P.t-P.recT>=.25){P.recT=P.t;P.rec.push(+(P.k/P.idx.length).toFixed(3))}}
- else{P.end+=dt;if(P.fin==='caught')P.h+=P.rate*1.6*dt;else if(P.fin)P.h-=P.rate*dt;if(P.end>2.6&&$('#psgres').hidden){$('#psgres').hidden=false;$('#psg').classList.add('res')}}
- const cd=$('#psgcard');if(!P.fin){const on=P.t>1.5&&P.t<3.9;if(on!==cd.classList.contains('on'))cd.classList.toggle('on',on)}
- if(!P.fitT||P.t-P.fitT>.5){P.fitT=P.t;psgFit()}{const b=$('#psgcv').parentNode.getBoundingClientRect();if(P.box!==Math.max(200,b.width||390)+'x'+Math.max(120,b.height||260))psgCanvas()}if(P.g)psgDraw(P.t,ds);psgLine();requestAnimationFrame(psgFrame)}
-function psgGhostFrac(P){if(!P.ghost||!P.typing0)return null;const s=P.ghost.s,i=(P.t-P.typing0)/.25;if(i>=s.length-1)return 1;const a=Math.floor(i);return s[a]+(s[a+1]-s[a])*(i-a)}
-function psgLine(){const P=PSG,L=P.idx.length;{const el=$('#psgpace'),on=!!P.typing0&&!P.fin&&P.mode!=='seal'||(P.mode==='seal'&&P.typing0&&!P.fin),y=Math.round(P.wpm),t=Math.round(P.wpmT*P.rateMul),k=y+'/'+t+'/'+on;if(el.dataset.k!==k){el.dataset.k=k;el.className='psgpace'+(on?' on':'')+(y<t?' slow':'');el.innerHTML=`<b>${y}</b><span>wpm</span><i>the dead: ${t}</i>`}}$('#psghero').style.left=(P.k/L*100)+'%';$('#psghorde').style.left=(Math.max(0,Math.min(P.k,P.h))/L*100)+'%';$('#psgfill').style.width=(P.k/L*100)+'%';const gf=psgGhostFrac(P);if(gf!=null)$('#psgghost').style.left=(gf*100)+'%'}
-function pSil(im){if(im.sil)return im.sil;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#070308';g.fillRect(0,0,c.width,c.height);return im.sil=c}
-function pObsArt(g,kind,x,gy,s,col){g.save();g.shadowColor='rgba(255,190,110,.55)';g.shadowBlur=4;g.fillStyle=col;
- if(kind==='stone'){g.fillRect(x-6*s,gy-9*s,12*s,9*s);g.beginPath();g.arc(x,gy-9*s,6*s,Math.PI,0);g.fill()}
- else if(kind==='water'){g.fillStyle='rgba(120,150,170,.55)';g.fillRect(x-16*s,gy,32*s,3*s);g.fillStyle='rgba(200,220,240,.5)';for(let i=0;i<4;i++)g.fillRect(x-14*s+i*8*s,gy-1,4*s,1)}
- else if(kind==='arch'){g.fillRect(x-3*s,gy-30*s,4*s,30*s);g.fillRect(x-3*s,gy-30*s,22*s,5*s);g.fillRect(x+15*s,gy-30*s,4*s,30*s)}
- else if(kind==='gate'){for(let i=0;i<5;i++)g.fillRect(x-8*s+i*4*s,gy-34*s,2*s,26*s);g.fillRect(x-9*s,gy-34*s,19*s,2*s);for(let i=0;i<5;i++)g.fillRect(x-8*s+i*4*s,gy-9*s,2*s,3*s)}
- else if(kind==='beam'){g.save();g.translate(x,gy-16*s);g.rotate(-.25);g.fillRect(-18*s,-2*s,36*s,4*s);g.restore()}
- else if(kind==='chasm'){g.fillStyle='#000';g.fillRect(x-12*s,gy,24*s,40*s);g.fillStyle='rgba(255,90,30,.35)';g.fillRect(x-10*s,gy+6*s,20*s,30*s)}g.restore()}
-function psgHeroImg(P,still){return sideSpr(SDH[G.hero]?G.hero:'knight',still?'s':Math.floor(P.ph)%6)}
-function psgDrawHero(g,P,im,hx,gy,s,flip){const w=SIDE_W*s,h=SIDE_H*s,ws=Math.round(w),hs=Math.round(h),u=Math.max(1,Math.round(s));
- let dy=0,rot=0,sy=1;if(P.act2&&P.act2.ok&&P.act2.t<.55){const k=P.act2.k,q=P.act2.t/.55;if(k==='arch'||k==='beam')sy=1-.3*Math.sin(q*Math.PI);else dy=-Math.sin(q*Math.PI)*h*.45}
- if(P.trip>0){const q=Math.min(1,P.trip/.5);rot=Math.sin(q*Math.PI)*.55;dy+=Math.sin(q*Math.PI)*h*.06}
- g.save();g.translate(Math.round(hx),Math.round(gy+2+dy));if(flip)g.scale(-1,1);g.rotate(rot);g.scale(1,sy);const X=-Math.round(w/2),Y=-hs;
- g.globalAlpha=.55;g.drawImage(sideRim(im),X+u,Y-u,ws,hs);g.globalAlpha=.3;g.drawImage(sideRim(im),X-u,Y,ws,hs);g.globalAlpha=1;g.drawImage(im,X,Y,ws,hs);
- if(P.stumble>0){g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,P.stumble*3)*.5;g.drawImage(sideTint(im,'#ff2a1a'),X,Y,ws,hs)}g.restore();
- for(const p of P.puffs){if(p.t<0)continue;const a=(1-p.t/.8)*.45;g.fillStyle=`rgba(170,160,150,${a})`;for(let i=0;i<4;i++){const r=1+p.t*6*(1+i*.3);g.beginPath();g.arc(hx-6-i*4-p.t*14,gy-1-i*1.2-p.t*4*p.s,r,0,Math.PI*2);g.fill()}}}
-function psgDraw(T,ds){PSG.ds=ds||0;const P=PSG,g=P.g,W=g.canvas.width,H=g.canvas.height,gy=Math.round(H*.76);
- g.save();const sh=(P.stumble>0?1:0)+(P.shake>0?2.5:0)+(P.echo&&P.echo.t<1.4?2:0);if(sh)g.translate(Math.round((Math.random()-.5)*sh*1.4),Math.round((Math.random()-.5)*sh));
- if(P.mode==='seal')psgDrawSeal(g,P,T,W,H,gy);else psgDrawRun(g,P,T,W,H,gy);
- // grade, danger, grain, vignette
- const gap=(P.k-P.h)/P.rate;if(!P.fin&&P.go<=0&&gap<3){const a=(3-gap)/3*(.35+.15*Math.sin(T*9));const rg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.75);rg.addColorStop(0,'rgba(120,0,0,0)');rg.addColorStop(1,`rgba(150,0,8,${a})`);g.fillStyle=rg;g.fillRect(-4,-4,W+8,H+8)}
- if(P.fin==='caught'){g.fillStyle=`rgba(120,0,6,${Math.min(.6,P.end*.5)})`;g.fillRect(-4,-4,W+8,H+8)}
- if(P.bellFx>0){g.fillStyle=`rgba(255,220,150,${.1*P.bellFx})`;g.fillRect(-4,-4,W+8,H+8)}
- if(P.forkFx>0){g.fillStyle=`rgba(230,230,255,${.18*P.forkFx})`;g.fillRect(-4,-4,W+8,H+8)}
- g.fillStyle='rgba(255,255,255,.035)';for(let i=0;i<W*H*.004;i++)g.fillRect(Math.random()*W|0,Math.random()*H|0,1,1);g.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<W*H*.004;i++)g.fillRect(Math.random()*W|0,Math.random()*H|0,1,1);
- const vg=g.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.72);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.62)');g.fillStyle=vg;g.fillRect(-4,-4,W+8,H+8);
- g.restore();
- const bar=Math.round(H*.075);g.fillStyle='#000';g.fillRect(0,0,W,bar);
- if(P.t<1.2){g.fillStyle=`rgba(0,0,0,${Math.max(0,1-P.t/1.2)})`;g.fillRect(0,0,W,H)}
- if(P.fin&&P.end>1){const a=Math.min(1,(P.end-1)/.8);g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(0,0,W,H);if(P.end>1.5&&!P.cardShown){P.cardShown=1;const c=$('#psgcard'),seal=P.mode==='seal';
-  c.innerHTML=P.fin==='caught'?`<b class="red">${seal?'The bones rise':'Overtaken'}</b>`:seal?`<i>${P.fin==='clean'?'the bell rang':'the bell, barely'}</i><b>Sealed</b>`:`<i>${P.fin==='clean'?'you outran them':'you made it, barely'}</i><b>${PSG_LANDS[P.act+1]}</b>`;c.className='psgcard on end'}}}
-function psgDrawRun(g,P,T,W,H,gy){const L=P.idx.length,f=Math.max(0,Math.min(1,(P.k/L-.15)/.7)),e=f*f*(3-2*f),A=PLAND[P.act],B=PLAND[P.act+1];
- if(!P.d0)P.d0=0;P.d0+=(P.fin==='caught'?Math.max(0,1-P.end)*40:(P.go>0&&!P.typing0?0:40))*(P.ds||0);const dist=P.d0;
- const sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,psgHex(A.sky[0],B.sky[0],e));sk.addColorStop(.6,psgHex(A.sky[1],B.sky[1],e));sk.addColorStop(1,psgHex(A.sky[2],B.sky[2],e));g.fillStyle=sk;g.fillRect(-4,-4,W+8,H+8);
- const mo=A.moon*(1-e)+B.moon*e;if(mo>0){const mx=W*.66-(dist*.004)%(W*.1),my=H*.22;g.save();g.globalCompositeOperation='lighter';const hg=g.createRadialGradient(mx,my,0,mx,my,60);hg.addColorStop(0,`rgba(220,200,230,${.28*mo})`);hg.addColorStop(1,'rgba(220,200,230,0)');g.fillStyle=hg;g.fillRect(mx-60,my-60,120,120);
-  for(let i=0;i<4;i++){const a=.05*mo*(1+.4*Math.sin(T*.6+i*2));g.fillStyle=`rgba(230,215,240,${a})`;g.beginPath();g.moveTo(mx-6+i*4,my);g.lineTo(mx-90-i*30,gy);g.lineTo(mx-60-i*30+i*8,gy);g.closePath();g.fill()}
-  g.restore();g.fillStyle=`rgba(235,225,210,${mo})`;g.beginPath();g.arc(mx,my,9,0,Math.PI*2);g.fill();g.fillStyle=`rgba(200,190,180,${mo*.5})`;g.fillRect(mx-3,my-2,3,2);g.fillRect(mx+2,my+3,2,2)}
- for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a;pFar(g,li,W,H,gy,dist*.18);g.globalAlpha=1}
- for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a*.9;g.fillStyle=PLAND[li].fog;for(let i=0;i<3;i++){const fx=((i*170-dist*.3-T*4)%(W+200)+W+200)%(W+200)-100;g.beginPath();g.ellipse(fx,gy-10-i*6,110,9,0,0,Math.PI*2);g.fill()}g.globalAlpha=1}
- // the keeper's echo rises behind everything near
- if(P.echo){const q=P.echo.t,rise=q<.9?1-Math.pow(1-q/.9,3):q<2.2?1:Math.max(0,1-(q-2.2)/.8),im=beastSpr(P.beh);if(im){const sil=pSil(im),kq=Math.max(1,Math.round(H*.7/im.height)),h=im.height*kq,w=im.width*kq,x=W*.24-w/2,y=gy+4-h*rise;{const X=Math.round(x),Y=Math.round(y),ws=Math.round(w),hs=Math.round(h),rim=sideTint(im,'#ff4a2a');g.globalAlpha=.45*rise;g.drawImage(rim,X-1,Y-1,ws,hs);g.drawImage(rim,X+1,Y-1,ws,hs);g.globalAlpha=.85;g.drawImage(sil,X,Y,ws,hs)}g.globalAlpha=1;
-  g.save();g.globalCompositeOperation='lighter';for(const ex of[.4,.6]){const cx=x+w*ex,cy=y+h*.2,r=Math.max(3,w*.05);const eg=g.createRadialGradient(cx,cy,0,cx,cy,r*3);eg.addColorStop(0,`rgba(255,60,30,${.9*rise})`);eg.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=eg;g.fillRect(cx-r*3,cy-r*3,r*6,r*6)}g.restore()}}
- for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a;pMid(g,li,W,H,gy,dist*.5,T);g.globalAlpha=1}
- const gg=g.createLinearGradient(0,gy,0,H);gg.addColorStop(0,psgHex(A.gr[0],B.gr[0],e));gg.addColorStop(1,psgHex(A.gr[1],B.gr[1],e));g.fillStyle=gg;g.fillRect(-4,gy,W+8,H-gy+4);
- g.fillStyle='rgba(255,255,255,.05)';pScroll(g,W,dist,13,(x,n)=>{g.fillRect(x,gy+2+(n%4),3+(n%3),1)});g.fillStyle='rgba(0,0,0,.25)';pScroll(g,W,dist*1.2,9,(x,n)=>{g.fillRect(x,gy+8+(n%7)*2,2,1)});
- const s=1,gs=(P.k-P.h)/P.rate;P.hxo=(P.hxo||0)+((P.typing0?Math.max(-14,Math.min(14,(gs-5)*3)):0)-(P.hxo||0))*Math.min(1,(P.ds||0)*2);const hx=Math.round(W*.6+P.hxo+(P.fin&&P.fin!=='caught'?P.end*60*P.ts:0)),ppc=W*.012;
- // the fallen keeper, where the fight ended
- {const cx=W*.32-dist,im=beastSpr(P.beh);if(im&&cx>-80){const kq=Math.max(1,Math.round(H*.28/im.width)),h=im.height*kq,w=im.width*kq;g.save();g.translate(Math.round(cx),gy+1);g.rotate(-Math.PI/2);g.drawImage(im,-Math.round(w*.15),-Math.round(h/2),Math.round(w*.95),Math.round(h*.95));g.globalAlpha=.55;g.drawImage(pSil(im),-Math.round(w*.15),-Math.round(h/2),Math.round(w*.95),Math.round(h*.95));g.restore();
-  const ft=T-1.7,cr=sideSpr('crow',ft>0?Math.floor(T*10)%6:0),cs=1,crx=cx+(ft>0?-ft*40:2),cry=gy-h*.35-(ft>0?ft*ft*30:0);if(cry>-30)g.drawImage(cr,Math.round(crx-SIDE_W*cs/2),Math.round(cry-SIDE_H*cs*.7),Math.round(SIDE_W*cs),Math.round(SIDE_H*cs))}}
- // obstacles
- const c=P.cur;if(c&&c.type==='obs'){const ox=hx+12+(1-c.t/c.dur)*W*.3;pObsArt(g,c.o.k,ox,gy,s*1.25,'#4a4250')}
- if(P.act2){const ox=hx+10-P.act2.t*W*.55;if(ox>-40)pObsArt(g,P.act2.k,ox,gy,s*1.25,'#4a4250')}
- const lg=g.createRadialGradient(hx,gy-10,0,hx,gy-10,48);g.save();g.globalCompositeOperation='lighter';lg.addColorStop(0,'rgba(255,190,110,.42)');lg.addColorStop(.5,'rgba(255,150,70,.10)');lg.addColorStop(1,'rgba(255,150,70,0)');g.fillStyle=lg;g.fillRect(hx-50,gy-60,100,80);
- if(P.fin&&P.fin!=='caught'&&P.end<1.4){const r=48+P.end*W*.9,a=.5*(1-P.end/1.4),fg=g.createRadialGradient(hx,gy-12,0,hx,gy-12,r);fg.addColorStop(0,`rgba(255,220,160,${a})`);fg.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=fg;g.fillRect(hx-r,gy-12-r,r*2,r*2)}g.restore();
- if(P.echo){const q=P.echo.t,a=q<.9?q/.9:q<2.2?1:Math.max(0,1-(q-2.2)/.8);g.fillStyle=`rgba(0,0,0,${.3*a})`;g.fillRect(-4,-4,W+8,H+8)}
- // the dead, out of the dark
- const front=hx-gs*W*.075-(P.go>0?P.go*W*.35:0),dk=g.createLinearGradient(0,0,Math.max(20,front+30),0);dk.addColorStop(0,'rgba(6,0,2,.96)');dk.addColorStop(.7,'rgba(16,0,4,.55)');dk.addColorStop(1,'rgba(16,0,4,0)');g.fillStyle=dk;g.fillRect(-4,-4,Math.max(20,front+34),H+8);
- const hs=[...P.horde].sort((a,b)=>a.d-b.d);for(const m of hs){const sc=1,x=front-m.o*(.9+m.d*.5),y=gy+2-(1-m.d)*7,fr=Math.floor(P.ph*1.05+m.ph)%6,im=sideSpr(m.id,fr),w=SIDE_W*sc,h=SIDE_H*sc;if(x<-w)continue;g.globalAlpha=.55+m.d*.45;g.drawImage(im,Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));g.globalAlpha=1}
- // the ghost of your best road
- const gf=psgGhostFrac(P);if(gf!=null&&!P.fin){const gx=hx+Math.max(-W*.45,Math.min(W*.35,(gf-P.k/L)*L*W*.02)),gim=sideSpr(SDH[G.hero]?G.hero:'knight',Math.floor(P.t*9)%6);g.globalAlpha=.3+.08*Math.sin(T*4);g.drawImage(sideTint(gim,'#a8c8ff'),Math.round(gx-SIDE_W*s/2),Math.round(gy+2-SIDE_H*s),Math.round(SIDE_W*s),Math.round(SIDE_H*s));g.globalAlpha=1}
- psgDrawHero(g,P,psgHeroImg(P,!P.typing0||P.fin==='caught'),hx,gy,s,false);
- if(P.vel>1&&!P.fin&&Math.floor(T*12)%2===0){g.fillStyle='rgba(200,190,170,.35)';g.fillRect(hx-SIDE_W*s*.3-(T*40%6),gy-1,2,1)}
- for(const[li,a]of[[P.act,1-e],[P.act+1,e]]){if(a<=0)continue;g.globalAlpha=a*(P.cur||P.act2?.25:.5);pFg(g,li,W,H,gy,dist*1.9);g.globalAlpha=1}
- pParticles(g,P.act,1-e,W,H,T);pParticles(g,P.act+1,e,W,H,T);
- if(P.fork==='short'){g.fillStyle='rgba(0,0,0,.12)';g.fillRect(-4,-4,W+8,H+8)}
- g.fillStyle=e<.5?A.tint:B.tint;g.fillRect(-4,-4,W+8,H+8)}
-function psgDrawSeal(g,P,T,W,H,gy){const L=PLAND[4];
- const sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,'#07040a');sk.addColorStop(.6,'#1e0a0c');sk.addColorStop(1,'#3a1208');g.fillStyle=sk;g.fillRect(-4,-4,W+8,H+8);
- g.fillStyle='#120608';pScroll(g,W,0,70,(x,n)=>{const h=20+prnd(n+40)*30;g.beginPath();g.moveTo(x-10,gy);g.lineTo(x+25,gy-h);g.lineTo(x+70,gy);g.fill()});
- // the tower and the bell
- const tx=Math.round(W*.52),tw=Math.round(W*.2),top=Math.round(H*.12);g.fillStyle='#050205';g.fillRect(tx-tw/2,top,tw,gy-top);g.beginPath();g.moveTo(tx-tw/2-3,top);g.lineTo(tx,top-H*.1);g.lineTo(tx+tw/2+3,top);g.fill();
- const by=top+H*.1,bw=tw*.56;g.fillStyle='#1a0c0c';g.fillRect(tx-bw/2-2,by-H*.07,bw+4,H*.17);
- const sw=Math.sin(T*3.2)*.35*Math.max(0,P.bellFx||0)+(P.fin&&P.fin!=='caught'?Math.sin(T*4)*.4:0);g.save();g.translate(tx,by-H*.05);g.rotate(sw);g.fillStyle='#b8862e';g.beginPath();g.moveTo(-bw*.18,0);g.lineTo(bw*.18,0);g.lineTo(bw*.34,H*.09);g.lineTo(-bw*.34,H*.09);g.fill();g.fillStyle='#e8c070';g.fillRect(-bw*.18,0,bw*.08,H*.08);g.restore();
- const rope=P.k/P.idx.length;g.fillStyle='#5a4028';g.fillRect(tx-1,by+H*.05,1,gy-by-H*.05-(1-rope)*10);
- g.save();g.globalCompositeOperation='lighter';const bg=g.createRadialGradient(tx,by,0,tx,by,W*.35);bg.addColorStop(0,`rgba(255,190,100,${.12+.25*(P.bellFx>0?P.bellFx:0)})`);bg.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=bg;g.fillRect(tx-W*.35,by-W*.35,W*.7,W*.7);g.restore();
- const gg=g.createLinearGradient(0,gy,0,H);gg.addColorStop(0,'#2a0e08');gg.addColorStop(1,'#0c0403');g.fillStyle=gg;g.fillRect(-4,gy,W+8,H-gy+4);
- // the king's bones, knitting back together
- const r=P.fin==='caught'?1:Math.max(0,Math.min(1,1-(P.k-P.h)/(P.rate*6))),kx=W*.24,im=beastSpr('king');
- g.fillStyle='#d8ccb0';for(let i=0;i<22;i++){const bx=kx-24+prnd(i*1.7)*48,by2=gy+1+prnd(i*2.3)*5,pull=r*(1-prnd(i)*.4);g.fillRect(Math.round(bx+(kx-bx)*pull),Math.round(by2-pull*20*prnd(i+9)),3,1)}
- if(im&&r>0){const kq=Math.max(1,Math.round(H*.45/im.height)),h=im.height*kq,w=im.width*kq,vis=Math.round(h*r);g.save();g.beginPath();g.rect(kx-w,gy-vis,w*2,vis);g.clip();g.drawImage(im,Math.round(kx-w/2),Math.round(gy-vis),Math.round(w),Math.round(h));g.globalAlpha=1-r*.6;g.drawImage(pSil(im),Math.round(kx-w/2),Math.round(gy-vis),Math.round(w),Math.round(h));g.restore();
-  if(r>.6){g.save();g.globalCompositeOperation='lighter';for(const ex of[.42,.58]){const cx=kx-w/2+w*ex,cy=gy-vis+h*.22;const eg=g.createRadialGradient(cx,cy,0,cx,cy,6);eg.addColorStop(0,`rgba(255,60,30,${(r-.6)*2})`);eg.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=eg;g.fillRect(cx-6,cy-6,12,12)}g.restore()}}
- const s=1,hx=Math.round(W*.72);const lg=g.createRadialGradient(hx,gy-10,0,hx,gy-10,44);g.save();g.globalCompositeOperation='lighter';lg.addColorStop(0,'rgba(255,190,110,.38)');lg.addColorStop(1,'rgba(255,150,70,0)');g.fillStyle=lg;g.fillRect(hx-50,gy-60,100,80);g.restore();
- psgDrawHero(g,P,psgHeroImg(P,true),hx,gy,s,true);
- pParticles(g,4,1,W,H,T);g.fillStyle=L.tint;g.fillRect(-4,-4,W+8,H+8)}
-
-// ===== The Passage: outcomes, the hook between acts, input, and the Chronicle =====
-const PBOON=[
- {n:'One more heart',d:'Gain a heart, and keep it.',ok:()=>G.max<10,f:()=>{G.max++;G.hearts++}},
- {n:'Mended',d:'Restore every heart.',ok:()=>G.hearts<G.max,f:()=>{G.hearts=G.max}},
- {n:'A charge',d:'Gain a special attack charge.',ok:()=>G.smites<G.smiteCap,f:()=>{G.smites++}},
- {n:'Their souls',d:'40 more souls when this run ends.',f:()=>{G.sW=(G.sW||0)+40}},
- {n:'Coin from the dead',d:'Take 60 gold.',f:()=>{gainGold(60)}}];
-function psgEnd(how){const P=PSG;P.cur=null;try{psgEvShow()}catch(e){}if(P.fin)return;const margin=(P.k-P.h)/P.rate,clean=how==='escaped'&&P.typos<=4&&margin>=3,flaw=clean&&P.typos===0;P.fin=how==='caught'?'caught':clean?'clean':'scraped';
- if(P.fin==='caught')pS((t,o)=>{nzB(t,1,.08,o,'bandpass',1900,4,500);growl(t,120,1.1,.05,o,1400,48);iThump(t+.05,.2,o,45)});else pS((t,o)=>sSwell(t,sFold(sRoot()+12),2.4,.06));
- if(P.mode==='seal'){psgSealEnd(P);return}
- // your speed on the road, the ghost of your best road, and the Chronicle's running tally
- const T=P.typing0?P.t-P.typing0:0,wpm=how==='escaped'&&T>1?Math.round(P.idx.length/5/(T/60)):0,b=META.psgBest&&META.psgBest[P.act],beat=how==='escaped'&&!!P.ghost&&T>0&&T<P.ghost.T;
- if(how==='escaped'&&P.typing0&&!P.strict&&(!b||T<b.T)){META.psgBest=META.psgBest||{};META.psgBest[P.act]={T:+T.toFixed(2),s:P.rec.concat([1])};P.newBest=1}
- if(beat)G.sW=(G.sW||0)+25;
- const S=META.psgSt=META.psgSt||{n:0,clean:0,flaw:0,caught:0,ghost:0,wpm:0};S.n++;if(clean)S.clean++;if(flaw)S.flaw++;if(P.fin==='caught')S.caught++;if(beat)S.ghost++;if(wpm)S.wpm=Math.max(S.wpm||0,wpm);
- // record what the monk wrote, for the Chronicle
- META.chron=META.chron||{};let fresh=0;for(const id of P.ids){if(!META.chron[id]){META.chron[id]=Date.now();fresh++}}saveMeta();try{dtCheck()}catch(e){}
- const R=$('#psgres');let h='';
- const read=`<details class="psgread"><summary>Read the page</summary>${P.ids.map(id=>`<div class="pfr"><p>${psgFrag(id)}</p>${PNOTE[id]?`<small>${PNOTE[id]}</small>`:''}</div>`).join('')}</details>`;
- const tail=(wpm?`<p class="psgwpm">${wpm} words a minute${P.strict?' · strict scribe':''}</p>`:'')+(beat?`<p class="psgnew">You beat your ghost: 25 more souls when this run ends.</p>`:'')+(fresh?`<p class="psgnew">${fresh===1?'A new page':'New pages'} in the Chronicle.</p>`:'')+(P.newBest?`<p class="psgnew">Your fastest road yet. Its ghost will run beside you next time.</p>`:'')+read;
- if(P.fin==='clean'){sfx('clear');const pool=PBOON.filter(b=>!b.ok||b.ok()).sort(()=>Math.random()-.5).slice(0,flaw?3:2);P.pool=pool;
-  h=`<h2>${flaw?'Flawless.':'You outran them.'}</h2><p class="small">${flaw?'Not a single stumble, so a third boon waits on the road.':P.typos+' stumble'+(P.typos>1?'s':'')+'. Choose a boon for the road.'}</p><div class="psgb">${pool.map((b,i)=>`<button class="upc" data-pb="${i}"><div><b>${b.n}</b><span>${b.d}</span></div></button>`).join('')}</div>${tail}`}
- else if(P.fin==='scraped'){sfx('coins');const g=20+Math.round(Math.max(0,Math.min(6,margin))*5);gainGold(g,true);h=`<h2>You made it, barely.</h2><p class="small">The dead dropped a little gold in the chase: +${g} gold.${P.typos>4?' Fewer stumbles would have earned a boon.':' A wider lead would have earned a boon.'}</p>${tail}<button class="big" data-pgo="1">Walk on</button>`}
- else{sfx('hurt');setTimeout(()=>sfx('curse'),350);const cs=CURSES.filter(c=>c.id!=='pact'&&(!c.ok||c.ok())),c=cs.length?cs[Math.random()*cs.length|0]:null;P.curse=c;
-  if(c&&G.hearts>1)h=`<h2>They caught you.</h2><p class="small">Something has to give. Choose what you lose.</p><div class="psgb"><button class="upc" data-pc="h"><div><b>A heart</b><span>Lose a heart.</span></div></button><button class="upc" data-pc="c"><div><b>${c.n}</b><span>Carry this curse: ${c.d}</span></div></button></div>${tail}`;
-  else{let cl='';if(c){psgCurse(c);cl=`<p class="psgcurse"><b>${c.n}.</b> ${c.d}</p>`}else G.hearts=Math.max(1,G.hearts-1);
-   h=`<h2>They caught you.</h2><p class="small">${c?'You have no heart to spare. Something follows you out.':'You lose a heart.'}</p>${cl}${tail}<button class="big" data-pgo="1">Walk on</button>`}}
- R.innerHTML=h;R.hidden=true;if(P.fin!=='caught')sfx('bell');hud();try{ti.blur()}catch(x){}}
-function psgCurse(c){c.f();G.curses=(G.curses||0)+1;if(G.curses>=3)deed('cursed')}
-function psgClose(){const P=PSG;if(!P)return;P.done=true;PSG=null;OKBSH=false;okbBuild();G.picking=false;MUSIC.force=null;MUSIC.forceScene=null;show('');P.cb&&P.cb()}
-const PSEALN={clean:'The bell rang tonight. Not by my hand. I slept, for the first time in years.',scraped:'Tomorrow I will climb the tower. Tomorrow.'};
-function psgSealEnd(P){const R=$('#psgres');let h;META.chron=META.chron||{};
- if(P.fin==='caught'){sfx('hurt');h=`<h2>The bones rise.</h2><p class="small">The rite broke before the last word. Bring him down once more, then finish it.</p><button class="big" data-pseal="1">Fight</button>`}
- else{const id='s.'+P.fin,fresh=!META.chron[id];META.chron[id]=Date.now();saveMeta();pS((t,o)=>{iToll(t,sRoot()-12,.1,o);sBell(t+.4,sFold(sRoot()+12),.1,4)});
-  h=`<h2>${P.fin==='clean'?'The bell rang.':'Sealed, barely.'}</h2><p class="psgnote">${PSEALN[P.fin]}</p>${fresh?'<p class="psgnew">The last page of the Chronicle.</p>':''}<button class="big" data-pgo="1">Greet the dawn</button>`}
- R.innerHTML=h;R.hidden=true;hud();try{ti.blur()}catch(x){}}
-function sealRefight(){G.sealTries=(G.sealTries||0)+1;G.wave--;G.scene=null;G.over=false;G.picking=false;nextWave();hud();try{focusTI()}catch(e){}}
-{const _v=victory;victory=function(){if(G&&!G.endless&&!G.daily&&!G.tut&&!G.zen&&!G.sealed&&!psgOn()){startPassage(4,()=>{G.sealed=1;victory()},'seal');return}return _v.apply(this,arguments)}}
-$('#psgres')&&0;
-document.body.insertAdjacentHTML('beforeend',`<div id="psg" class="ov"><div class="psgw"><div class="psgcvw"><canvas id="psgcv"></canvas><div id="psgcard" class="psgcard"></div><div id="psgev" class="psgev"></div><div id="psgpace" class="psgpace"></div></div><div class="psgsub"><div class="psgstrip"><i id="psgfill"></i><b id="psghorde"></b><b id="psgghost" hidden></b><b id="psghero"></b></div><div id="psgtxt" class="psgtxt"></div><p class="psghint">Outpace the dead. Punctuation is skipped.</p></div><div id="psgres" class="psgres" hidden></div></div></div>`);
-$('#psg').addEventListener('click',e=>{const b=e.target.closest('[data-pb],[data-pgo],[data-pseal],[data-pc]');if(!b){if(PSG&&!PSG.fin)try{ti.focus()}catch(x){}return}
- if(b.dataset.pseal){PSG.cb=sealRefight;psgClose();return}
- if(b.dataset.pc){if(b.dataset.pc==='h')G.hearts=Math.max(1,G.hearts-1);else{psgCurse(PSG.curse);toast(PSG.curse.n)}hud();sfx('pick');psgClose();return}
- if(b.dataset.pb!=null){const u=PSG.pool[+b.dataset.pb];u.f();hud();sfx('pick');toast(u.n)}psgClose()});
-// typing: every route into type() goes to the passage while it runs
-{const _t=type;type=function(ch){if(psgOn()){psgKey(ch);return}return _t.apply(this,arguments)}}
-document.addEventListener('keydown',e=>{if(!psgOn()||e.target===ti)return;const k=e.key;if(k.length===1&&(PSG.strict||/^[a-z ]$/i.test(k))&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();psgKey(k)}},true);
-// the keeper you just felled
-{const _pe=prEv;prEv=function(k,v){if(k==='boss'&&G&&v&&PFR.behind[v])G.lastKeeper=v;return _pe.apply(this,arguments)}}
-// between acts: after each keeper, before the next land
-{const _an=afterNode;afterNode=function(){const m=G&&G.map;if(G&&!G.endless&&!G.daily&&!G.tut&&!G.zen&&m&&m.pos&&m.pos.r===BR()&&m.act<=3&&!(G.psgDone&&G.psgDone[m.act])){G.psgDone=G.psgDone||{};G.psgDone[m.act]=1;const self=this,args=arguments;G.scene=null;startPassage(m.act,()=>_an.apply(self,args));return}return _an.apply(this,arguments)}}
-// Records: the Passage tally
-{const _rr=renderRecords;renderRecords=function(){const r=_rr.apply(this,arguments);const S=META.psgSt;if(S&&S.n)$('#mbody').insertAdjacentHTML('afterbegin',`<div class="psgrec"><b>The Passage</b><span>${S.n} road${S.n>1?'s':''} · ${S.clean} clean · ${S.flaw} flawless · caught ${S.caught} time${S.caught===1?'':'s'} · ghost beaten ${S.ghost} time${S.ghost===1?'':'s'}${S.wpm?` · best ${S.wpm} wpm`:''}</span></div>`);return r}}
-// the Chronicle keeps every passage found, with the monk's notes in the margin
-FEAT.passages=()=>Object.keys(META.chron||{}).length>0;
-TABS.chr.splice(3,0,['Passages',()=>renderPassages(),'passages']);
-function renderPassages(){$('#mh').textContent='Passages';const C=META.chron||{},n=Object.keys(C).length;$('#msub').textContent=`What the monk wrote of the roads. ${n} of 41 pages found.`;
- const frag=(t,id)=>C[id]?`<div class="pfr"><p>${t}</p>${PNOTE[id]?`<small>${PNOTE[id]}</small>`:''}</div>`:'';
- const grp=(title,list)=>{const b=list.join('');return b?`<h3>${title}</h3>${b}`:''};
- let out='';
- out+=grp('The last pages',['clean','scraped'].map(k=>C['s.'+k]?`<div class="pfr"><p>${PSEALN[k]}</p></div>`:''));
- out+=grp('The roads',PFR.road.flatMap((r,a)=>r.map((t,i)=>frag(t,'r.'+a+'.'+i))));
- out+=grp('What was left behind',Object.entries(PFR.behind).flatMap(([k,r])=>r.map((t,i)=>frag(t,'b.'+k+'.'+i))));
- out+=grp('What waited ahead',Object.entries(PFR.ahead).flatMap(([k,r])=>r.map((t,i)=>frag(t,'a.'+k+'.'+i))));
- $('#mbody').innerHTML=out||'<p class="small">No pages yet. The monk writes of the roads you survive.</p>'}
-
 // ===== The bone door (Dec 15): a secret for testing. Tap the title on the menu five times quickly. Choose a keeper; the run starts at that keeper with them on their last word, so you can beat them and see what follows. =====
 {let taps=[];const D=document.createElement('div');D.id='bdoor';D.className='ov';
- D.innerHTML=`<div class="card bdoor"><p class="kick">The bone door</p><h2>Where to?</h2><p class="small">A test run. The keeper waits on their last word. Nothing you win or lose here is kept, but it does replace a saved run.</p><div class="bdl">${['The first keeper','The second keeper','The third keeper','The fourth keeper'].map((n,i)=>`<button class="upc" data-bd="${i}"><div><b>${n}</b><span>Then the Passage to ${PSG_LANDS[i+1]}</span></div></button>`).join('')}<button class="upc" data-bd="4"><div><b>The Bone King</b><span>Then the Benediction</span></div></button></div><button class="ghost" data-bd="x">Close</button></div>`;
+ D.innerHTML=`<div class="card bdoor"><p class="kick">The bone door</p><h2>Where to?</h2><p class="small">A test run. The keeper waits on their last word. Nothing you win or lose here is kept, but it does replace a saved run.</p><div class="bdl">${['The first keeper','The second keeper','The third keeper','The fourth keeper'].map((n,i)=>`<button class="upc" data-bd="${i}"><div><b>${n}</b><span>Then on to ${['the bog','the catacombs','the cathedral','hell'][i]}</span></div></button>`).join('')}<button class="upc" data-bd="4"><div><b>The Bone King</b><span>Then the dawn</span></div></button></div><button class="ghost" data-bd="x">Close</button></div>`;
  document.body.appendChild(D);
  $('#menu h1').addEventListener('click',()=>{const t=performance.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=5){taps=[];sfx('bell');show('#bdoor')}});
  D.addEventListener('click',ev=>{const b=ev.target.closest('[data-bd]');if(!b)return;if(b.dataset.bd==='x'){show('#menu');return}
   const a=+b.dataset.bd;bdStart();for(let n=0;n<a;n++)genMap(n+1);G.map.act=a;const m=G.map,r=BR();m.pos={r,i:0};m.path.push({r,i:0});G.node=m.rows[r][0];G.scene=null;G.wave=a*5+4;G.elite=false;G.picking=false;show('');sfx('boss');nextWave();hud();focusTI();musStart()})}
-// a test run leaves no mark: no souls, deeds, run history or best score. Chronicle pages and Passage ghosts are kept.
-// While a test run is on, only the snapshot taken at the door (plus those two) is ever written to storage.
+// a test run leaves no mark: no souls, deeds, run history or best score.
+// While a test run is on, only the snapshot taken at the door is ever written to storage.
 let BDSNAP=null,BDGO=0;
-function bdView(){const o=JSON.parse(JSON.stringify(BDSNAP.meta));if(META.chron)o.chron=META.chron;if(META.psgBest)o.psgBest=META.psgBest;return o}
+function bdView(){return JSON.parse(JSON.stringify(BDSNAP.meta))}
 {const _sm=saveMeta;saveMeta=function(){if(BDSNAP){try{localStorage.setItem('bonewords-meta',JSON.stringify(bdView()))}catch(e){}return}return _sm.apply(this,arguments)}}
 function bdRestore(){if(!BDSNAP)return;const o=bdView(),b=BDSNAP.best;for(const k of Object.keys(META))delete META[k];Object.assign(META,o);BDSNAP=null;try{if(b==null)localStorage.removeItem('bonewords-best');else localStorage.setItem('bonewords-best',b);best=+b||0}catch(e){}saveMeta()}
 function bdStart(){bdRestore();let b=null;try{b=localStorage.getItem('bonewords-best')}catch(e){}BDSNAP={meta:JSON.parse(JSON.stringify(META)),best:b};BDGO=1;try{start(false)}finally{BDGO=0}G.bdoor=1}
@@ -5491,79 +5051,8 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 #mute,#pz{min-width:34px!important;min-height:30px!important;padding:2px 4px!important;opacity:.8}
 #mute:active,#pz:active{opacity:1;transform:translateY(1px)}
 @media (max-width:360px){.hud{column-gap:7px!important}#wv{font-size:15px!important}#gd,.hud .sc{font-size:14px!important}}
-/* ===== The Passage (cinematic) ===== */
-#psg{background:#000;place-items:stretch;padding:0;position:fixed;left:0;right:0;top:0}
-#psg .psgw{display:flex;flex-direction:column;width:100%;height:100%;margin:0 auto;box-sizing:border-box;position:relative;background:#000}
-#psg .psgcvw{position:relative;flex:1 1 auto;min-height:150px;overflow:hidden;background:#000}
-#psgcv{position:absolute;left:0;top:0;image-rendering:pixelated}
-.psgcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;opacity:0;transition:opacity 1.1s ease;text-align:center}
-.psgcard.on{opacity:1}
-.psgcard b{font-family:"Jacquard",Georgia,serif;font-weight:400;font-size:clamp(34px,10vw,58px);color:#efe4c8;letter-spacing:.06em;text-shadow:0 0 18px rgba(0,0,0,.9),0 0 2px #000}
-.psgcard b.red{color:#d8483a}
-.psgcard i{font-family:Georgia,serif;font-size:14px;color:#a89a80;letter-spacing:.18em;text-transform:lowercase}
-.psgcard::before,.psgcard::after{content:'';width:min(240px,60%);height:1px;background:linear-gradient(90deg,transparent,rgba(239,228,200,.5),transparent)}
-.psgcard.end{justify-content:flex-start;padding-top:12%}
-.psgcard.end b{animation:psgreveal 2.2s ease both;text-transform:capitalize}
-@keyframes psgreveal{0%{letter-spacing:.3em;opacity:0;filter:blur(4px)}100%{letter-spacing:.06em;opacity:1;filter:none}}
-#psg .psgsub{flex:none;background:#000;padding:8px 18px calc(env(safe-area-inset-bottom,0px) + 10px);max-width:620px;width:100%;margin:0 auto;box-sizing:border-box}
-#psg .psgstrip{position:relative;height:2px;background:#1a1716;margin:0 4px 10px}
-#psgfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3a0a0c,#a0261c)}
-#psghero,#psghorde{position:absolute;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%}
-#psghero{background:#efe4c8;box-shadow:0 0 6px rgba(239,228,200,.9)}
-#psghorde{background:#e0453a;box-shadow:0 0 8px rgba(224,69,58,.9)}
-.psgtxt{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:20px;line-height:30px;height:90px;overflow:hidden;color:#4a443c;text-align:center;scroll-behavior:smooth;letter-spacing:.01em}
-.psgtxt span.ok{color:#e8dcc0}
-.psgtxt span.cur{color:#fff6dc;box-shadow:inset 0 -2px 0 #e8c26a;text-shadow:0 0 8px rgba(232,194,106,.6)}
-.psgtxt span.bad{animation:psgbad .3s}
-.psgtxt span.miss{color:#9a4a3c;text-decoration:underline wavy rgba(216,72,58,.55);text-underline-offset:4px}
-@keyframes psgbad{0%,100%{color:#fff6dc}40%{color:#ff5a4a;transform:translateY(1px)}}
-#psg .psghint{margin:6px 0 0;text-align:center;color:#4f493f;font-size:11px;letter-spacing:.12em;text-transform:lowercase}
-.psgres{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);max-width:520px;margin:0 auto;padding:16px;border-radius:6px;background:linear-gradient(#1c1922,#121016);box-shadow:inset 0 0 0 1px rgba(220,210,184,.2),0 10px 30px rgba(0,0,0,.7);text-align:center;z-index:3;animation:psgup .5s ease both}
-@keyframes psgup{from{opacity:0;transform:translateY(12px)}}
-.psgres h2{font-family:"Jacquard",serif;font-size:30px;margin:0 0 4px;color:#efe4c8}
-.psgres .psgb{display:grid;gap:8px;margin-top:10px}
-.psgres .psgcurse{color:#e8857a;margin:8px 0 0}
-#mbody .psgrec{margin:0 0 14px;padding:10px 12px;border-radius:4px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(220,210,184,.15)}#mbody .psgrec b{display:block;color:#e6bf62;font-weight:600}#mbody .psgrec span{font-size:13px;color:#b8ac94}
-.psgres{max-height:calc(100% - 32px);overflow-y:auto}
-.psgres .psgwpm{margin:8px 0 0;font-family:"BW UI",monospace;color:#e6bf62;font-size:14px}
-.psgres .psgread{margin:10px 0 0;text-align:left}
-.psgres .psgread summary{cursor:pointer;text-align:center;color:#b8ac94;font-family:Georgia,serif;font-style:italic;font-size:14px;padding:6px 0}
-.psgres .pfr{margin:8px 0 0;padding-left:10px;border-left:2px solid rgba(220,210,184,.15)}
-.psgres .pfr p{margin:0;font-family:Georgia,serif;font-style:italic;color:#ddd2b8;line-height:1.5;font-size:14px}
-.psgres .pfr small{display:block;margin-top:4px;color:#9a8466;font-style:italic}
-.psgres .pfr small::before{content:'— '}
-.psgres .psgnew{color:#c9aef0;font-size:13px;margin:8px 0 0}
-.psgres .big{margin-top:12px;width:100%}
-#mbody .pfr{margin:0 0 14px;padding-left:10px;border-left:2px solid rgba(220,210,184,.15)}
-#mbody .pfr p{margin:0;font-family:Georgia,serif;font-style:italic;color:#ddd2b8;line-height:1.5}
-#mbody .pfr small{display:block;margin-top:4px;color:#9a8466;font-style:italic;transform:rotate(-.6deg);transform-origin:left}
-#mbody .pfr small::before{content:'— '}
-.psgres .big{background:linear-gradient(#2c2833,#15131a)!important;border:0!important;border-image:none!important;box-shadow:inset 0 0 0 1px rgba(220,210,184,.3),0 4px 12px rgba(0,0,0,.6)!important;color:#e6bf62!important;text-shadow:0 1px 0 #000!important;filter:none!important}
-.psgev{position:absolute;left:0;right:0;top:16%;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;text-align:center}
-.psgev.on{opacity:1;transform:none}
-.psgev .pew{font-family:"Jacquard",Georgia,serif;font-size:clamp(40px,12vw,64px);letter-spacing:.08em;color:#8a7e6a;text-shadow:0 0 14px #000,0 2px 0 #000}
-.psgev .pew .ok{color:#ffe7a8;text-shadow:0 0 12px rgba(255,200,110,.8),0 2px 0 #000}
-.psgev .pebar{width:min(200px,50%);height:3px;background:rgba(0,0,0,.6);box-shadow:0 0 0 1px rgba(232,194,106,.3)}
-.psgev .pebar i{display:block;height:100%;background:linear-gradient(90deg,#a0261c,#e8c26a);transition:width .1s linear}
-.psgev .pek{margin:0;font-family:Georgia,serif;font-style:italic;font-size:13px;letter-spacing:.2em;text-transform:lowercase;color:#c8b894;text-shadow:0 0 8px #000}
-.psgev .pef{display:flex;gap:10px;padding:0 10px;max-width:520px}
-.psgev .pef>div{flex:1;padding:10px 10px 8px;background:rgba(6,4,8,.72);box-shadow:inset 0 0 0 1px rgba(220,210,184,.22);border-radius:4px;transition:opacity .2s}
-.psgev .pef>div.no{opacity:.25}
-.psgev .pef b{display:block;font-family:"Jacquard",Georgia,serif;font-weight:400;font-size:30px;letter-spacing:.05em;color:#8a7e6a}
-.psgev .pef b .ok{color:#ffe7a8;text-shadow:0 0 10px rgba(255,200,110,.7)}
-.psgev .pef em{display:block;margin-top:5px;font-style:normal;font-size:11px;letter-spacing:.08em;color:#e6bf62}
-.psgev .pef small{display:block;margin-top:4px;font-family:Georgia,serif;font-style:italic;font-size:12px;line-height:1.35;color:#b8ac94}
-#psgghost{background:rgba(168,200,255,.55);box-shadow:0 0 6px rgba(168,200,255,.7)}
-.psgres .psgnote{font-family:Georgia,serif;font-style:italic;color:#ddd2b8;line-height:1.5;margin:8px 0 0}
 .bdoor .bdl{display:grid;gap:8px;margin:12px 0}
 .bdoor h2{margin:2px 0 4px}
-.psgpace{position:absolute;right:12px;top:8px;text-align:right;pointer-events:none;opacity:0;transition:opacity .4s;font-family:Georgia,serif;text-shadow:0 0 6px #000,0 1px 0 #000}
-.psgpace.on{opacity:1}
-.psgpace b{font-size:26px;font-weight:400;color:#efe4c8;letter-spacing:.02em}
-.psgpace span{font-size:11px;color:#a89a80;margin-left:3px;letter-spacing:.12em}
-.psgpace i{display:block;font-size:11px;color:#d0705e;letter-spacing:.08em}
-.psgpace.slow b{color:#ff8070}
-#psg.res .psgsub,#psg.res .psgpace{opacity:0;transition:opacity .4s}
 </style>
 </body>
 </html>
