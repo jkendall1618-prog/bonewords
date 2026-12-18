@@ -2780,11 +2780,11 @@ function shrArt(g,ev,top,t){const B='#0d0a12';
 const WNV='p24kb';if(!(META.runs||[]).length)META.wn=WNV;
 function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='Patch notes for this update first, then where to find everything.';
  $('#mbody').innerHTML='<h3 class="wnh">This update · 18 December</h3><div class="deeds">'+[
- ['New: Knucklebones','Between acts, after each keeper falls, the monk casts nine bone tiles. Make one word from them, with no clock. Length, syllables, obscure words, words of the land you just left and palindromes all score, and the score picks your reward: gold, a heart, a blessing, two blessings or a relic. One tile is cracked: it doubles the score but brings a curse. After each cast you see the monk\'s word and the longest words you missed.'],
+ ['New: Knucklebones','Between acts, after each keeper falls, the monk casts nine bone tiles. Make one word from them, with no clock. Length, syllables, obscure words, words of the land you just left and palindromes all score, and the score picks your reward: gold, a heart, a blessing, two blessings or a relic. One tile is cracked: it multiplies the score by 1.5 but brings the curse shown beside it. After each cast you see the monk\'s word and the longest words you missed.'],
  ['Gone: the Passage','The chase between acts and the Benediction before dawn are gone, and with them the Chronicle\'s Passages pages, the Outrunner deed and the Strict scribe omen.']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('')+'</div><h3 class="wnh">Where to find it all</h3><div class="deeds">'+[
  ['A new gate','Five places along the bottom: the Ossuary, the Crypt, the Gate, the Chronicle and the Guide. Prepare a run with the four seals under your hero, and choose the road or Endless above the Enter button.'],
  ['Familiars','Every Pact brings a familiar. It starts as a raven that strikes now and then. At the Pact\'s first mastery stage it becomes the Pact\'s own creature, and at the third it blazes and acts faster.'],
- ['Knucklebones','After each keeper falls, the monk casts nine bone tiles. Make one word from them, and take as long as you like. Longer words, more syllables, obscure words, words of the land you just left and palindromes all score higher, and the score decides your reward, up to a relic. One tile is cracked: using it doubles the score but brings a curse. Once a crossing you can pay 15 gold for new bones.'],
+ ['Knucklebones','After each keeper falls, the monk casts nine bone tiles. Make one word from them, and take as long as you like. Longer words, more syllables, obscure words, words of the land you just left and palindromes all score higher, and the score decides your reward, up to a relic. One tile is cracked: using it multiplies the score by 1.5 but brings the curse shown beside it. Once a crossing you can pay 15 gold for new bones.'],
  ['Vows','Before a battle you may swear a vow: no damage, few typos, a quick win, no special attack, or an unbroken combo. Each vow kept is a mark. When the act\'s boss falls, every mark pays 25 gold and 10 souls, and 3 marks earn an extra blessing.'],
  ['Pacts','Before a run, tap the square beside your hero to swear a Pact. Each one changes the rules and the words. Play it its way to fill its mastery meter: three stages unlock during the run.'],
  ['Mastery','Every run raises that hero’s mastery, more for a higher score, up to level 10. Tap the bar under the hero\'s name.'],
@@ -2895,7 +2895,7 @@ renderHelp=function(){$('#mh').textContent='How to play';$('#msub').innerHTML='H
  ['Your hero','Words of 7+ letters cleave the nearest foe too. Clean words build your combo, and kills charge your special attack: tap its button or press Enter. Each hero has three aspects that change how they fight.'],
  ['Blessings','After each battle, choose a blessing. Its colour is its family: Ward, Wrath, Spirit, Coin or Rhythm. The diamonds on a card count how many of that family you hold. Gather 3 for a bonus and 5 for a bigger one. A card with a gold medallion completes a synergy with the blessing shown.'],
  ['The road','Each act is a road to its boss. Battles give gold and a blessing; elites give two and a relic. Campfires heal, sharpen or forge. Shrines are gambles. The Bone Merchant sells blessings for gold. The Bloodletter takes hearts for rites that bend the rules of the run. Every third blessing choice offers a curse: a bargain, not just a punishment.'],
- ['Knucklebones','After each keeper falls, make one word from nine bone tiles. There is no clock. Longer, obscure and on-theme words score more, palindromes triple, and the cracked tile doubles the score but brings a curse. The score picks your reward, up to a relic.'],
+ ['Knucklebones','After each keeper falls, make one word from nine bone tiles. There is no clock. Longer, obscure and on-theme words score more, palindromes triple, and the cracked tile multiplies the score by 1.5 but brings the curse shown. The score picks your reward, up to a relic.'],
  ['Foes','Every act brings its own dead, from carrion crows in the graveyard to cinder fiends in hell. Read the Bestiary: slay 10 of a kind to learn its ways, and 25 for its lore. Bosses come in a new order every run, and the Bone King waits at the end.'],
  ['Before a run','Pick a hero and an aspect, a keepsake (top left of the hero), a grimoire (the tomes left of the title) and any omens (the raven on the right). Harder grimoires and omens pay more souls. Dusk pays 0.6× souls, Witching hour 1.6×.'],
  ['Between runs','Souls buy heroes, aspects, talents, offerings, relic ranks and keepsake ranks in the Ossuary. Every run raises that hero’s mastery, more for a higher score. Contracts (the top line) give three goals at a time, a new one each day. Deeds pay souls, and gold deeds earn titles.'],
@@ -4572,7 +4572,7 @@ function kbFits(w,cnt){const c={};for(const ch of w){c[ch]=(c[ch]||0)+1;if(c[ch]
 // the land's own words: its themed list and the seed words of each grimoire (the hidden word may come from the wider lists)
 function kbTheme(act){const a=GR_AREAS[Math.min(4,act)],s=new Set(),wide=new Set();for(const g of Object.values(GRW))if(g[a]){const[ws,sn]=g[a].split('|'),w=ws.split(' ');w.forEach((x,i)=>{wide.add(x);if(i<+sn)s.add(x)})}if(LEX[a])for(const w of String(LEX[a]).split(/\s+/))s.add(w);s.wide=wide;return s}
 const KB_LEN={3:2,4:4,5:6,6:9,7:12,8:16,9:20};
-const KB_TIERS=[{at:0,n:'A few coins'},{at:8,n:'A heart, or a charge'},{at:14,n:'A blessing'},{at:22,n:'Two blessings'},{at:32,n:'A relic'}];
+const KB_TIERS=[{at:0,n:'A few coins'},{at:10,n:'A heart, or a charge'},{at:18,n:'A blessing'},{at:28,n:'Two blessings'},{at:40,n:'A relic'}];
 function kbTier(s){let t=0;KB_TIERS.forEach((x,i)=>{if(s>=x.at)t=i});return t}
 let KB=null;
 function kbOn(){return!!KB}
@@ -4580,7 +4580,7 @@ function kbDeal(){const D=kbDict(),th=KB.theme,pick=a=>a[Math.random()*a.length|
  let pool=[...th].filter(w=>w.length===9&&D.has(w));if(pool.length<6)pool=pool.concat([...th.wide].filter(w=>w.length===9&&D.has(w)));if(pool.length<3)pool=pool.concat([...D.keys()].filter(w=>w.length===9&&D.get(w)<2));
  let best=null,bn=-1;for(let k=0;k<8;k++){const h=pick(pool),cnt=kbCount(h);let n=0,long=0;for(const w of D.keys())if(w.length<9&&kbFits(w,cnt)){n++;if(w.length>=7)long++}const sc=Math.min(n,60)+long*4;if(sc>bn){bn=sc;best=h}if(n>=40&&long>=2)break}
  const t=[...best];for(let i=t.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[t[i],t[j]]=[t[j],t[i]]}
- KB.hidden=best;KB.tiles=t.map((c,i)=>({c,i}));KB.crack=Math.random()*9|0;KB.used=[];KB.res=null;KB.msg=''}
+ KB.hidden=best;KB.tiles=t.map((c,i)=>({c,i}));KB.crack=Math.random()*9|0;KB.used=[];KB.res=null;KB.msg='';{const cs=CURSES.filter(c=>c.id!=='pact'&&!/blessings now/.test(c.d)&&(!c.ok||c.ok()));KB.curse=cs.length?cs[Math.random()*cs.length|0]:null}}
 function kbWord(){return KB.used.map(i=>KB.tiles[i].c).join('')}
 function kbScore(w){const D=kbDict();if(w.length<3)return{ok:false,why:w.length?'Three letters at least.':''};if(!D.has(w))return{ok:false,why:'The monk does not know that word.'};
  const L=[],syl=kbSyl(w),r=D.get(w),cr=KB.used.includes(KB.crack);let s=KB_LEN[w.length]||0;L.push([w.length+' letters',s]);
@@ -4589,13 +4589,13 @@ function kbScore(w){const D=kbDict();if(w.length<3)return{ok:false,why:w.length?
  if(w.length===9){L.push(['every tile',10]);s+=10}
  let m=1;if(KB.theme.has(w)){L.push(['a word of '+GR_AREAS[Math.min(4,KB.act)],'×1.5']);m*=1.5}
  if(w===[...w].reverse().join('')){L.push(['palindrome','×3']);m*=3}
- if(cr){L.push(['the cracked tile','×2']);m*=2}
+ if(cr){L.push(['the cracked tile','×1.5']);m*=1.5}
  s=Math.round(s*m);return{ok:true,s,L,cr,t:kbTier(s)}}
 function startKB(act,done){pause4();KB={act,cb:done,theme:kbTheme(act),rr:false};kbDeal();kbRender();show('#kbn');sfx('rattle')}
 function kbRender(){const w=kbWord(),sc=KB.res?KB.res:kbScore(w),card=$('#kbn .kbc');
  if(KB.res){const R=KB.res;card.innerHTML=`<p class="kick">Knucklebones</p><h2 class="kbw">${R.w}</h2><div class="kbl">${R.L.map(l=>`<div><span>${l[0]}</span><b>${typeof l[1]==='number'?'+'+l[1]:l[1]}</b></div>`).join('')}<div class="kbsum"><span>Score</span><b>${R.s}</b></div></div><p class="kbrw">${KB_TIERS[R.t].n}</p>${R.note?`<p class="small kbn2">${R.note}</p>`:''}${R.miss?`<p class="small kbmiss">Longest you missed: <b>${R.miss.join('</b>, <b>')}</b></p>`:R.w!==KB.hidden?'<p class="small kbmiss">Nothing longer hid in the bones but the monk\'s word.</p>':''}${R.best?'<p class="kbnew">Your best word yet.</p>':''}${R.cl?`<p class="kbcurse"><b>${R.cl.n}.</b> ${R.cl.d}</p>`:''}<button class="big" data-kb="take">${R.t>=2?'Choose':'Walk on'}</button>`;return}
  const cnt=KB.used.length,full=new Set(KB.used);
- card.innerHTML=`<p class="kick">Knucklebones</p><h2>The monk casts the bones</h2><p class="small kbi">Make one word from the tiles. There is no hurry. One tile is cracked: it doubles the score, and brings a curse.</p>
+ card.innerHTML=`<p class="kick">Knucklebones</p><h2>The monk casts the bones</h2><p class="small kbi">Make one word from the tiles. There is no hurry.</p>${KB.curse?`<p class="kbcrk">The cracked tile: ×1.5 score, but <b>${KB.curse.n}</b>: ${KB.curse.d}</p>`:''}
  <div class="kbtiles">${KB.tiles.map((t,k)=>`<button class="kbt${t.i===KB.crack?' crk':''}${full.has(t.i)?' used':''}" data-kt="${t.i}">${t.c}</button>`).join('')}</div>
  <div class="kbword${KB.shake?' bad':''}">${w?[...w].map((c,k)=>`<span${KB.used[k]===KB.crack?' class="crk"':''}>${c}</span>`).join(''):'<i>tap the tiles, or type</i>'}</div>
  <div class="kbprev">${sc.ok?`<b>${sc.s}</b> · ${sc.L.map(l=>l[0]).join(' · ')}`:`<i>${sc.why||'&nbsp;'}</i>`}</div>
@@ -4608,7 +4608,7 @@ function kbTap(i){if(!KB||KB.res)return;const k=KB.used.indexOf(i);if(k>=0)KB.us
 function kbBack(){if(!KB||KB.res||!KB.used.length)return;KB.used.pop();kbRender()}
 function kbCast(){if(!KB||KB.res)return;const w=kbWord(),sc=kbScore(w);if(!sc.ok){KB.shake=true;sfx('deny');kbRender();return}
  const R={...sc,w};META.kb=META.kb||{n:0,best:null};META.kb.n++;if(!META.kb.best||sc.s>META.kb.best.s){if(META.kb.best)R.best=1;META.kb.best={w,s:sc.s}}saveMeta();
- if(sc.cr){const cs=CURSES.filter(c=>c.id!=='pact'&&(!c.ok||c.ok())),c=cs.length?cs[Math.random()*cs.length|0]:null;if(c){c.f();G.curses=(G.curses||0)+1;if(G.curses>=3)deed('cursed');R.cl=c}setTimeout(()=>sfx('curse'),350)}
+ if(sc.cr){const c=KB.curse;if(c){c.f();G.curses=(G.curses||0)+1;if(G.curses>=3)deed('cursed');R.cl=c}setTimeout(()=>sfx('curse'),350)}
  if(R.t===0){const g=10+sc.s*2;gainGold(g,true);R.note=`+${g} gold.`;sfx('coins')}
  else if(R.t===1){if(G.hearts<G.max&&!G.greed){G.hearts++;R.note='A heart restored.';sfx('heal')}else if(G.smites<G.smiteCap){G.smites++;R.note='A special attack charge.';sfx('ready')}else{gainGold(40,true);R.note='You are whole, so: +40 gold.';sfx('coins')}}
  else sfx(R.t===4?'relic':'clear');
@@ -5165,12 +5165,13 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 .kbrw{font-family:"Jacquard",Georgia,serif;font-size:28px;color:#e6bf62;margin:6px 0 4px}
 .kbn2{margin:4px 0}
 .wnh{margin:4px 0 8px;font-size:15px;color:#e6bf62}
+.kbcrk{margin:-4px 0 12px;font-size:13px;line-height:1.4;color:#d9a094}.kbcrk b{color:#e8857a}
 .kbnew{color:#c9aef0;font-size:13px;margin:6px 0 0}
 .kbmiss{margin:4px 0;color:#a89a80}.kbmiss b,.kbn2 b{color:#efe4c8;text-transform:uppercase;letter-spacing:.06em}
 .kbcurse{color:#e8857a;margin:8px 0 0;font-size:14px}
 #mbody .kbrec{margin:0 0 14px;padding:10px 12px;border-radius:4px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(220,210,184,.15)}#mbody .kbrec b{display:block;color:#e6bf62;font-weight:600}#mbody .kbrec span{font-size:13px;color:#cfc4a8}
 @media (max-width:360px){.kbtiles{gap:3px}.kbbtn button{font-size:12px!important}}
-@media (max-height:620px){#kbn .kbi{display:none}#kbn h2{font-size:22px;margin:0 0 6px}.kbladder div:not(.on){display:none}.kbladder{margin:0 0 8px}.kbword{min-height:34px;font-size:24px}.kbprev{margin:0 0 6px}.kbl div{padding:2px}.kbw{font-size:32px!important}#kbn .card{padding-top:12px;padding-bottom:12px}}
+@media (max-height:620px){#kbn .kbi{display:none}.kbcrk{font-size:12px;margin:0 0 8px}#kbn h2{font-size:22px;margin:0 0 6px}.kbladder div:not(.on){display:none}.kbladder{margin:0 0 8px}.kbword{min-height:34px;font-size:24px}.kbprev{margin:0 0 6px}.kbl div{padding:2px}.kbw{font-size:32px!important}#kbn .card{padding-top:12px;padding-bottom:12px}}
 .bdoor .bdl{display:grid;gap:8px;margin:12px 0}
 .bdoor h2{margin:2px 0 4px}
 </style>
