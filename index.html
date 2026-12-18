@@ -2777,9 +2777,11 @@ function shrArt(g,ev,top,t){const B='#0d0a12';
   h=h.replace('<button class="tcard','<button class="tcard syc').replace('<i class="sy"></i>',pu?`<i class="syl" title="${sy.n}: with ${pu.n}, ${sy.d}"><img alt="" src="${icUrl(pu.ic||UPIC[pid]||'smite')}"></i>`:'')}return h}}
 
 // ---- What's new: shown once to returning players after this update ----
-const WNV='p23e';if(!(META.runs||[]).length)META.wn=WNV;
-function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='Bonesword has grown. Here is where to find it all.';
- $('#mbody').innerHTML='<div class="deeds">'+[
+const WNV='p24kb';if(!(META.runs||[]).length)META.wn=WNV;
+function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='Patch notes for this update first, then where to find everything.';
+ $('#mbody').innerHTML='<h3 class="wnh">This update · 18 December</h3><div class="deeds">'+[
+ ['New: Knucklebones','Between acts, after each keeper falls, the monk casts nine bone tiles. Make one word from them, with no clock. Length, syllables, obscure words, words of the land you just left and palindromes all score, and the score picks your reward: gold, a heart, a blessing, two blessings or a relic. One tile is cracked: it doubles the score but brings a curse. After each cast you see the monk\'s word and the longest words you missed.'],
+ ['Gone: the Passage','The chase between acts and the Benediction before dawn are gone, and with them the Chronicle\'s Passages pages, the Outrunner deed and the Strict scribe omen.']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('')+'</div><h3 class="wnh">Where to find it all</h3><div class="deeds">'+[
  ['A new gate','Five places along the bottom: the Ossuary, the Crypt, the Gate, the Chronicle and the Guide. Prepare a run with the four seals under your hero, and choose the road or Endless above the Enter button.'],
  ['Familiars','Every Pact brings a familiar. It starts as a raven that strikes now and then. At the Pact\'s first mastery stage it becomes the Pact\'s own creature, and at the third it blazes and acts faster.'],
  ['Knucklebones','After each keeper falls, the monk casts nine bone tiles. Make one word from them, and take as long as you like. Longer words, more syllables, obscure words, words of the land you just left and palindromes all score higher, and the score decides your reward, up to a relic. One tile is cracked: using it doubles the score but brings a curse. Once a crossing you can pay 15 gold for new bones.'],
@@ -2893,6 +2895,7 @@ renderHelp=function(){$('#mh').textContent='How to play';$('#msub').innerHTML='H
  ['Your hero','Words of 7+ letters cleave the nearest foe too. Clean words build your combo, and kills charge your special attack: tap its button or press Enter. Each hero has three aspects that change how they fight.'],
  ['Blessings','After each battle, choose a blessing. Its colour is its family: Ward, Wrath, Spirit, Coin or Rhythm. The diamonds on a card count how many of that family you hold. Gather 3 for a bonus and 5 for a bigger one. A card with a gold medallion completes a synergy with the blessing shown.'],
  ['The road','Each act is a road to its boss. Battles give gold and a blessing; elites give two and a relic. Campfires heal, sharpen or forge. Shrines are gambles. The Bone Merchant sells blessings for gold. The Bloodletter takes hearts for rites that bend the rules of the run. Every third blessing choice offers a curse: a bargain, not just a punishment.'],
+ ['Knucklebones','After each keeper falls, make one word from nine bone tiles. There is no clock. Longer, obscure and on-theme words score more, palindromes triple, and the cracked tile doubles the score but brings a curse. The score picks your reward, up to a relic.'],
  ['Foes','Every act brings its own dead, from carrion crows in the graveyard to cinder fiends in hell. Read the Bestiary: slay 10 of a kind to learn its ways, and 25 for its lore. Bosses come in a new order every run, and the Bone King waits at the end.'],
  ['Before a run','Pick a hero and an aspect, a keepsake (top left of the hero), a grimoire (the tomes left of the title) and any omens (the raven on the right). Harder grimoires and omens pay more souls. Dusk pays 0.6× souls, Witching hour 1.6×.'],
  ['Between runs','Souls buy heroes, aspects, talents, offerings, relic ranks and keepsake ranks in the Ossuary. Every run raises that hero’s mastery, more for a higher score. Contracts (the top line) give three goals at a time, a new one each day. Deeds pay souls, and gold deeds earn titles.'],
@@ -5161,6 +5164,7 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 .kbl .kbsum{border:0;padding-top:8px;font-size:16px;color:#efe4c8}
 .kbrw{font-family:"Jacquard",Georgia,serif;font-size:28px;color:#e6bf62;margin:6px 0 4px}
 .kbn2{margin:4px 0}
+.wnh{margin:4px 0 8px;font-size:15px;color:#e6bf62}
 .kbnew{color:#c9aef0;font-size:13px;margin:6px 0 0}
 .kbmiss{margin:4px 0;color:#a89a80}.kbmiss b,.kbn2 b{color:#efe4c8;text-transform:uppercase;letter-spacing:.06em}
 .kbcurse{color:#e8857a;margin:8px 0 0;font-size:14px}
