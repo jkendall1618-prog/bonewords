@@ -1609,8 +1609,8 @@ function draw(T){if(!W)return;LT.length=0;
  if(G.parry){let fr=1;for(const e of G.enemies)if(e.state==='wind')fr=Math.min(fr,1-e.wt/e.wind);label({o:G.parry,pad:8,word:G.parry.word,typed:G.parry.typed,x:kx,y:ktop-6,fs:Math.max(17,Math.min(23,PX*3)),bg:'#4a0f16',bd:G.cands.includes(G.parry)?'#d6a95a':'#ff5b5b',fg:'#ffe1e1',after:r=>{cx.fillStyle='#ff5b5b';cx.fillRect(r.x+3,r.y+r.h+3,(r.w-6)*Math.max(0,fr),3)}},placed)}
  for(const g of G.enemies)if(g.type==='guard'&&!g.dead&&g.wards&&g.wards.length){const a=ectr(g);for(const o of g.wards){if(o.dead)continue;const b=ectr(o),fl=Math.max(g.wf||0,o.wf||0)*2;cx.globalCompositeOperation='lighter';gLine(a.x,a.y,b.x,b.y,`rgba(110,160,230,${.14+fl*.3})`,3);gLine(a.x,a.y,b.x,b.y,`rgba(190,220,255,${.6+fl*.4})`,1,4,Math.floor(T*8));cx.globalCompositeOperation='source-over'}}
  labels.sort((a,b)=>(G.cands.includes(b.e)-G.cands.includes(a.e))||a.z-b.z);
- for(const L of labels){const e=L.e,lk=G.cands.includes(e),sp=G.syn.spirit,hide=!hasR('r_lantern')&&(e.type==='ghost'&&!sp&&(e.seen%3)>Math.min(2.6,1.1*G.ghostMul))||(false)||(G.weather==='fog'&&!sp&&e.z>.55)||(G.cFog&&e.z>.6),
-  dr=e.type==='drowned'&&e.z>.5&&!hasR('r_lantern'),mim=e.type==='mimic'&&e.z>.45&&!hasR('r_lantern'),gw=e.type==='guard'&&e.wards&&e.wards.some(o=>!o.dead),r=label({o:e,after:e.boss?(r=>{for(let i=0;i<e.maxhp;i++){cx.fillStyle=i<e.hp?BOSSC[e.kind]:'#2a2622';cx.fillRect(r.x+4+i*10,r.y+r.h+3,7,4)}}):(e.ward||gw)?(r=>wardBadge(r,e,gw)):null,word:G.screamT>0&&!e.boss?scram(e):hide?mask(e,'·'):dr?mask(e,'~'):mim?scram(e):e.word,typed:e.typed,x:L.x,y:L.y,fs:Math.round(14+6*Math.min(1,L.s*1.15)),a:Math.max(.6,L.a)*(e.ward?.75:1)*(G.weather==='rain'&&e.z>.6?.75:1),bg:e.boss?'#1c1410':e.mark?'rgba(72,6,8,.95)':e.gild?'rgba(58,42,8,.95)':e.scr>0?'rgba(110,40,10,.95)':'rgba(10,8,7,.93)',bd:lk?'#d6a95a':e.mark?'#ff3a3a':e.gild?'#f2c55c':e.pois>0?'#9adf5a':e.hex?'#b088ff':e.boss?BOSSC[e.kind]:e.ward?(e.wf>0?'#d8ecff':'#7fa6d8'):gw?`rgba(150,200,255,${.6+.4*Math.sin(T*6)})`:e.type==='ghost'?'rgba(168,239,228,.45)':(e.type==='armor'||e.type==='guard')&&e.wi===0?'#9aa0b8':e.type==='bomber'?'#ff8a3c':e.type==='necro'?'#86ff95':e.type==='drowned'?'#5fa080':e.type==='mimic'?'#d4a238':e.type==='choir'?(e.sing>0?'#fff3c8':'rgba(255,233,168,.5)'):e.type==='imp'?'#ff5b3c':FOEC[e.type]||'rgba(239,228,196,.28)',fg:e.ward?'#b4c8e4':e.type==='ghost'?'#c4fff4':'#fff6e2'},placed);
+ for(const L of labels){const e=L.e,lk=G.cands.includes(e),sp=G.syn.spirit,hide=!(hasR('r_lantern')||G.luxT>0)&&(e.type==='ghost'&&!sp&&(e.seen%3)>Math.min(2.6,1.1*G.ghostMul))||(false)||(!(G.luxT>0)&&((G.weather==='fog'&&!sp&&e.z>.55)||(G.cFog&&e.z>.6))),
+  dr=e.type==='drowned'&&e.z>.5&&!hasR('r_lantern')&&!(G.luxT>0),mim=e.type==='mimic'&&e.z>.45&&!hasR('r_lantern')&&!(G.luxT>0),gw=e.type==='guard'&&e.wards&&e.wards.some(o=>!o.dead),r=label({o:e,after:e.boss?(r=>{for(let i=0;i<e.maxhp;i++){cx.fillStyle=i<e.hp?BOSSC[e.kind]:'#2a2622';cx.fillRect(r.x+4+i*10,r.y+r.h+3,7,4)}}):(e.ward||gw)?(r=>wardBadge(r,e,gw)):null,word:G.screamT>0&&!e.boss?scram(e):hide?mask(e,'·'):dr?mask(e,'~'):mim?scram(e):e.word,typed:e.typed,x:L.x,y:L.y,fs:Math.round(14+6*Math.min(1,L.s*1.15)),a:Math.max(.6,L.a)*(e.ward?.75:1)*(G.weather==='rain'&&e.z>.6?.75:1),bg:e.boss?'#1c1410':e.mark?'rgba(72,6,8,.95)':e.gild?'rgba(58,42,8,.95)':e.scr>0?'rgba(110,40,10,.95)':'rgba(10,8,7,.93)',bd:lk?'#d6a95a':e.mark?'#ff3a3a':e.gild?'#f2c55c':e.pois>0?'#9adf5a':e.hex?'#b088ff':e.boss?BOSSC[e.kind]:e.ward?(e.wf>0?'#d8ecff':'#7fa6d8'):gw?`rgba(150,200,255,${.6+.4*Math.sin(T*6)})`:e.type==='ghost'?'rgba(168,239,228,.45)':(e.type==='armor'||e.type==='guard')&&e.wi===0?'#9aa0b8':e.type==='bomber'?'#ff8a3c':e.type==='necro'?'#86ff95':e.type==='drowned'?'#5fa080':e.type==='mimic'?'#d4a238':e.type==='choir'?(e.sing>0?'#fff3c8':'rgba(255,233,168,.5)'):e.type==='imp'?'#ff5b3c':FOEC[e.type]||'rgba(239,228,196,.28)',fg:e.ward?'#b4c8e4':e.type==='ghost'?'#c4fff4':'#fff6e2'},placed);
   }
  paintLabels();
  function wardBadge(r,e,gw){const s=Math.max(2,Math.round(r.h/9)),x=Math.round(r.x-s*7-3),y=Math.round(r.y+r.h/2-s*4.5),sh=e.wf>0?(Math.random()-.5)*s*2:0,col=gw?'#f2d27a':e.wf>0?'#ffffff':'#9cc4f0';
@@ -2781,6 +2781,7 @@ const WNV='p24kb';if(!(META.runs||[]).length)META.wn=WNV;
 function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='Patch notes for this update first, then where to find everything.';
  $('#mbody').innerHTML='<h3 class="wnh">This update · 18 December</h3><div class="deeds">'+[
  ['New: Knucklebones','Between acts, after each keeper falls, the monk casts nine bone tiles. Make one word from them, with no clock. Length, syllables, obscure words, words of the land you just left and palindromes all score, and the score picks your reward: gold, a heart, a blessing, two blessings or a relic. One tile is cracked: it multiplies the score by 1.5 but brings the curse shown beside it. After each cast you see the monk\'s word and the longest words you missed.'],
+ ['New: spoken spells','Secret Latin words you type in battle. A spell spends special attack charges and fires your special, plus its own effect. You know Lux, Dirge and Sanctus; learn seven more from the Bone Merchant, a forbidden shrine and the monk of the knucklebones. Carry three (Chronicle, Spells). Blessing families, weather, your hero, Pacts, omens and relics all change what they do.'],
  ['Gone: the Passage','The chase between acts and the Benediction before dawn are gone, and with them the Chronicle\'s Passages pages, the Outrunner deed and the Strict scribe omen.']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('')+'</div><h3 class="wnh">Where to find it all</h3><div class="deeds">'+[
  ['A new gate','Five places along the bottom: the Ossuary, the Crypt, the Gate, the Chronicle and the Guide. Prepare a run with the four seals under your hero, and choose the road or Endless above the Enter button.'],
  ['Familiars','Every Pact brings a familiar. It starts as a raven that strikes now and then. At the Pact\'s first mastery stage it becomes the Pact\'s own creature, and at the third it blazes and acts faster.'],
@@ -2895,6 +2896,7 @@ renderHelp=function(){$('#mh').textContent='How to play';$('#msub').innerHTML='H
  ['Your hero','Words of 7+ letters cleave the nearest foe too. Clean words build your combo, and kills charge your special attack: tap its button or press Enter. Each hero has three aspects that change how they fight.'],
  ['Blessings','After each battle, choose a blessing. Its colour is its family: Ward, Wrath, Spirit, Coin or Rhythm. The diamonds on a card count how many of that family you hold. Gather 3 for a bonus and 5 for a bigger one. A card with a gold medallion completes a synergy with the blessing shown.'],
  ['The road','Each act is a road to its boss. Battles give gold and a blessing; elites give two and a relic. Campfires heal, sharpen or forge. Shrines are gambles. The Bone Merchant sells blessings for gold. The Bloodletter takes hearts for rites that bend the rules of the run. Every third blessing choice offers a curse: a bargain, not just a punishment.'],
+ ['Spells','Type a spell you carry, like a foe\'s word, to cast it. It spends special attack charges (shown as dots) and fires your special plus its own effect. A slip partway through costs a charge. Choose what you carry in the Chronicle, under Spells, or by meditating at a campfire.'],
  ['Knucklebones','After each keeper falls, make one word from nine bone tiles. There is no clock. Longer, obscure and on-theme words score more, palindromes triple, and the cracked tile multiplies the score by 1.5 but brings the curse shown. The score picks your reward, up to a relic.'],
  ['Foes','Every act brings its own dead, from carrion crows in the graveyard to cinder fiends in hell. Read the Bestiary: slay 10 of a kind to learn its ways, and 25 for its lore. Bosses come in a new order every run, and the Bone King waits at the end.'],
  ['Before a run','Pick a hero and an aspect, a keepsake (top left of the hero), a grimoire (the tomes left of the title) and any omens (the raven on the right). Harder grimoires and omens pay more souls. Dusk pays 0.6× souls, Witching hour 1.6×.'],
@@ -4615,6 +4617,7 @@ function kbCast(){if(!KB||KB.res)return;const w=kbWord(),sc=kbScore(w);if(!sc.ok
  if(w!==KB.hidden)R.note=(R.note?R.note+' ':'')+`The monk's word was <b>${KB.hidden}</b>.`;
  {const cnt=kbCount(KB.hidden),D=kbDict(),miss=[...D.keys()].filter(x=>x.length>w.length&&x!==KB.hidden&&x.length<9&&D.get(x)===0&&kbFits(x,cnt)).sort((a,b)=>b.length-a.length);
   R.miss=miss.length?miss.filter(x=>x.length===miss[0].length).slice(0,3):null}
+ if(w===KB.hidden&&typeof spUnknown==='function'){const u=spUnknown();if(u.length){const sp=u[Math.random()*u.length|0];spLearn(sp.id);R.note=(R.note?R.note+' ':'')+`You found the monk's word, and he teaches you a spell: <b>${sp.w}</b> (${sp.n}).`}}
  KB.res=R;hud();kbRender()}
 function kbTake(){const R=KB.res,cb=KB.cb;KB=null;show('');
  if(R.t===4){relicOffer(cb,3,'From the bones');return}
@@ -4646,6 +4649,87 @@ document.addEventListener('keydown',e=>{if(!KB||e.ctrlKey||e.metaKey||e.altKey)r
 {const _r=release;release=function(){if(kbOn()){kbBack();return}return _r.apply(this,arguments)}}
 // Records: the best word
 {const _rr=renderRecords;renderRecords=function(){const r=_rr.apply(this,arguments);const K=META.kb;if(K&&K.best)$('#mbody').insertAdjacentHTML('afterbegin',`<div class="kbrec"><b>Knucklebones</b><span>Best word: ${K.best.w}, ${K.best.s} points · ${K.n} cast${K.n>1?'s':''}</span></div>`);return r}}
+// ===== Spoken spells (Dec 18): secret Latin words typed in battle like a foe's word. A spell spends special attack charges and fires your hero's special, plus its own effect, so even the cheapest beats the button. Learned for good; carry three. =====
+const SPELLS=[
+ {id:'lux',w:'lux',n:'Lux',c:1,f:'spirit',d:'Ghost, drowned and mimic words show plainly and fog lifts, for 10 seconds.',fu:'lasts half again as long',wx:['fog','rain'],wd:'lasts twice as long in fog or rain'},
+ {id:'dirge',w:'dirge',n:'Dirge',c:1,f:'rhythm',d:'Time slows for 6 seconds.',fu:'your combo cannot break while time is slowed',wx:['blood'],wd:'half again as long under a blood moon',h:{rogue:'Adds to the slowed time of Shadowstep.'}},
+ {id:'sanctus',w:'sanctus',n:'Sanctus',c:1,f:'ward',d:'Every foe left standing is thrown back and stunned for 2 seconds.',fu:'also blocks the next hit',wx:['thunder'],wd:'stuns twice as long in a thunderstorm, for the lightning'},
+ {id:'vigil',w:'vigil',n:'Vigil',c:1,f:'ward',d:'Your next two parries happen by themselves.',fu:'three parries, not two',h:{berserker:'Rampage already makes you untouchable. A poor pairing.'}},
+ {id:'exorcism',w:'exorcism',n:'Exorcism',c:2,f:'spirit',d:'Every ghost on the field is banished, each adding 2 to your combo. The Banshee loses two words.',fu:'banished ghosts rise as your thralls'},
+ {id:'requiem',w:'requiem',n:'Requiem',c:2,f:'wrath',d:'Every foe with a word of 5 letters or fewer dies, and so do new ones for 4 seconds.',fu:'words of 6 letters die too',h:{necromancer:'Foes it kills rise as your thralls.',plague:'Miasma shortens the words first: words of 7 letters die too.'}},
+ {id:'anathema',w:'anathema',n:'Anathema',c:2,f:'wrath',d:'The boss loses a third of its words. With no boss, the 3 nearest foes die.',fu:'the boss loses half its words',h:{wizard:'Meteor lands on the boss: one more word lost.'}},
+ {id:'benediction',w:'benediction',n:'Benediction',c:3,f:'ward',d:'Restore two hearts. Greed forbids it.',fu:'also blocks the next hit'},
+ {id:'ossifrage',w:'ossifrage',n:'Ossifrage',c:3,f:'spirit',d:'Four bone vultures rise to fight for you.',fu:'six vultures'},
+ {id:'memento',w:'memento mori',n:'Memento mori',c:3,f:'wrath',d:'Your special fires twice more, but you lose a heart.',fu:'no heart is lost'}];
+const SPS=id=>SPELLS.find(s=>s.id===id);
+function spMeta(){if(!META.sp)META.sp={k:['lux','dirge','sanctus'],c:['lux','dirge','sanctus'],n:{}};return META.sp}
+function spUnknown(){return SPELLS.filter(s=>!spMeta().k.includes(s.id))}
+function spLearn(id){const m=spMeta();if(m.k.includes(id))return false;m.k.push(id);if(m.c.length<3)m.c.push(id);if(G&&G.spl&&G.spl.length<3&&!G.spl.includes(id))G.spl.push(id);saveMeta();return true}
+function spCurse(){const cs=CURSES.filter(c=>c.id!=='pact'&&!/blessings now/.test(c.d)&&(!c.ok||c.ok()));if(!cs.length)return null;const c=cs[Math.random()*cs.length|0];c.f();G.curses=(G.curses||0)+1;if(G.curses>=3)deed('cursed');return c}
+// what a spell costs: Pact of the Litany and the bell clapper make it cheaper; under the Silence omen it costs combo; Pact of Gold covers missing charges at 30 gold each
+function spSilent(){return!!G&&G.smiteN>=1e8}
+function spCost(s){let c=s.c;if(G.pact==='litany')c--;if(G.keep==='k_clapper'&&!G.spClap)c--;return Math.max(1,c)}
+function spCan(s){const c=spCost(s);if(spSilent())return G.combo>=c*10;return G.smites+(G.pact==='gold'?Math.floor(G.gold/30):0)>=c}
+function spWx(s){return!!(s.wx&&s.wx.includes(G.weather))}
+// spells sit among the words being listened for, so they resolve like any foe's word
+{const _tg=targets;targets=function(){const t=_tg.apply(this,arguments);if(G&&G.spl&&!G.tut&&!G.over){G.spO=G.spO||{};for(const id of G.spl){const s=SPS(id);if(s&&spCan(s))t.push(G.spO[id]||(G.spO[id]={spell:id,word:s.w,typed:0,z:9,lane:4,type:'skel',vuln:true,pois:9}))}}return t}}
+{const _sb=setBuf;setBuf=function(){const r=_sb.apply(this,arguments);if(G&&G.lock&&G.lock.spell)G.lock=null;return r}}
+{const _he=hitEnemy;hitEnemy=function(e){if(e&&e.spell){spCast(e.spell);return}return _he.apply(this,arguments)}}
+// a slip partway through a spell (and only a spell) costs a charge and the spell fizzles; the ink-stained quill forgives the first slip
+{const _m=missed;missed=function(){if(G&&G.buf&&G.cands.length&&G.cands.every(x=>x.spell)){if(G.keep==='k_quill'&&!G.spQ){G.spQ=1;toast('The quill forgives the slip');return}
+  G.spQ=0;if(spSilent())G.combo=Math.max(0,G.combo-10);else G.smites=Math.max(0,G.smites-1);setBuf('',[]);G.big='Fizzled';G.bigT=.9;sfx('deny')}
+ if(G&&G.spDirge&&G.slowT>0){const cb=G.combo;const r=_m.apply(this,arguments);G.combo=cb;hud();return r}return _m.apply(this,arguments)}}
+function spCast(id){const s=SPS(id);if(!s||!spCan(s))return;const c=spCost(s),fu=fam(s.f)>0,wx=spWx(s);G.spQ=0;if(G.keep==='k_clapper')G.spClap=true;
+ if(spSilent())G.combo-=c*10;else{if(G.pact==='gold'&&G.smites<c){const need=c-G.smites;G.gold-=need*30;G.smites+=need}G.smites-=c-1;doSmite()}
+ try{SPFX[id](fu,wx)}catch(e){}
+ if(fam('coin'))gainGold(10*fam('coin'),true);
+ const m=spMeta();m.n[id]=(m.n[id]||0)+1;saveMeta();
+ G.big=s.n;G.bigT=1.4;G.flash=Math.max(G.flash||0,.15);sfx('cast');hud()}
+const SPFX={
+ lux:(fu,wx)=>{G.luxT=10*(fu?1.5:1)*(wx?2:1)*(hasR('r_lantern')?2:1)},
+ dirge:(fu,wx)=>{G.slowT=Math.max(0,G.slowT||0)+6*(wx?1.5:1);G.spDirge=fu},
+ sanctus:(fu,wx)=>{for(const e of G.enemies)if(!e.dead){if(e.boss){if(e.state==='wind'){e.state='idle';e.it=Math.max(e.it||0,3)}}else{knock(e,true);e.frozen=Math.max(e.frozen||0,2*(wx?2:1))}}G.shake=Math.max(G.shake||0,.3);if(fu)G.hw=true},
+ vigil:fu=>{G.vigil=fu?3:2},
+ exorcism:fu=>{for(const e of G.enemies.slice())if(!e.dead){if(e.boss&&e.kind==='banshee'){for(let k=0;k<2&&e.hp>1;k++)hitEnemy(e)}else if(!e.boss&&(e.type==='ghost'||e.type==='choir')&&!prot(e)){const ln=e.lane,z=e.z;hitEnemy(e,true);if(e.dead){comboUp();comboUp();if(fu)addThrall(ln,z)}}}},
+ requiem:fu=>{G.reqTh=5+(fu?1:0)+(G.hero==='plague'?2:0);G.reqT=4;spReq()},
+ anathema:fu=>{const b=G.enemies.find(e=>e.boss&&!e.dead);if(b){const n=Math.min(Math.ceil(b.maxhp*(fu?.5:1/3))+(G.hero==='wizard'?1:0),b.hp-1);for(let k=0;k<n;k++)if(b.hp>1)hitEnemy(b)}else for(const e of G.enemies.filter(e=>!e.dead&&!e.boss&&!prot(e)).sort((a,b)=>a.z-b.z).slice(0,3))hitEnemy(e,true)},
+ benediction:fu=>{if(!G.greed)G.hearts=Math.min(G.max,G.hearts+2);if(fu)G.hw=true},
+ ossifrage:fu=>{for(let k=0;k<(fu?6:4);k++)addThrall(k*2+(Math.random()*2|0),.1+Math.random()*.2)},
+ memento:fu=>{if(!fu)G.hearts=Math.max(1,G.hearts-1);for(const t of[700,1400])setTimeout(()=>{if(G&&!G.over&&running){G.smites++;doSmite()}},t)}};
+function spReq(){for(const e of G.enemies.slice())if(!e.dead&&!e.boss&&e.word&&e.word.length<=G.reqTh&&!prot(e)&&e.z>.02){const ln=e.lane,z=e.z;hitEnemy(e,true);if(e.dead&&G.hero==='necromancer')addThrall(ln,z)}}
+// timers, Vigil's parries, the clapper's free spell each wave
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!G||G.over)return;if(G.luxT>0)G.luxT-=dt;if(G.reqT>0){G.reqT-=dt;spReq()}
+ if(G.vigil>0&&G.parry){G.parry.vt=(G.parry.vt||0)+dt;if(G.parry.vt>.35){G.vigil--;doParry();toast('Vigil')}}spStrip()}}
+{const _nw=nextWave;nextWave=function(){const r=_nw.apply(this,arguments);if(G){G.spClap=false;G.spQ=0}return r}}
+{const _st=start;start=function(){const r=_st.apply(this,arguments);if(G&&!G.tut&&!G.spl)G.spl=spMeta().c.slice(0,3);return r}}
+{const _h=hud;hud=function(){const r=_h.apply(this,arguments);try{spStrip()}catch(e){}return r}}
+// the spellbook strip, bottom left of the battlefield
+$('#stage').insertAdjacentHTML('beforeend','<div id="spl" hidden></div>');
+function spStrip(){const el=$('#spl');if(!el)return;const on=!!(G&&running&&!G.over&&!G.picking&&!paused&&!G.tut&&G.spl&&G.spl.length);
+ let k='';if(on)k=G.spl.map(id=>{const s=SPS(id),o=G.spO&&G.spO[id],ty=o&&G.cands.includes(o)?o.typed:0;return id+(spCan(s)?1:0)+ty+spCost(s)+(spWx(s)?'w':'')}).join('|')+(spSilent()?'s':'');
+ if(el.hidden===!on&&el.dataset.k===k)return;el.dataset.k=k;el.hidden=!on;if(!on)return;
+ el.innerHTML=G.spl.map(id=>{const s=SPS(id),o=G.spO&&G.spO[id],ty=o&&G.cands.includes(o)?o.typed:0,c=spCost(s);
+  return`<div class="spc${spCan(s)?' on':''}" style="--fc:${BCATC[s.f]}"><b><u>${s.w.slice(0,ty)}</u>${s.w.slice(ty)}</b><i>${spSilent()?c*10+'×':'●'.repeat(c)}</i>${spWx(s)?'<em>☾</em>':''}</div>`}).join('')}
+// the Chronicle's Spells page: what you know, what you carry
+TABS.chr.push(['Spells',()=>renderSpells(),'spells']);
+function renderSpells(){const m=spMeta(),h=META.hero||'knight';$('#mh').textContent='Spells';$('#msub').textContent=`Type a spell in battle to cast it: it fires your special attack, plus its own effect. Carry three: tap a spell to carry it. ${m.k.length} of ${SPELLS.length} known.`;
+ $('#mbody').innerHTML='<div class="spbook">'+SPELLS.map(s=>{const kn=m.k.includes(s.id),ca=m.c.includes(s.id);if(!kn)return`<div class="spb unk"><b>? ? ?</b><span>${'●'.repeat(s.c)} · Not yet learned. The Bone Merchant, a forbidden shrine and the monk of the knucklebones teach spells.</span></div>`;
+  return`<button class="spb${ca?' ca':''}" data-spc="${s.id}" style="--fc:${BCATC[s.f]}"><b>${s.w}</b><i>${'●'.repeat(s.c)}</i>${ca?'<em>Carried</em>':''}<span>${s.d}</span><small>With ${BCATN[s.f]} blessings: ${s.fu}.${s.wd?' Weather: '+s.wd+'.':''}${s.h&&s.h[h]?' '+CLASSES[h].n+': '+s.h[h]:''}${m.n[s.id]?` Cast ${m.n[s.id]} time${m.n[s.id]>1?'s':''}.`:''}</small></button>`}).join('')+'</div>';show('#meta')}
+$('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-spc]');if(!b)return;const m=spMeta(),id=b.dataset.spc,i=m.c.indexOf(id);if(i>=0)m.c.splice(i,1);else{if(m.c.length>=3)m.c.shift();m.c.push(id)}saveMeta();sfx('tap');renderSpells()});
+// the road: the Bone Merchant sells a scroll
+{const _os=openShop;openShop=function(){const r=_os.apply(this,arguments);const u=G&&!G.tut?spUnknown():[];if(u.length){const s=u[Math.random()*u.length|0];G.wares.push({k:'spell',sp:s.id,n:'Scroll of '+s.n,d:`Learn the spell for good: type “${s.w}” (${s.c} charge${s.c>1?'s':''}). ${s.d}`,ic:'seal',p:50+G.map.act*10});renderWares()}return r}}
+{const _wo=wareOk;wareOk=function(w){if(w.k==='spell')return!w.sold&&G.gold>=w.p&&!spMeta().k.includes(w.sp);return _wo.apply(this,arguments)}}
+$('#wares').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;const w=G.wares[+b.dataset.w];if(w&&w.k==='spell'&&w.sold&&!w.got){w.got=1;spLearn(w.sp);toast('You learn '+SPS(w.sp).n);renderWares()}});
+// the campfire: meditate to change the spells you carry
+{const _or=openRest;openRest=function(){const r=_or.apply(this,arguments);if(G&&!G.tut&&spMeta().k.length>3)$('#restn').insertAdjacentHTML('beforeend',`<button class="upc" data-a="meditate"><img alt="" src="${icUrl('seal')}"><div><b>Meditate</b><span>Change the spells you carry.</span></div></button>`);return r}}
+document.body.insertAdjacentHTML('beforeend','<div id="spm" class="ov"><div class="card frame"><p class="kick">Meditate</p><h2>Which words to carry</h2><p class="small">Choose three. They stay chosen for later runs too.</p><div id="spml" class="spbook"></div><button class="big" id="spmgo">Walk on</button></div></div>');
+function spMed(){const m=spMeta();$('#spml').innerHTML=m.k.map(id=>{const s=SPS(id);return`<button class="spb${G.spl.includes(id)?' ca':''}" data-spm="${id}" style="--fc:${BCATC[s.f]}"><b>${s.w}</b><i>${'●'.repeat(s.c)}</i><span>${s.d}</span></button>`}).join('')}
+$('#rest').addEventListener('click',e=>{const b=e.target.closest('[data-a="meditate"]');if(!b||!G||G.scene!=='rest')return;e.stopImmediatePropagation();e.preventDefault();G.scene='med';spMed();show('#spm');sfx('tap')},true);
+$('#spml').addEventListener('click',e=>{const b=e.target.closest('[data-spm]');if(!b||!G)return;const id=b.dataset.spm,i=G.spl.indexOf(id);if(i>=0)G.spl.splice(i,1);else{if(G.spl.length>=3)G.spl.shift();G.spl.push(id)}spMeta().c=G.spl.slice();saveMeta();sfx('tap');spMed()});
+$('#spmgo').addEventListener('click',()=>{if(!G||G.scene!=='med')return;afterNode()});
+// a shrine: the forbidden psalm
+SHR.push({n:'The forbidden psalm',col:'200,80,90',art:0,t:'A psalter is chained to a lectern. One page has been scratched out, and the words still whisper.'});
+EVO.push([{n:'Read the page',d:'Learn a spell the Church forbade, and carry a curse.',ok:()=>spUnknown().length>0,f:()=>{const u=spUnknown(),hi=u.filter(s=>s.c===3),s=(hi.length?hi:u)[Math.random()*(hi.length?hi:u).length|0];spLearn(s.id);const c=spCurse();sfx('curse');return`You learn ${s.n}: type “${s.w}” in battle.${c?' '+c.n+' follows you out: '+c.d:''}`}},{n:'Walk on',d:'Leave it chained.',f:()=>0}]);
 // ===== The bone door (Dec 15): a secret for testing. Tap the title on the menu five times quickly. Choose a keeper; the run starts at that keeper with them on their last word, so you can beat them and see what follows. =====
 {let taps=[];const D=document.createElement('div');D.id='bdoor';D.className='ov';
  D.innerHTML=`<div class="card bdoor"><p class="kick">The bone door</p><h2>Where to?</h2><p class="small">A test run. The keeper waits on their last word. Nothing you win or lose here is kept, but it does replace a saved run.</p><div class="bdl">${['The first keeper','The second keeper','The third keeper','The fourth keeper'].map((n,i)=>`<button class="upc" data-bd="${i}"><div><b>${n}</b><span>Then the knucklebones</span></div></button>`).join('')}<button class="upc" data-bd="4"><div><b>The Bone King</b><span>Then the dawn</span></div></button></div><button class="ghost" data-bd="x">Close</button></div>`;
@@ -5182,6 +5266,23 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 #mbody .kbrec{margin:0 0 14px;padding:10px 12px;border-radius:4px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(220,210,184,.15)}#mbody .kbrec b{display:block;color:#e6bf62;font-weight:600}#mbody .kbrec span{font-size:13px;color:#cfc4a8}
 @media (max-width:360px){.kbtiles{gap:3px}.kbbtn button{font-size:12px!important}}
 @media (max-height:620px){#kbn .kbi{display:none}.kbcrk{font-size:12px;margin:0 0 8px}#kbn h2{font-size:22px;margin:0 0 6px}.kbladder div:not(.on){display:none}.kbladder{margin:0 0 8px}.kbword{min-height:34px;font-size:24px}.kbprev{margin:0 0 6px}.kbl div{padding:2px}.kbw{font-size:32px!important}#kbn .card{padding-top:12px;padding-bottom:12px}}
+/* ===== Spoken spells ===== */
+#spl{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 130px);z-index:4;pointer-events:none}
+.spc{display:flex;align-items:baseline;gap:5px;padding:4px 7px;background:rgba(12,10,9,.82);border:1px solid #3a3128;border-left:3px solid var(--fc,#3a3128);border-radius:2px;font:700 13px "Atkinson Hyperlegible","BW UI",sans-serif;letter-spacing:.04em;color:#5e5648}
+.spc.on{color:#e8dcc0;border-color:#6a5230;box-shadow:0 0 8px rgba(230,191,98,.22)}
+.spc u{text-decoration:none;color:#ffd77a}
+.spc i{font-style:normal;font-size:9px;letter-spacing:1px;color:#e6bf62}
+.spc em{font-style:normal;color:#9fc8ff;font-size:11px}
+.spbook{display:grid;gap:8px;text-align:left}
+.spb{display:block;width:100%;text-align:left;padding:10px 12px;background:#1d1a17;border:1px solid #3a3128;border-left:4px solid var(--fc,#3a3128);border-radius:3px;color:#cfc4a8;cursor:pointer;font:inherit}
+.spb.unk{opacity:.55;cursor:default;border-left-color:#3a3128}
+.spb.ca{background:#262016;box-shadow:inset 0 0 0 1px rgba(230,191,98,.45)}
+.spb b{font-family:"Atkinson Hyperlegible","BW UI",sans-serif;font-size:17px;letter-spacing:.06em;color:#efe4c8}
+.spb i{font-style:normal;color:#e6bf62;margin-left:8px;font-size:11px;letter-spacing:2px}
+.spb em{float:right;font-style:normal;font-size:11px;color:#e6bf62;letter-spacing:.1em;text-transform:uppercase}
+.spb span{display:block;margin-top:4px;font-size:14px}
+.spb small{display:block;margin-top:4px;font-size:12px;color:#9a8e76}
+#spm .card{max-width:460px}#spml{margin:10px 0 12px}
 .bdoor .bdl{display:grid;gap:8px;margin:12px 0}
 .bdoor h2{margin:2px 0 4px}
 </style>
