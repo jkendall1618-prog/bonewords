@@ -4583,7 +4583,7 @@ function kbDeal(){const D=kbDict(),th=KB.theme,pick=a=>a[Math.random()*a.length|
  let best=null,bn=-1;for(let k=0;k<8;k++){const h=pick(pool),cnt=kbCount(h);let n=0,long=0;for(const w of D.keys())if(w.length<9&&kbFits(w,cnt)){n++;if(w.length>=7)long++}const sc=Math.min(n,60)+long*4;if(sc>bn){bn=sc;best=h}if(n>=40&&long>=2)break}
  const t=[...best];for(let i=t.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[t[i],t[j]]=[t[j],t[i]]}
  KB.hidden=best;KB.tiles=t.map((c,i)=>({c,i}));KB.crack=Math.random()*9|0;KB.used=[];KB.res=null;KB.msg='';{const cs=CURSES.filter(c=>c.id!=='pact'&&!/blessings now/.test(c.d)&&(!c.ok||c.ok()));KB.curse=cs.length?cs[Math.random()*cs.length|0]:null}}
-function kbWord(){return KB.used.map(i=>KB.tiles[i].c).join('')}
+function kbWord(){return KB.used.map(i=>KB.tiles.find(t=>t.i===i).c).join('')}
 function kbScore(w){const D=kbDict();if(w.length<3)return{ok:false,why:w.length?'Three letters at least.':''};if(!D.has(w))return{ok:false,why:'The monk does not know that word.'};
  const L=[],syl=kbSyl(w),r=D.get(w),cr=KB.used.includes(KB.crack);let s=KB_LEN[w.length]||0;L.push([w.length+' letters',s]);
  if(syl>1){L.push([syl+' syllables',(syl-1)*2]);s+=(syl-1)*2}
