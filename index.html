@@ -988,9 +988,11 @@ function comboUp(){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);
  if(G.combo>=25)deed('c25');if(G.combo>=50)deed('c50');if(G.combo>=100)deed('c100');prEv('combo',G.combo)}
 function ectr(e){const p=proj(e);return{x:p.x,y:p.y-PX*p.s*FOESZ*(e.type==='bat'||e.type==='bomber'||e.type==='imp'||e.type==='crow'||e.type==='gargoyle'?16:e.type==='cinder'?10:e.boss?({lich:16,banshee:20,dragon:24,giant:30,king:20})[e.kind]:7),s:p.s}}
 // kill gold thins out as the run goes on, so the merchant's prices still mean something late (balance pass, Dec 19)
-function goldAct(n){if(!G||G.endless||!G.map)return n;const v=n*[1,.35,.25,.2,.15][Math.min(4,G.map.act)];return Math.floor(v)+(Math.random()<v%1?1:0)}
+function goldAct(n){if(!G||G.endless||!G.map)return n;const v=n*[.6,.18,.12,.1,.08][Math.min(4,G.map.act)];return Math.floor(v)+(Math.random()<v%1?1:0)}
+// Coin blessings thin out by act too, but less than kill gold, so a Coin build is still the way to get rich
+function coinAct(n){if(!G||G.endless||!G.map)return n;const v=n*[.7,.33,.25,.2,.17][Math.min(4,G.map.act)];return Math.floor(v)+(Math.random()<v%1?1:0)}
 function gainGold(n,quiet){if(tal(1,0)){G.gfr=(G.gfr||0)+n*.25;const x=Math.floor(G.gfr);G.gfr-=x;n+=x}G.gold+=n;if(!quiet&&n>=5)sfx('coins',null,3);if(G.coinS){G.coinAcc+=n;const need=(G.syn.goldrush?25:40)-(G.coinS>1?(G.syn.goldrush?7:10):0);while(G.coinAcc>=need){G.coinAcc-=need;G.coinFx.push({t:0,tg:null,from:null})}}}
-function kill(e){const c=ectr(e);e.dead=true;if(G.syn.reliquary&&!e.boss&&(G.rq=(G.rq||0)+1)>=25){G.rq=0;if(G.hearts<G.max&&!G.greed){G.hearts++;toast('Ossuary: +1 heart')}}if(G.grave&&!e.boss&&!e.minion&&e.lane>=0&&(G.gdk=(G.gdk||0)+1)>=(G.grave>1?4:6)){G.gdk=0;addThrall(e.lane,Math.max(.05,e.z-.05),1)}if(fam('spirit')&&!e.boss&&!e.minion&&e.lane>=0&&(G.spk=(G.spk||0)+1)>=(fam('spirit')>1?5:10)){G.spk=0;addThrall(e.lane,Math.max(.05,e.z-.05),1)}if(!e.boss&&!e.minion){gainGold(goldAct((e.type==='necro'||e.type==='guard'||e.type==='bomber'?3:1)+G.tithe+(hasR('r_gskull')&&Math.random()<.5?1:0)),true);}META.bk=META.bk||{};{const bk=e.boss?e.kind:e.type;META.bk[bk]=(META.bk[bk]||0)+1}onKillSpecial(e);if(e.ld)G.corpses.push({...e.ld,t:0,seed:Math.random()*99});if(G.lock===e)G.lock=null;burst(c.x,c.y,e.type==='ghost'?'#a8efe4':e.type==='bat'?'#8a72b8':e.type==='bomber'?'#ff8a3c':e.type==='necro'?'#86ff95':e.boss?BOSSC[e.kind]:'#e8e1c9',e.boss?30:12,c.s)}
+function kill(e){const c=ectr(e);e.dead=true;if(G.syn.reliquary&&!e.boss&&(G.rq=(G.rq||0)+1)>=25){G.rq=0;if(G.hearts<G.max&&!G.greed){G.hearts++;toast('Ossuary: +1 heart')}}if(G.grave&&!e.boss&&!e.minion&&e.lane>=0&&(G.gdk=(G.gdk||0)+1)>=(G.grave>1?4:6)){G.gdk=0;addThrall(e.lane,Math.max(.05,e.z-.05),1)}if(fam('spirit')&&!e.boss&&!e.minion&&e.lane>=0&&(G.spk=(G.spk||0)+1)>=(fam('spirit')>1?5:10)){G.spk=0;addThrall(e.lane,Math.max(.05,e.z-.05),1)}if(!e.boss&&!e.minion){gainGold(goldAct((e.type==='necro'||e.type==='guard'||e.type==='bomber'?3:1)+(hasR('r_gskull')&&Math.random()<.5?1:0))+coinAct(G.tithe),true);}META.bk=META.bk||{};{const bk=e.boss?e.kind:e.type;META.bk[bk]=(META.bk[bk]||0)+1}onKillSpecial(e);if(e.ld)G.corpses.push({...e.ld,t:0,seed:Math.random()*99});if(G.lock===e)G.lock=null;burst(c.x,c.y,e.type==='ghost'?'#a8efe4':e.type==='bat'?'#8a72b8':e.type==='bomber'?'#ff8a3c':e.type==='necro'?'#86ff95':e.boss?BOSSC[e.kind]:'#e8e1c9',e.boss?30:12,c.s)}
 // Anything that isn't you typing leaves alone the foes whose word you're partway through, so a combo is never stolen.
 function prot(e){return!!G.buf&&G.cands.includes(e)}
 function hitEnemy(e,splash){if(splash&&prot(e))return;const c=ectr(e);if(splash&&e.of&&!e.dead&&(e.jar||e.plateOf||e.hushOf)){burst(c.x,c.y,'#e8e1c9',6,c.s);return}if(splash&&e.boss&&!e.dead&&!G.bossFinish){if(e.state==='wind'){e.state='idle';e.it=Math.max(e.it||0,2.2);e.p2=false}e.z=Math.min(1,e.z+.05);e.stag=.35;burst(c.x,c.y,'#e8e1c9',10,c.s);sfx('clank');if(!G.stagT||G.t-G.stagT>4){G.stagT=G.t;toast(BOSSS[e.kind]+' staggers')}return}G.slashes.push({x:c.x,y:c.y,s:c.s,t:.22,h:splash?'splash':G.hero});
@@ -1008,7 +1010,7 @@ function hitEnemy(e,splash){if(splash&&prot(e))return;const c=ectr(e);if(splash&
    if(G.chain&&Math.random()<[0,.25,.4,.55][Math.min(3,G.chain)]){const o=near(1)[0];if(o){if(G.syn.firestorm)G.fires.push({lane:o.lane,z:o.z,z0:o.z});zap(o,'#9fe0ff');G.bolts[G.bolts.length-1].life=.35;snd(1400,.08,'square',.03);snd(2200,.05,'sawtooth',.025);G.shake=Math.max(G.shake,.08)}}
    if(G.blust&&G.combo>=(G.syn.berserker?9:19))for(let k=0;k<G.blust;k++){const al=G.enemies.filter(o=>!o.dead&&!o.boss&&o!==e&&!prot(o));if(al.length)zap(al[Math.random()*al.length|0],'#ff4d4d')}
    G.wc=(G.wc||0)+1;heroKill(e,c,near,zap);
-   if(e.gild){gainGold(G.gild>1?8:5);burst(c.x,c.y,'#f2c55c',16,c.s);sfx('coins',null,3)}
+   if(e.gild){gainGold(coinAct(G.gild>1?8:5));burst(c.x,c.y,'#f2c55c',16,c.s);sfx('coins',null,3)}
    if(e.mark&&e.lane>=0){let n=0;for(const o of G.enemies)if(!o.dead&&!o.boss&&!prot(o)&&o!==e&&o.lane===e.lane){zap(o,'#ff3a3a');n++}G.flash=Math.max(G.flash,.12);snd(70,.4,'sawtooth',.05);if(n)toast(`Death's mark: ${n} fall`)}
    if(G.echo&&!G.dirty){const o=G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o!==e&&o.word[0]===e.word[0]).sort((a,b)=>a.z-b.z)[0];if(o){zap(o,'#c8d8ff');snd(1650,.12,'sine',.03)}}
    if(G.rites&&G.hearts===1){const o=near(1)[0];if(o)zap(o,'#e8e1c9')}
@@ -1016,7 +1018,7 @@ function hitEnemy(e,splash){if(splash&&prot(e))return;const c=ectr(e);if(splash&
    if(G.syn.eagle&&e.z>.6)comboUp();
    if(fam('wrath')&&Math.random()<1/6){const o=near(1)[0];if(o)zap(o,'#ff6a4a')}
    if(fam('wrath')>1&&e.lane>=0&&!G.ember)G.fires.push({lane:e.lane,z:e.z,z0:e.z});
-   if(fam('coin')>1&&G.wc%10===0){const o=near(1)[0];if(o){gainGold(5);zap(o,'#f2c55c');sfx('coins',null,3)}}
+   if(fam('coin')>1&&G.wc%10===0){const o=near(1)[0];if(o){gainGold(coinAct(5));zap(o,'#f2c55c');sfx('coins',null,3)}}
    if(fam('rhythm')>1&&G.combo>=20){const o=near(1)[0];if(o)zap(o,'#a888e0')}
    p6dWord(e,zap,near);pactWord(e,zap,near);
    if(G.pierce&&G.wc%(G.syn.headsman?2:4)===0&&e.lane>=0){const o=G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o.lane===e.lane&&o.z>e.z).sort((a,b)=>a.z-b.z)[0];if(o){zap(o,'#e8e1c9');snd(300,.1,'square',.04)}}
@@ -1025,7 +1027,7 @@ function hitEnemy(e,splash){if(splash&&prot(e))return;const c=ectr(e);if(splash&
    if(G.boneward&&G.aegis&&!G.aegisUp&&e.word.length>=(G.syn.ironsaint?7:9)){G.aegisUp=true;toast('Bone ward: Aegis restored');snd(1200,.2,'triangle',.04)}}
   if(G.hero==='wizard'&&e.dead&&e.word.length>=7-G.forge&&e.lane>=0&&G.asp===2){for(const o of G.enemies.filter(o=>!o.dead&&!o.boss&&o!==e&&!prot(o)).sort((a,b)=>Math.abs(a.lane-e.lane)*.2+Math.abs(a.z-e.z)-Math.abs(b.lane-e.lane)*.2-Math.abs(b.z-e.z)).slice(0,2)){o.hex=true;const oc=ectr(o);burst(oc.x,oc.y,'#b088ff',10,oc.s)}snd(330,.3,'sine',.04)}else if(G.hero==='wizard'&&e.dead&&e.word.length>=7-G.forge&&e.lane>=0){G.booms.push({x:c.x,y:c.y,s:c.s,t:0,c:'#b088ff'});for(const o of G.enemies)if(!o.dead&&!o.boss&&o!==e&&Math.abs(o.lane-e.lane)===1&&Math.abs(o.z-e.z)<.15)hitEnemy(o,true)}
   if(G.hero==='archer'&&e.dead&&e.z>.5&&e.lane>=0){const n=G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o.lane===e.lane&&o.z>e.z).sort((a,b)=>a.z-b.z)[0];if(n){G.bolts.push({x:c.x,y:c.y,tg:n,life:.28,col:'#d8f0c0'});hitEnemy(n,true)}}
-  if(G.hero==='rogue'){if(G.wordMiss)G.pstreak=0;else if(++G.pstreak%5===0){if(G.asp===2)gainGold(5);const n=G.enemies.filter(o=>!o.dead&&o!==e&&!o.boss&&!prot(o)).sort((a,b)=>a.z-b.z)[0];if(n){G.bolts.push({x:W/2,y:H*.8,tg:n,life:.28,col:'#e6e8f0'});hitEnemy(n,true);toast('Dagger!')}}G.wordMiss=false}
+  if(G.hero==='rogue'){if(G.wordMiss)G.pstreak=0;else if(++G.pstreak%5===0){if(G.asp===2)gainGold(coinAct(5));const n=G.enemies.filter(o=>!o.dead&&o!==e&&!o.boss&&!prot(o)).sort((a,b)=>a.z-b.z)[0];if(n){G.bolts.push({x:W/2,y:H*.8,tg:n,life:.28,col:'#e6e8f0'});hitEnemy(n,true);toast('Dagger!')}}G.wordMiss=false}
   comboUp();if(G.syn.eagle&&e.z>.6)comboUp();if(G.momentum&&G.t-(G.lastKT??-9)<1)comboUp();G.lastKT=G.t;sfx('kill',G.combo)}
  hud()}
 function explode(e,c){G.booms.push({x:c.x,y:c.y,s:c.s,t:0});G.shake=Math.max(G.shake,.25);sfx('boom');
@@ -1035,7 +1037,7 @@ function doSmite(){if(!G||G.over||paused||G.picking||!running||!G.smites)return;
  if(G.hero==='wizard'){const al=G.enemies.filter(e=>!e.dead);if(!al.length){G.smites++;return}let best=al[0],bn=-1;for(const e of al){const n=al.filter(o=>Math.abs(o.z-e.z)<.2&&(o.boss||e.boss||Math.abs(o.lane-e.lane)<=2)).length;if(n>bn){bn=n;best=e}}
   G.meteor={t:0,z:best.z,lane:best.lane,boss:best.boss};snd(120,1,'sawtooth',.05);hud();return}
  if(G.hero==='rogue'){const ts=G.enemies.filter(e=>!e.dead&&!prot(e)).sort((a,b)=>(a.boss-b.boss)||a.z-b.z).slice(0,3+G.forge);G.blink={t:0,ts:ts.map(e=>({e,c:ectr(e),done:false}))};G.slowT=5;snd(220,1.2,'sine',.06);snd(110,1.4,'sine',.05);toast('Shadowstep');hud();return}
- if(G.hero==='archer'){const vs=G.enemies.filter(e=>!e.dead&&!prot(e)&&(e.z>.45-G.forge*.1||e.boss));G.volley={t:0,pts:vs.map(e=>ectr(e))};snd(900,.3,'square',.03);setTimeout(()=>{if(!G)return;for(const o of vs)if(!o.dead){hitEnemy(o,true);if(G.asp===1)gainGold(3)}G.shake=.25;hud()},420);hud();return}if(G.enemies.filter(e=>!e.dead).length>=8)deed('smite8');G.smiteFx={t:0,pts:G.enemies.filter(e=>!e.dead&&!prot(e)).map(e=>ectr(e))};G.shake=.45;for(const p of G.smiteFx.pts)burst(p.x,p.y,'#ffe08a',16,p.s);snd(1200,.3,'triangle',.06);snd(300,.4,'sawtooth',.04);buzz(40);for(const o of G.enemies.filter(e=>!e.dead))hitEnemy(o,true);G.lock=null;hud()}
+ if(G.hero==='archer'){const vs=G.enemies.filter(e=>!e.dead&&!prot(e)&&(e.z>.45-G.forge*.1||e.boss));G.volley={t:0,pts:vs.map(e=>ectr(e))};snd(900,.3,'square',.03);setTimeout(()=>{if(!G)return;for(const o of vs)if(!o.dead){hitEnemy(o,true);if(G.asp===1)gainGold(coinAct(3))}G.shake=.25;hud()},420);hud();return}if(G.enemies.filter(e=>!e.dead).length>=8)deed('smite8');G.smiteFx={t:0,pts:G.enemies.filter(e=>!e.dead&&!prot(e)).map(e=>ectr(e))};G.shake=.45;for(const p of G.smiteFx.pts)burst(p.x,p.y,'#ffe08a',16,p.s);snd(1200,.3,'triangle',.06);snd(300,.4,'sawtooth',.04);buzz(40);for(const o of G.enemies.filter(e=>!e.dead))hitEnemy(o,true);G.lock=null;hud()}
 
 function missed(){G.wordMiss=true;G.dirty=true;if(G.brim&&(!G.brimT||G.t-G.brimT>.5)){const o=G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o.lane>=0).sort((a,b)=>a.z-b.z)[0];if(o){G.brimT=G.t;const oc=ectr(o);G.bolts.push({x:W/2,y:H*.8,tg:o,life:.25,col:'#ff7a3a'});burst(oc.x,oc.y,'#ff7a3a',10,oc.s);hitEnemy(o,true)}}if(G.hero==='plague'&&G.asp!==2&&G.buf&&G.cands.length){const t=G.cands.find(x=>x!==G.parry&&!x.boss&&!x.pois);if(t){t.pois=3;const c=ectr(t);burst(c.x,c.y,'#9adf5a',10,c.s)}}if(G.buf&&G.cands.length){const ch=G.cands[0].word[G.buf.length];if(ch&&ch!==' '){G.missL=G.missL||{};G.missL[ch]=(G.missL[ch]||0)+1}}if(hasR('r_feather')&&!G.feaU&&G.combo>0){G.feaU=true;toast('The raven feather spares your combo')}else if(!G.calm)G.combo=G.encore?Math.floor(G.combo/2):0;G.typoT=G.t;pactTypo();vowTypo();G.missT=.22;sndKnock();hud()}
 // Typing narrows down every word that fits what you've typed so far, so two words that start the same
@@ -1079,7 +1081,7 @@ const UPS=[
  {id:'exec',n:"Executioner's axe",d:()=>LV('exec')?'The axe also takes 4-letter words.':'Foes with words of 3 letters or fewer die on their own when they get close.',ok:()=>LV('exec')<2,f:()=>G.exec=(G.exec|0)+1},
  {id:'blust',n:'Bloodlust',d:()=>LV('blust')?'At a 20+ combo, every word you finish kills two random foes.':'At a 20+ combo, every word you finish also kills a random foe.',ok:()=>LV('blust')<2,f:()=>G.blust=(G.blust|0)+1},
  {id:'warcry',n:'War cry',d:"A parry kills every foe in the attacker's lane.",ok:()=>!G.warcry,f:()=>G.warcry=true},
- {id:'hoard',n:"Dragon's hoard",d:()=>LV('hoard')?'Interest rises to 25%, up to 50.':`After every battle, your gold earns ${G.syn&&G.syn.usury?'15% interest, with no limit':'15% interest, up to 30'}.`,ok:()=>LV('hoard')<2,f:()=>G.hoard=(G.hoard|0)+1},
+ {id:'hoard',n:"Dragon's hoard",d:()=>LV('hoard')?'Interest rises to 25%, up to 25.':`After every battle, your gold earns ${G.syn&&G.syn.usury?'15% interest, with no limit':'15% interest, up to 15'}.`,ok:()=>LV('hoard')<2,f:()=>G.hoard=(G.hoard|0)+1},
  {id:'bribe',n:'Bribe the reaper',d:'Once a battle, when you would lose a heart, pay 30 gold instead and keep your combo.',ok:()=>!G.bribe,f:()=>G.bribe=true},
  {id:'seal',n:"Merchant's seal",d:'The Bone Merchant charges 25% less and stocks a fourth blessing.',ok:()=>!G.seal,f:()=>G.seal=true},
  {id:'coinstorm',n:'Coin storm',d:()=>LV('coinstorm')?'A coin flies for every 30 gold instead of 40.':'For every 40 gold you earn in battle, a gilded coin flies out and strikes a foe.',ok:()=>LV('coinstorm')<2,f:()=>{G.coinS=(G.coinS|0)+1;G.coinAcc=G.coinAcc||0}},
@@ -1209,7 +1211,7 @@ function update(dt){
  if(G.bell){G.bellT-=dt;if(G.bellFx>0)G.bellFx-=dt;if(G.bellT<=0){G.bellT=LV('bell')>1?10:15;G.bellFx=.8;G.shake=Math.max(G.shake,.2);snd(196,1.6,'triangle',.07);snd(392,1.2,'sine',.03);for(const e of G.enemies)if(!e.dead&&!e.boss){knock(e,true);if(G.syn.knell)e.frozen=2}}}
  if(G.hound){const h=G.houndS;if(h.st==='sit'){h.cd-=dt;if(h.cd<=0){const t=G.enemies.filter(e=>!e.dead&&!e.boss&&e.z<.25&&!prot(e)).sort((a,b)=>a.z-b.z)[0];if(t){h.st='run';h.t=0;h.tg=t;h.org=null}else h.cd=.4}}else if(h.st==='run'){h.t+=dt/.25;if(!h.tg.dead&&prot(h.tg)){const n=G.enemies.filter(e=>!e.dead&&!e.boss&&e.z<.25&&!prot(e)).sort((a,b)=>a.z-b.z)[0];if(n){h.org=h.cur;h.tg=n;h.t=0}else{h.st='back';h.t=0;h.from=h.cur}}else if(h.tg.dead){h.st='back';h.t=0;h.from=h.cur}else if(h.t>=1){const c=ectr(h.tg);h.from={x:c.x,y:proj(h.tg).y};burst(c.x,c.y,'#bff5ec',12,c.s);snd(180,.15,'square',.05);hitEnemy(h.tg,true);h.st='back';h.t=0}}else if(h.st==='back'){h.t+=dt/.35;if(h.t>=1){h.st='sit';h.cd=6*(G.syn.pack?.7:1)*(LV('hound')>1?.6:1)}}}
  if(G.reapFx){G.reapFx.t+=dt;if(G.reapFx.t>.35)G.reapFx=null}
- if(G.tut)tutTick(dt);else if(!G.toSpawn&&!G.enemies.length){if(!G.clearT)G.clearT=1.4;else{G.clearT-=dt;if(G.clearT<=0){G.clearT=0;if(G.boss&&!G.greed)G.hearts=Math.min(G.max,G.hearts+1);if(!G.waveHit&&G.wave>=2)deed('perfect');G.lastGold=goldAct((G.boss?40:G.elite?25:10)+3*G.map.act+(G.waveHit?0:5))*(G.dbl&&!G.waveHit?2:1);gainGold(G.lastGold);G.lastInt=0;if(G.hoard){G.lastInt=Math.floor(G.gold*(G.hoard>1?.25:.15));if(!G.syn.usury)G.lastInt=Math.min(G.hoard>1?50:30,G.lastInt);G.gold+=G.lastInt}p6dWaveEnd();if(!G.tut&&!G.zen)G.sW=(G.sW||0)+(G.boss?40:G.elite?20:5);if(G.elite)G.extraPick=true;if((G.elite||G.boss)&&G.keep==='k_charm'&&!G.greed)G.hearts=Math.min(G.max,G.hearts+(G.keepR>2?2:1));if(G.keep&&!G.daily){META.kb=META.kb||{};META.kb[G.keep]=(META.kb[G.keep]||0)+(G.d.ks||1)}hud();if(G.bossKind==='king'&&G.boss&&!G.endless)victory();else if(G.elite||G.boss)relicOffer(()=>offer());else offer()}}}}
+ if(G.tut)tutTick(dt);else if(!G.toSpawn&&!G.enemies.length){if(!G.clearT)G.clearT=1.4;else{G.clearT-=dt;if(G.clearT<=0){G.clearT=0;if(G.boss&&!G.greed)G.hearts=Math.min(G.max,G.hearts+1);if(!G.waveHit&&G.wave>=2)deed('perfect');G.lastGold=goldAct((G.boss?40:G.elite?25:10)+3*G.map.act+(G.waveHit?0:5))*(G.dbl&&!G.waveHit?2:1);gainGold(G.lastGold);G.lastInt=0;if(G.hoard){G.lastInt=Math.floor(G.gold*(G.hoard>1?.25:.15));if(!G.syn.usury)G.lastInt=Math.min(G.hoard>1?25:15,G.lastInt);G.gold+=G.lastInt}p6dWaveEnd();if(!G.tut&&!G.zen)G.sW=(G.sW||0)+(G.boss?40:G.elite?20:5);if(G.elite)G.extraPick=true;if((G.elite||G.boss)&&G.keep==='k_charm'&&!G.greed)G.hearts=Math.min(G.max,G.hearts+(G.keepR>2?2:1));if(G.keep&&!G.daily){META.kb=META.kb||{};META.kb[G.keep]=(META.kb[G.keep]||0)+(G.d.ks||1)}hud();if(G.bossKind==='king'&&G.boss&&!G.endless)victory();else if(G.elite||G.boss)relicOffer(()=>offer());else offer()}}}}
 
 function rr(x,y,w,h,r){cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);else cx.rect(x,y,w,h)}
 function ds(img,x,y,s,a=1,rot=0,flip=false){s*=img.k||1;if(s>=1.6)s=Math.round(s);cx.globalAlpha=a;cx.imageSmoothingEnabled=false;const w=Math.round(img.width*s),h=Math.round(img.height*s);if(rot||flip){cx.save();cx.translate(Math.round(x),Math.round(y));if(flip)cx.scale(-1,1);if(rot)cx.rotate(rot);cx.drawImage(img,-Math.round(w/2),-h,w,h);cx.restore()}else cx.drawImage(img,Math.round(x-w/2),Math.round(y-h),w,h);cx.globalAlpha=1;return Math.round(y-h)}
@@ -2030,13 +2032,13 @@ function hexRGB(h){return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',')}
 const MQ=['"Coin for comfort, traveller."','"Everything here was somebody\'s once."','"The dead don\'t haggle. Neither do I."','"Mind the jars. Some of them bite."'],MQB=['"A fine choice. Its owner won\'t miss it."','"Pleasure doing business."','"Spend it before they take it off your corpse."','"Heh. Come back soon. Or don\'t."'];
 function openShop(){pause4();const R=G.daily?mulberry(hash('shop'+G.daily+G.wave)):Math.random,act=G.map.act;
  const ups=UPS.filter(u=>(!u.lock||(META.owned[u.lock]&&!G.daily))&&(!u.ok||u.ok())).map(u=>[R(),u]).sort((a,b)=>a[0]-b[0]).slice(0,(G.seal?4:3)+(G.cart?1:0)+(G.pact==='gold'?2:0)).map(x=>x[1]);
- G.wares=[...ups.map(u=>({k:'up',u,p:45+act*20+(R()*3|0)*5})),{k:'heal',n:'Grave-moss draught',d:'Recover a heart.',ic:'heart',p:18+act*8},{k:'max',n:"Saint's heart",d:'Gain a heart, and keep it for the run.',ic:'saint',p:70+act*25},{k:'smite',n:'Charged reliquary',d:'Gain a special attack charge.',ic:'smite',p:28+act*10}];if(G.seal)for(const w of G.wares)w.p=Math.round(w.p*.75);if((G.asc||0)>=2)for(const w of G.wares)w.p=Math.round(w.p*1.25);{const off=(G.keep==='k_ring'?[0,.1,.15,.2][G.keepR]:0)+(tal(1,1)?.15:0);if(off)for(const w of G.wares)w.p=Math.round(w.p*(1-off))}
+ G.wares=[...ups.map(u=>({k:'up',u,p:45+act*20+(R()*3|0)*5})),{k:'heal',n:'Grave-moss draught',d:'Recover a heart.',ic:'heart',p:18+act*8},{k:'max',n:"Saint's heart",d:'Gain a heart, and keep it for the run.',ic:'saint',p:85+act*30},{k:'smite',n:'Charged reliquary',d:'Gain a special attack charge.',ic:'smite',p:28+act*10}];if(G.seal)for(const w of G.wares)w.p=Math.round(w.p*.75);if((G.asc||0)>=2)for(const w of G.wares)w.p=Math.round(w.p*1.25);{const off=(G.keep==='k_ring'?[0,.1,.15,.2][G.keepR]:0)+(tal(1,1)?.15:0);if(off)for(const w of G.wares)w.p=Math.round(w.p*(1-off))}
  $('#shopq').textContent=MQ[R()*MQ.length|0];renderWares();G.scene='shop';show('#shop')}
 function wareOk(w){if(w.sold||G.gold<w.p)return false;if(w.k==='heal')return G.hearts<G.max&&!G.greed;if(w.k==='smite')return G.smites<G.smiteCap;if(w.k==='up')return!w.u.ok||w.u.ok();return true}
 function renderWares(){$('#shopg').textContent=G.gold;$('#wares').innerHTML=G.wares.map((w,i)=>{const up=w.k==='up',n=up?w.u.n:w.n,d=up?(typeof w.u.d==='function'?w.u.d():w.u.d):w.d,sy=up?SYN.find(x=>!G.syn[x.id]&&x.need.includes(w.u.id)&&x.need.every(q=>q===w.u.id||own(q))):null,why=w.sold?'Sold':w.k==='heal'&&G.greed?'Greed forbids it':w.k==='heal'&&G.hearts>=G.max?'Full health':w.k==='smite'&&G.smites>=G.smiteCap?'Fully charged':'';
   return `<button class="upc ware${wareOk(w)?'':' no'}" data-w="${i}" ${wareOk(w)?'':'aria-disabled="true"'}><img alt="" src="${icUrl(up?UPIC[w.u.id]:w.ic)}"><div><b>${n}</b><span>${d}</span>${sy?`<em>✦ Synergy: ${sy.n}, ${sy.d}</em>`:''}</div><i class="price">${w.sold?'—':`<img alt="" src="${icUrl('coin')}">${w.p}`}${why&&!w.sold?`<small>${why}</small>`:''}</i></button>`}).join('')}
 $('#wares').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||G.scene!=='shop')return;const w=G.wares[+b.dataset.w];if(!wareOk(w)){sfx('deny');return}
- G.gold-=w.p;w.sold=true;if(w.k==='up'){w.u.f();G.taken[w.u.id]=(G.taken[w.u.id]||0)+1;G.picks++;if(G.picks>=8)deed('kitted');checkSyn()}else if(w.k==='heal')G.hearts++;else if(w.k==='max'){G.max++;G.hearts++}else G.smites++;
+ G.gold-=w.p;w.sold=true;if(w.k==='up'){w.u.f();G.taken[w.u.id]=(G.taken[w.u.id]||0)+1;G.picks++;if(G.picks>=8)deed('kitted');checkSyn()}else if(w.k==='heal')G.hearts++;else if(w.k==='max'){G.max++;G.hearts++}else if(w.k==='smite')G.smites++;
  sfx('buy');void(.12,'triangle',.04);$('#shopq').textContent=MQB[Math.random()*MQB.length|0];hud();renderWares()});
 $('#shopx').addEventListener('click',()=>{if(G&&G.scene==='shop')afterNode()});
 // --- campfire ---
@@ -2249,7 +2251,7 @@ function drawThralls(){if(!G.thralls)return;for(const t of G.thralls){const p=pr
 function heroKill(e,c,near,zap){const H=G.hero,a=G.asp;
  if(H==='knight'&&a===2&&G.wc%10===0&&e.lane>=0){for(const o of G.enemies)if(!o.dead&&!o.boss&&!prot(o)&&o.lane===e.lane)zap(o,'#ff6a4a');G.shake=Math.max(G.shake,.3);snd(90,.3,'sawtooth',.05)}
  if(H==='rogue'&&a===2&&Math.random()<.12&&G.smites<G.smiteCap){G.smites++;toast(abName()+' ready! Lady luck smiles');snd(660,.2,'triangle',.05)}
- if(H==='archer'&&a===1&&e.z>.5)gainGold(2);
+ if(H==='archer'&&a===1&&e.z>.5)gainGold(coinAct(2));
  if(H==='necromancer'&&a!==2&&e.lane>=0&&Math.random()<(a===1?1/6:1/5))addThrall(e.lane,.05);
  if(H==='plague'&&a===2&&G.wc%6===0&&e.lane>=0){for(const o of G.enemies)if(!o.dead&&!o.boss&&o.lane===e.lane){o.frozen=2.5;const oc=ectr(o);burst(oc.x,oc.y,'#b8d070',8,oc.s)}snd(200,.4,'sine',.04)}
  if(H==='berserker'&&G.combo>=24){const al=G.enemies.filter(o=>!o.dead&&!o.boss&&o!==e&&!prot(o));if(al.length)zap(al[Math.random()*al.length|0],'#ff6a3c')}
@@ -2694,7 +2696,7 @@ function canReroll(){return G&&!G.daily&&!G.tut&&(offN('o_reroll')>0||(hasR('r_d
 function rrLabel(){const b=$('#uprr');if(!b)return;b.hidden=!canReroll();if(!b.hidden)b.textContent=hasR('r_dice')&&!G.diceUsed?'Reroll (free)':`Reroll · ${offN('o_reroll')} bead${offN('o_reroll')>1?'s':''}`}
 $('#upgo').insertAdjacentHTML('afterend','<button id="uprr" class="ghost uprr" hidden>Reroll</button>');
 $('#uprr').addEventListener('click',()=>{if(!canReroll())return;if(hasR('r_dice')&&!G.diceUsed)G.diceUsed=1;else{META.offer.o_reroll--;saveMeta()}sfx('tap');G.rrFlag=1;offer(G.lastAgain);G.rrFlag=0});
-{const _of=offer;offer=function(again){if(G&&!again&&!G.rrFlag&&!G.offerCtx&&!G.tut&&hasR('r_chain')&&!G.waveHit){gainGold(15);toast('Penitent\'s chain: +15 gold')}if(G)G.lastAgain=again;_of(again);rrLabel()}}
+{const _of=offer;offer=function(again){if(G&&!again&&!G.rrFlag&&!G.offerCtx&&!G.tut&&hasR('r_chain')&&!G.waveHit){const g=coinAct(15);gainGold(g);toast(`Penitent\'s chain: +${g} gold`)}if(G)G.lastAgain=again;_of(again);rrLabel()}}
 
 // ---- Six more curses (10 in all): each is a bargain ----
 CURSES.push(
@@ -2738,13 +2740,13 @@ SYN.push(
  if(nw('s_vesp'))G.smiteCap+=2;if(nw('s_feast')){G.max++;G.hearts=G.max}if(nw('s_watch')){G.windMul*=1.2;for(const e of G.enemies)e.wind*=1.2}if(nw('s_pyre'))G.scoreMul*=1.15}}
 // Hooks for the new relics and blessings.
 {const _k=kill;kill=function(e){_k(e);if(!G||e.boss)return;G.nK=(G.nK||0)+1;
- if(G.nTally&&G.nK%10===0){const g=Math.min(G.syn.s_tally?60:30,G.combo);if(g>0){gainGold(g);toast(`Tally: +${g} gold`)}}
+ if(G.nTally&&G.nK%10===0){const g=coinAct(Math.min(G.syn.s_tally?60:30,G.combo));if(g>0){gainGold(g);toast(`Tally: +${g} gold`)}}
  if(G.nLull&&G.nK%8===0){const al=G.enemies.filter(o=>!o.dead&&!o.boss).sort((a,b)=>a.z-b.z).slice(0,G.syn.s_lull?2:1);for(const o of al){o.frozen=3;const c=ectr(o);burst(c.x,c.y,'#bfe8ff',8,c.s)}}
  if(G.nWail&&!e.minion&&e.lane>=0&&['necro','guard','bomber'].includes(e.type)){addThrall(e.lane,Math.max(.05,e.z-.05),1);if(G.syn.s_wail)addThrall(e.lane,Math.max(.05,e.z-.1),1)}
- if(hasR('r_lamp')&&(e.word||'').length>=7)gainGold(3);
+ if(hasR('r_lamp')&&(e.word||'').length>=7)gainGold(coinAct(3));
  if(hasR('r_quill')&&G.nK%20===0&&G.smites<G.smiteCap){G.smites++;toast(abName()+' charged by the quill');hud()}}}
 {const _as=addScore;addScore=function(n){if(!G)return _as(n);let m=1;if(G.nGilt)m+=Math.min(.3,.05*Math.floor(G.gold/50));if(G.nCresc)m+=Math.min(G.syn.s_cresc?.5:.3,(G.combo||0)*.01);return _as(n*m)}}
-{const _dp=doParry;doParry=function(){const r=_dp.apply(this,arguments);if(G&&G.nToll)gainGold(6);return r}}
+{const _dp=doParry;doParry=function(){const r=_dp.apply(this,arguments);if(G&&G.nToll)gainGold(coinAct(6));return r}}
 {const _pe=prEv;prEv=function(k,v){_pe(k,v);if(!G||G.tut)return;if(k==='combo'&&G.nMetro&&v>0&&v%15===0&&G.smites<G.smiteCap){G.smites++;toast(abName()+' charged: metronome');hud()}
  if(k==='wave'&&G.endless&&v%10===0){G.hearts=Math.min(G.max,G.hearts+1);gainGold(25);META.endM=META.endM||{};let msg=`Wave ${v}: +1 heart, +25 gold`;if(!META.endM[v]&&v<=100){META.endM[v]=1;META.souls+=v*10;msg+=`, and ${v*10} souls for reaching it first`;saveMeta()}toast(msg)}}}
 {const _mk=mkEnemy;mkEnemy=function(sp,lane){const e=_mk(sp,lane);if(G&&!e.boss&&hasR('r_horn')&&(G.hornN||0)<3){G.hornN=(G.hornN||0)+1;e.frozen=3}return e}}
@@ -2783,6 +2785,7 @@ const WNV='p24kb';if(!(META.runs||[]).length)META.wn=WNV;
 function renderNews(){$('#mh').textContent="What's new";$('#msub').textContent='Patch notes for this update first, then where to find everything.';
  $('#mbody').innerHTML='<h3 class="wnh">This update · 19 December</h3><div class="deeds">'+[
  ['New: Knucklebones','Between acts, after each keeper falls, the monk casts nine bone tiles. Make one word from them, with no clock. Length, syllables, obscure words, words of the land you just left and palindromes all score, and the score picks your reward: gold, a heart, a blessing, two blessings or a relic. One tile is cracked: it multiplies the score by 1.5 but brings the curse shown beside it. After each cast you see the monk\'s word and the longest words you missed.'],
+ ['New: the belt','The Bone Merchant now sells single-use items for a belt with two slots: holy water, grave-moss, grave candles, bone dust and sanctified salt. Tap one in battle, or press 1 or 2. He will also restock his blessings for gold, dearer each time. Gold is scarcer, so most visits buy one or two things. Coin blessings still pay out, but less as the run goes on, and the hoard of the dragon holds less interest unless you find its synergy.'],
  ['Balance pass','Battles in Act 1 give you more time to parry, and later acts hit harder with shorter fights. Gold from kills and battles thins out as the run goes on, prices at the Bone Merchant climb faster, and Bribe the reaper works once a battle. Tower shield gives 15% more parry time and the Burial shroud 20%, instead of 30%. Bloodsworn starts with one more heart and heals every 12 combo. Miasma charges a kill sooner. Every spell that cost 2 or 3 charges now costs one less, and Knucklebones pays a blessing from 16 points and two from 24.'],
  ['New: spoken spells','Secret Latin words you type in battle. A spell spends special attack charges and fires your special, plus its own effect. You know Lux, Dirge and Sanctus; learn seven more from the Bone Merchant, a forbidden shrine and the monk of the knucklebones. Carry three (Chronicle, Spells). Blessing families, weather, your hero, Pacts, omens and relics all change what they do.'],
  ['Gone: the Passage','The chase between acts and the Benediction before dawn are gone, and with them the Chronicle\'s Passages pages, the Outrunner deed and the Strict scribe omen.']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('')+'</div><h3 class="wnh">Where to find it all</h3><div class="deeds">'+[
@@ -2900,6 +2903,7 @@ renderHelp=function(){$('#mh').textContent='How to play';$('#msub').innerHTML='H
  ['Blessings','After each battle, choose a blessing. Its colour is its family: Ward, Wrath, Spirit, Coin or Rhythm. The diamonds on a card count how many of that family you hold. Gather 3 for a bonus and 5 for a bigger one. A card with a gold medallion completes a synergy with the blessing shown.'],
  ['The road','Each act is a road to its boss. Battles give gold and a blessing; elites give two and a relic. Campfires heal, sharpen or forge. Shrines are gambles. The Bone Merchant sells blessings for gold. The Bloodletter takes hearts for rites that bend the rules of the run. Every third blessing choice offers a curse: a bargain, not just a punishment.'],
  ['Spells','Type a spell you carry, like a foe\'s word, to cast it. It spends special attack charges (shown as dots) and fires your special plus its own effect. A slip partway through costs a charge. Choose what you carry in the Chronicle, under Spells, or by meditating at a campfire.'],
+ ['The belt','The Bone Merchant sells single-use items that sit on your belt, two at most. In battle, tap one or press 1 or 2 to use it. He will also restock his blessings for gold, dearer each time you ask.'],
  ['Knucklebones','After each keeper falls, make one word from nine bone tiles. There is no clock. Longer, obscure and on-theme words score more, palindromes triple, and the cracked tile multiplies the score by 1.5 but brings the curse shown. The score picks your reward, up to a relic.'],
  ['Foes','Every act brings its own dead, from carrion crows in the graveyard to cinder fiends in hell. Read the Bestiary: slay 10 of a kind to learn its ways, and 25 for its lore. Bosses come in a new order every run, and the Bone King waits at the end.'],
  ['Before a run','Pick a hero and an aspect, a keepsake (top left of the hero), a grimoire (the tomes left of the title) and any omens (the raven on the right). Harder grimoires and omens pay more souls. Dusk pays 0.6× souls, Witching hour 1.6×.'],
@@ -3253,7 +3257,7 @@ $('#bloodx').addEventListener('click',()=>{if(!G||G.scene!=='blood')return;after
 {const _mo=mapOpts;mapOpts=function(){const m=G.map;if(G.rites&&G.rites.wander&&m.pos&&m.pos.r<BR()-1)return m.rows[m.pos.r+1].map((n,i)=>({r:m.pos.r+1,i,n}));return _mo()}}
 {const _om=omenMul;omenMul=function(){return _om()+(G&&G.rites&&G.rites.tithe?.4:0)}}
 {const _sh=openShop;openShop=function(){_sh();if(G.rites&&G.rites.bargain){for(const w of G.wares)w.p=Math.round(w.p*.7);renderWares()}}}
-{const _k=kill;kill=function(e){const r=_k.apply(this,arguments);if(G&&G.rites&&G.rites.gild&&!e.boss)gainGold(1,true);return r}}
+{const _k=kill;kill=function(e){const r=_k.apply(this,arguments);if(G&&G.rites&&G.rites.gild&&!e.boss)gainGold(coinAct(1),true);return r}}
 {const _h=hud;hud=function(){_h();if(!G||!G.rites||!G.rites.leech)return;const s=Math.floor((G.combo||0)/30);if(s<(G.lc||0))G.lc=0;if(s>(G.lc||0)){G.lc=s;if(G.hearts<G.max&&!G.greed){G.hearts++;toast('Leech oath: +1 heart');_h()}}}}
 function sceneBlood(t,c,k){const g=sg;bricks(g,'#0e0607','#180a0c','#221012');
  for(let y=0;y<56;y+=6)for(let x=(y/6%2)*6;x<128;x+=24)px(g,'#2a0c0e',x+3,y+5,1,1+(x%3));
@@ -4025,9 +4029,9 @@ for(const u of UPS){const o=u.ok;u.ok=o?()=>!banned(u.id)&&o():()=>!banned(u.id)
 {const _at=addThrall;addThrall=function(lane,z,g){if(G.thralls&&G.thralls.length>=12)return;_at(lane,z,g);if(G.ghoul&&!G._gm){G._gm=1;_at(lane+(lane>=9?-1:lane<=0?1:Math.random()<.5?-1:1),z,g);G._gm=0}}}
 // --- kills ---
 {const _k=kill;kill=function(e){const was=e.dead;const r=_k.apply(this,arguments);if(was||!G||e.boss||e.minion)return r;
- if(G.robbers&&G.byThr)gainGold(3,true);
- if(G.goldv&&e.word&&e.word.length>=8)gainGold(2,true);
- if(G.cutp&&(G.cpk=(G.cpk||0)+1)>=25){G.cpk=0;gainGold(20);toast('Cutpurse: +20 gold')}
+ if(G.robbers&&G.byThr)gainGold(coinAct(3),true);
+ if(G.goldv&&e.word&&e.word.length>=8)gainGold(coinAct(2),true);
+ if(G.cutp&&(G.cpk=(G.cpk||0)+1)>=25){G.cpk=0;const g=coinAct(20);gainGold(g);toast(`Cutpurse: +${g} gold`)}
  if(G.lgDanse&&G.combo>=20&&e.lane>=0)addThrall(e.lane,Math.max(.05,e.z-.05),1);
  return r}}
 // --- gold ---
@@ -4037,7 +4041,7 @@ for(const u of UPS){const o=u.ok;u.ok=o?()=>!banned(u.id)&&o():()=>!banned(u.id)
 function tempoM(){return G&&G.tempo?1-Math.min(.2,G.combo*.005):1}
 // battle end (called inline from the wave-clear block)
 function p6dWaveEnd(){if(!G||G.tut||G.zen)return;pactWaveEnd();vowWaveEnd();vowPayout();
- if(G.offert){const g=Math.min(12,Math.floor((G.wcBest||0)/5));if(g)gainGold(g,true)}
+ if(G.offert){const g=coinAct(Math.min(12,Math.floor((G.wcBest||0)/5)));if(g)gainGold(g,true)}
  if(G.ransom&&(G.elite||G.boss))gainGold(30)}
 // word finished (called inline, with zap)
 function p6dWord(e,zap,near){
@@ -4046,7 +4050,7 @@ function p6dWord(e,zap,near){
  if(G.sync&&e.word){const L=e.word.length,k=L<=4?1:L>=7?2:0;if(k&&G.lastK&&k!==G.lastK)comboUp();if(k)G.lastK=k}
  if(e.lane>=0&&((G.sear&&e.word&&e.word.length>=8)||(G.lgHell&&G.combo>=30)))G.fires.push({lane:e.lane,z:e.z,z0:e.z})}
 // parry (called inline)
-function p6dParry(){if(G&&G.lgIron){gainGold(8,true);if((G.ironN=(G.ironN||0)+1)%8===0&&G.hearts<G.max&&!G.greed){G.hearts++;toast('Iron tithe: +1 heart')}}}
+function p6dParry(){if(G&&G.lgIron){gainGold(coinAct(8),true);if((G.ironN=(G.ironN||0)+1)%8===0&&G.hearts<G.max&&!G.greed){G.hearts++;toast('Iron tithe: +1 heart')}}}
 // --- Ossuary: buy blessings into the pool, and banish ---
 function poolHTML(){const own=id=>!!META.owned['p_'+id];
  const row=(id,n,d,p,leg)=>`<button class="upc${own(id)?' own':''}${leg?' legb':''}" data-pbuy="${id}"><b>${n}</b><span>${d}</span><em>${own(id)?'In your pool':p+' souls'}</em></button>`;
@@ -4614,8 +4618,8 @@ function kbBack(){if(!KB||KB.res||!KB.used.length)return;KB.used.pop();kbRender(
 function kbCast(){if(!KB||KB.res)return;const w=kbWord(),sc=kbScore(w);if(!sc.ok){KB.shake=true;sfx('deny');kbRender();return}
  const R={...sc,w};META.kb=META.kb||{n:0,best:null};META.kb.n++;if(!META.kb.best||sc.s>META.kb.best.s){if(META.kb.best)R.best=1;META.kb.best={w,s:sc.s}}saveMeta();
  if(sc.cr){const c=KB.curse;if(c){c.f();G.curses=(G.curses||0)+1;if(G.curses>=3)deed('cursed');R.cl=c}setTimeout(()=>sfx('curse'),350)}
- if(R.t===0){const g=10+sc.s*2;gainGold(g,true);R.note=`+${g} gold.`;sfx('coins')}
- else if(R.t===1){if(G.hearts<G.max&&!G.greed){G.hearts++;R.note='A heart restored.';sfx('heal')}else if(G.smites<G.smiteCap){G.smites++;R.note='A special attack charge.';sfx('ready')}else{gainGold(40,true);R.note='You are whole, so: +40 gold.';sfx('coins')}}
+ if(R.t===0){const g=coinAct(10+sc.s*2);gainGold(g,true);R.note=`+${g} gold.`;sfx('coins')}
+ else if(R.t===1){if(G.hearts<G.max&&!G.greed){G.hearts++;R.note='A heart restored.';sfx('heal')}else if(G.smites<G.smiteCap){G.smites++;R.note='A special attack charge.';sfx('ready')}else{const g=coinAct(40);gainGold(g,true);R.note=`You are whole, so: +${g} gold.`;sfx('coins')}}
  else sfx(R.t===4?'relic':'clear');
  if(w!==KB.hidden)R.note=(R.note?R.note+' ':'')+`The monk's word was <b>${KB.hidden}</b>.`;
  {const cnt=kbCount(KB.hidden),D=kbDict(),miss=[...D.keys()].filter(x=>x.length>w.length&&x!==KB.hidden&&x.length<9&&D.get(x)===0&&kbFits(x,cnt)).sort((a,b)=>b.length-a.length);
@@ -4685,7 +4689,7 @@ function spWx(s){return!!(s.wx&&s.wx.includes(G.weather))}
 function spCast(id){const s=SPS(id);if(!s||!spCan(s))return;const c=spCost(s),fu=fam(s.f)>0,wx=spWx(s);G.spQ=0;if(G.keep==='k_clapper')G.spClap=true;
  if(spSilent())G.combo-=c*10;else{if(G.pact==='gold'&&G.smites<c){const need=c-G.smites;G.gold-=need*30;G.smites+=need}G.smites-=c-1;doSmite()}
  try{SPFX[id](fu,wx)}catch(e){}
- if(fam('coin'))gainGold(10*fam('coin'),true);
+ if(fam('coin'))gainGold(coinAct(10*fam('coin')),true);
  const m=spMeta();m.n[id]=(m.n[id]||0)+1;saveMeta();
  G.big=s.n;G.bigT=1.4;G.flash=Math.max(G.flash||0,.15);sfx('cast');hud()}
 const SPFX={
@@ -4736,6 +4740,36 @@ $('#spmgo').addEventListener('click',()=>{if(!G)return;if(G.scene==='swap'){show
 // a shrine: the forbidden psalm
 SHR.push({n:'The forbidden psalm',col:'200,80,90',art:0,t:'A psalter is chained to a lectern. One page has been scratched out, and the words still whisper.'});
 EVO.push([{n:'Read the page',d:'Learn a spell the Church forbade, and carry a curse.',ok:()=>spUnknown().length>0,f:()=>{const u=spUnknown(),hi=u.filter(s=>s.c===3),s=(hi.length?hi:u)[Math.random()*(hi.length?hi:u).length|0];spLearn(s.id);const c=spCurse();sfx('curse');return`You learn ${s.n}: type “${s.w}” in battle.${c?' '+c.n+' follows you out: '+c.d:''}`}},{n:'Walk on',d:'Leave it chained.',f:()=>0}]);
+// ===== The belt and the restock (Dec 19): gold sinks. Two slots of single-use items bought from the Bone Merchant, used mid-battle with a tap or the 1 and 2 keys; and paying the merchant to restock his blessings, dearer each time =====
+const BELT=[
+ {id:'holy',n:'Holy water',d:'Freeze every foe on the field for 3 seconds.',ic:'frost',use:()=>{for(const e of G.enemies)if(!e.dead&&!e.boss)e.frozen=Math.max(e.frozen||0,3)}},
+ {id:'moss',n:'Phial of grave-moss',d:'Recover a heart. Greed forbids it.',ic:'heart',ok:()=>!G.greed&&G.hearts<G.max,use:()=>{G.hearts=Math.min(G.max,G.hearts+1)}},
+ {id:'candle',n:'Grave candle',d:'Hidden, drowned and jumbled words show plainly for 15 seconds.',ic:'wisp',use:()=>{G.luxT=Math.max(G.luxT||0,15)}},
+ {id:'dust',n:'Bone dust',d:'The three nearest foes crumble.',ic:'reaper',use:()=>{for(const e of G.enemies.filter(o=>!o.dead&&!o.boss&&!prot(o)&&o.lane>=0).sort((a,b)=>a.z-b.z).slice(0,3))hitEnemy(e,true)}},
+ {id:'salt',n:'Sanctified salt',d:'Every foe is hurled back.',ic:'tower',use:()=>{for(const e of G.enemies)if(!e.dead&&!e.boss)knock(e,true)}}];
+const BLT=id=>BELT.find(b=>b.id===id);
+function beltUse(i){if(!G||G.over||paused||G.picking||!running||!G.belt)return;const id=G.belt[i];if(!id)return;const b=BLT(id);if(b.ok&&!b.ok()){toast(b.id==='moss'?(G.greed?'Greed forbids it':'You are already whole'):'Not now');sfx('deny');return}
+ G.belt.splice(i,1);try{b.use()}catch(e){}G.big=b.n;G.bigT=1.1;G.flash=Math.max(G.flash||0,.1);sfx('cast');hud()}
+$('#stage').insertAdjacentHTML('beforeend','<div id="belt" hidden></div>');
+function beltHud(){const el=$('#belt');if(!el)return;const on=!!(G&&running&&!G.over&&!G.picking&&!paused&&G.belt&&G.belt.length);const k=on?G.belt.join():'';if(el.hidden===!on&&el.dataset.k===k)return;el.dataset.k=k;el.hidden=!on;if(!on)return;
+ el.innerHTML=G.belt.map((id,i)=>{const b=BLT(id);return`<button class="blt" data-b="${i}" aria-label="${b.n}" title="${b.n}: ${b.d}"><img alt="" src="${icUrl(b.ic)}"><i>${i+1}</i></button>`}).join('')}
+$('#belt').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-b]');if(!b)return;e.preventDefault();e.stopPropagation();unlock();beltUse(+b.dataset.b)});
+document.addEventListener('keydown',e=>{if((e.key==='1'||e.key==='2')&&G&&running&&!G.picking&&!paused&&!(typeof KB!=='undefined'&&KB)){e.preventDefault();beltUse(+e.key-1)}});
+{const _h=hud;hud=function(){const r=_h.apply(this,arguments);try{beltHud()}catch(e){}return r}}
+{const _u=update;update=function(){const r=_u.apply(this,arguments);beltHud();return r}}
+{const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);if(G)G.belt=[];return r}}
+// the merchant: two belt items each visit, and the restock
+{const _os=openShop;openShop=function(){const r=_os.apply(this,arguments);if(!G||G.tut)return r;G.belt=G.belt||[];G.rrN=0;const act=G.map.act,pool=BELT.slice();for(let k=0;k<2&&pool.length;k++){const b=pool.splice(Math.random()*pool.length|0,1)[0];G.wares.push({k:'belt',bid:b.id,n:b.n,d:b.d+' Single use, from your belt.',ic:b.ic,p:Math.round((25+act*8)*(G.seal?.75:1))})}renderWares();return r}}
+{const _wo=wareOk;wareOk=function(w){if(w.k==='belt')return!w.sold&&G.gold>=w.p&&(G.belt||[]).length<2;return _wo.apply(this,arguments)}}
+$('#wares').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;const w=G.wares[+b.dataset.w];if(w&&w.k==='belt'&&w.sold&&!w.got){w.got=1;G.belt.push(w.bid);toast(w.n+' is on your belt');renderWares()}});
+function rrCost(){return 30*((G.rrN||0)+1)}
+function rrPool(){return UPS.filter(u=>(!u.lock||(META.owned[u.lock]&&!G.daily))&&(!u.ok||u.ok())&&!G.wares.some(w=>w.k==='up'&&w.u===u))}
+{const _rw=renderWares;renderWares=function(){const r=_rw.apply(this,arguments);if(!G||G.tut)return r;const live=G.wares.filter(w=>w.k==='up'&&!w.sold).length,c=rrCost();
+ for(const [i,w] of G.wares.entries())if(w.k==='belt'&&!w.sold&&(G.belt||[]).length>=2){const el=document.querySelector(`#wares [data-w="${i}"] .price`);if(el&&!el.querySelector('small'))el.insertAdjacentHTML('beforeend','<small>Belt full</small>')}
+ let b=$('#shoprr');if(!b){$('#shopx').insertAdjacentHTML('beforebegin','<button id="shoprr" class="ghost"></button>');b=$('#shoprr')}
+ b.hidden=!live;b.disabled=G.gold<c;b.textContent=`Restock the blessings · ${c} gold`;return r}}
+$('#shop').addEventListener('click',e=>{if(!e.target.closest('#shoprr')||!G||G.scene!=='shop')return;const c=rrCost();if(G.gold<c){sfx('deny');return}
+ G.gold-=c;G.rrN=(G.rrN||0)+1;for(const w of G.wares)if(w.k==='up'&&!w.sold){const p=rrPool();if(p.length)w.u=p[Math.random()*p.length|0]}sfx('rattle');$('#shopq').textContent='He sweeps the table clear and lays out fresh bones.';hud();renderWares()});
 // ===== The bone door (Dec 15): a secret for testing. Tap the title on the menu five times quickly. Choose a keeper; the run starts at that keeper with them on their last word, so you can beat them and see what follows. =====
 {let taps=[];const D=document.createElement('div');D.id='bdoor';D.className='ov';
  D.innerHTML=`<div class="card bdoor"><p class="kick">The bone door</p><h2>Where to?</h2><p class="small">A test run. The keeper waits on their last word. Nothing you win or lose here is kept, but it does replace a saved run.</p><div class="bdl">${['The first keeper','The second keeper','The third keeper','The fourth keeper'].map((n,i)=>`<button class="upc" data-bd="${i}"><div><b>${n}</b><span>Then the knucklebones</span></div></button>`).join('')}<button class="upc" data-bd="4"><div><b>The Bone King</b><span>Then the dawn</span></div></button></div><button class="ghost" data-bd="x">Close</button></div>`;
@@ -5289,6 +5323,13 @@ body.hman #hearts svg{width:13px!important;height:12px!important}
 .spb span{display:block;margin-top:4px;font-size:14px}
 .spb small{display:block;margin-top:4px;font-size:12px;color:#9a8e76}
 #spm .card{max-width:460px}#spml{margin:10px 0 12px}
+/* ===== The belt and the restock ===== */
+#belt{position:absolute;right:8px;bottom:64px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.blt{position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center;background:rgba(12,10,9,.86);border:1px solid #6a5230;border-radius:3px;box-shadow:0 0 8px rgba(230,191,98,.18);cursor:pointer}
+.blt img{width:28px;height:28px;image-rendering:pixelated}
+.blt i{position:absolute;right:3px;bottom:1px;font:700 10px "Atkinson Hyperlegible","BW UI",sans-serif;font-style:normal;color:#e6bf62}
+@media (max-width:360px),(max-height:620px){#belt{bottom:44px;gap:4px}.blt{width:36px;height:36px}.blt img{width:22px;height:22px}}
+#shoprr{width:100%;margin:8px 0 0}
 .bdoor .bdl{display:grid;gap:8px;margin:12px 0}
 .bdoor h2{margin:2px 0 4px}
 </style>
